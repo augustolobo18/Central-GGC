@@ -4,6 +4,9 @@ context/
 # Planos de implementação (skill implementation-plan)
 plans/
 
+# Regras de negócio para o agente (Tier 3 do CONTEXT_SPEC)
+docs/
+
 # Configuração local do Claude Code
 .claude/
 
