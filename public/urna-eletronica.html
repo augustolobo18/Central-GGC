@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/jpeg" href="assets/logo_ggc.jpg">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/auth.js"></script>
@@ -92,20 +92,26 @@
   .passo{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid #B9BEB4;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
   .passo.feito{background:#1E3A2B;color:#fff;border-color:#1E3A2B}
   .passo.atual{background:#fff;color:#111;border-color:#111}
-  .novo{margin-left:auto;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+  /* botões da urna (sair / testar de novo / voltar) numa linha própria, separados das etiquetas das categorias */
+  .botoes-urna{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+  .botoes-urna:empty{display:none}
+  .novo{min-height:46px;padding:0 22px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
   .novo:disabled{opacity:.6;cursor:wait}
-  .novo.sair-urna{background:transparent;color:var(--muted);border:1.5px solid #B9BEB4}
+  .novo:focus-visible{outline:3px solid #1F5FBF;outline-offset:2px}
+  .novo.sair-urna,.novo.leve{background:#fff;color:var(--ink);border:2px solid var(--ink)}
 
   /* lista */
+  /* no computador a altura do cartão = altura da urna (JS: ajustarLista); a lista rola só por dentro */
   .lista-card{flex:1 1 340px;min-width:0;max-width:100%;background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(30,35,25,.10);display:flex;flex-direction:column;overflow:hidden}
   .lista-head{padding:20px 20px 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line)}
   .lista-head .linha{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
   .lista-head h2{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px}
   .lista-head small{font-size:13px;color:var(--muted)}
+  .abrir-lista,.fechar-lista{display:none}
   .lista-head label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3E423A}
   .busca{height:44px;padding:0 14px;border:1.5px solid #C9CEC3;border-radius:10px;font:15px Inter,sans-serif;color:var(--ink);background:#FAFBF8}
   .busca:focus{outline:none;border-color:#1F5FBF;box-shadow:0 0 0 3px rgba(31,95,191,.18)}
-  .lista{height:600px;overflow-y:auto;padding:8px 8px 12px;display:flex;flex-direction:column;gap:2px;
+  .lista{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 8px 12px;display:flex;flex-direction:column;gap:2px;
     scrollbar-width:thin;scrollbar-color:#B9BEB4 transparent;scroll-behavior:smooth}
   .lista::-webkit-scrollbar{width:8px}
   .lista::-webkit-scrollbar-thumb{background:#B9BEB4;border-radius:8px}
@@ -117,6 +123,8 @@
   .cand.sel{background:var(--sel);border-color:var(--sel-borda)}
   .avatar{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
     font-size:16px;font-weight:700;color:#fff;object-fit:cover}
+  /* Foto com fundo transparente: na urna o transparente é sempre branco. */
+  img.avatar,img.foto-grande{background:#fff}
   .cand-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .cand-txt b,.cand-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cand-txt b{font-size:15px;font-weight:600}
@@ -151,9 +159,29 @@
     .tecla.num{height:56px}
     .tecla.acao{height:54px}
     .tecla.ok{height:64px}
-    .lista-card{flex:0 0 auto;width:100%}
-    .lista{height:auto;max-height:340px}
-    .cand{min-height:56px}
+    .pagina{padding-bottom:88px}   /* espaço para o botão flutuante não cobrir nada */
+
+    /* lista vira popover compacto (foto, nome e número), aberto pelo botão "Candidatos" */
+    .lista-card{position:fixed;right:12px;bottom:76px;z-index:30;width:min(300px,calc(100vw - 24px));max-height:min(62vh,440px);
+      display:none;border-radius:16px;box-shadow:0 18px 44px rgba(21,24,15,.32)}
+    .lista-card.aberta{display:flex}
+    .lista-head{padding:10px 10px 8px 16px;gap:0}
+    .lista-head .linha{align-items:center}
+    .lista-head h2{font-size:17px}
+    .lista-head small{margin-left:auto;font-size:12px}
+    .lista-head label{display:none}
+    .lista{height:auto;max-height:none;padding:6px;gap:2px}
+    .cand{min-height:48px;padding:6px 8px;gap:10px;border-radius:10px}
+    .avatar{width:34px;height:34px;font-size:13px}
+    .cand-txt span{display:none}
+    .cand-txt b{font-size:14px}
+    .cand-num{min-width:40px;height:30px;font-size:17px;border-radius:7px}
+    .fechar-lista{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:10px;
+      background:transparent;color:var(--muted);cursor:pointer}
+    .abrir-lista{display:inline-flex;align-items:center;gap:8px;position:fixed;right:12px;bottom:16px;z-index:30;min-height:50px;padding:0 20px;
+      border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 15px Inter,sans-serif;box-shadow:0 10px 26px rgba(21,24,15,.35);cursor:pointer}
+    .abrir-lista[aria-expanded="true"]{background:#3A3D35}
+    .abrir-lista[hidden]{display:none}
   }
   /* votação fora do ar (não abriu / encerrada / já votou) */
   .bloqueio{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(30,35,25,.10);padding:56px 24px;
@@ -168,6 +196,10 @@
   .bloqueio .btn-b.leve{background:transparent;color:var(--muted);border:1.5px solid #B9BEB4}
   .bloqueio .btn-b:focus-visible{outline:3px solid #1F5FBF;outline-offset:2px}
   .bloqueio[hidden],.colunas[hidden],.topo p[hidden]{display:none}
+  /* urna de teste (só dev): nada é gravado */
+  .selo-teste{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:999px;
+    background:#FFF4D6;border:1.5px solid #E8C766;color:#6B4E00;font-size:13px;font-weight:700}
+  .selo-teste[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -176,7 +208,8 @@
     <header class="topo">
       <div>
         <span class="sobre" id="sobre">GGC Awards</span>
-        <h1>Hora de votar</h1>
+        <h1 id="titulo">Hora de votar</h1>
+        <span class="selo-teste" id="selo-teste" hidden>MODO TESTE · nenhum voto é gravado</span>
       </div>
       <p id="instrucao">Digite os dois números do candidato no teclado da urna (ou toque no nome na lista) e aperte CONFIRMA. Dá pra usar o teclado do computador também.</p>
     </header>
@@ -205,18 +238,28 @@
             </div>
           </div>
         </div>
+        <div class="botoes-urna" id="botoes-urna"></div>
         <nav class="passos" id="passos" aria-label="Categorias"></nav>
       </section>
 
-      <aside class="lista-card" aria-label="Lista de candidatos">
+      <aside class="lista-card" id="lista-card" aria-label="Lista de candidatos">
         <div class="lista-head">
-          <div class="linha"><h2>Candidatos</h2><small id="total"></small></div>
+          <div class="linha"><h2>Candidatos</h2><small id="total"></small>
+            <button type="button" class="fechar-lista" id="fechar-lista" aria-label="Fechar lista de candidatos">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+            </button>
+          </div>
           <label>Buscar por nome ou número
             <input class="busca" id="busca" type="search" placeholder="Ex.: Tiago ou 22" autocomplete="off">
           </label>
         </div>
         <div class="lista" id="lista"></div>
       </aside>
+      <!-- só no celular: abre a lista como popover, sem precisar rolar a página -->
+      <button type="button" class="abrir-lista" id="abrir-lista" aria-expanded="false" aria-controls="lista-card">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.4.2 4.2 1.8 5 4.6"/></svg>
+        Candidatos
+      </button>
     </div>
   </div>
 </div>
@@ -239,6 +282,10 @@ const SOM_LIGADO = true;
 const MENSAGENS_SEM_RETRY = ['já votou', 'não está aberta'];
 
 let SESSAO = null;
+// Urna de teste (só dev, com a urna bloqueada): usa os candidatos e categorias já lidos,
+// mas o FIM é simulado e votar() nunca é chamado.
+let TESTE = false;
+let DADOS = null;
 
 async function carregarDados() {
   const [el, votou, cands, cats] = await Promise.all([
@@ -427,6 +474,13 @@ async function enviar() {
   estado.envio = 'enviando';
   estado.erroEnvio = '';
   render();
+  if (TESTE) {   // simulação: não toca no banco
+    await new Promise((r) => setTimeout(r, 600));
+    estado.envio = 'ok';
+    tocarFim();
+    render();
+    return;
+  }
   try {
     await enviarVotos(estado.votos.slice());
     estado.envio = 'ok';
@@ -460,20 +514,44 @@ function mostrarBloqueio(tipo) {
   $('bloqueio-icone').innerHTML = b.icone;
   $('bloqueio-titulo').textContent = b.titulo;
   $('bloqueio-texto').textContent = b.texto;
+  const dev = SESSAO.conta.role === 'dev' && DADOS && DADOS.categorias.length;
   $('bloqueio-acoes').innerHTML =
-    (admin ? `<a class="btn-b forte" href="admin-menu.html">Voltar ao menu</a>` : '') +
+    (dev ? `<button type="button" class="btn-b forte" id="bloqueio-teste">Abrir urna de teste</button>` : '') +
+    (admin ? `<a class="btn-b ${dev ? 'leve' : 'forte'}" href="admin-menu.html">Voltar ao menu</a>` : '') +
     `<button type="button" class="btn-b leve" id="bloqueio-sair">Sair</button>`;
   $('bloqueio-sair').addEventListener('click', () => GGC.sair());
+  if (dev) $('bloqueio-teste').addEventListener('click', abrirUrnaTeste);
   $('instrucao').hidden = true;
   document.querySelector('.colunas').hidden = true;
   $('bloqueio').hidden = false;
+}
+
+function reiniciarTeste() {
+  Object.assign(estado, { etapa: 0, digitos: '', fim: false, envio: 'parado', erroEnvio: '', semRetry: false, votos: [], busca: '' });
+  $('busca').value = '';
+  render();
+  $('urna').focus();
+}
+
+function abrirUrnaTeste() {
+  TESTE = true;
+  estado.candidatos = DADOS.candidatos;
+  estado.categorias = DADOS.categorias;
+  estado.carregando = false;
+  $('titulo').textContent = 'Urna de teste';
+  $('selo-teste').hidden = false;
+  document.title = 'Urna de teste — GGC Awards';
+  $('bloqueio').hidden = true;
+  $('instrucao').hidden = false;
+  document.querySelector('.colunas').hidden = false;
+  reiniciarTeste();
 }
 
 // enquanto estiver bloqueada por "não abriu", libera sozinha quando o admin abrir
 function esperarAbertura() {
   sb.channel('urna-status')
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'eleicao' }, (p) => {
-      if (p.new && p.new.status === 'aberta') location.reload();
+      if (p.new && p.new.status === 'aberta' && !TESTE) location.reload();   // não derruba a urna de teste
     })
     .subscribe();
 }
@@ -585,8 +663,15 @@ function renderLista() {
     </button>`;
   }).join('');
 
-  const selecionado = $('lista').querySelector('.cand.sel');
-  if (selecionado) selecionado.scrollIntoView({ block: 'nearest' });
+  // rola só a lista até o candidato digitado (scrollIntoView também rolava a página)
+  const lista = $('lista');
+  const sel = lista.querySelector('.cand.sel');
+  if (sel) {
+    const topo = sel.offsetTop - 8;
+    const base = sel.offsetTop + sel.offsetHeight + 8 - lista.clientHeight;
+    if (lista.scrollTop > topo) lista.scrollTop = topo;
+    else if (lista.scrollTop < base) lista.scrollTop = base;
+  }
 }
 
 function renderPassos() {
@@ -599,14 +684,18 @@ function renderPassos() {
     return `<span class="passo ${classe}">${check}${esc(c.titulo)}</span>`;
   }).join('');
   let botao = '';
-  if (estado.fim && estado.envio === 'ok') botao = `<button type="button" class="novo" id="voltar">Voltar ao início</button>`;
+  if (TESTE && estado.fim && estado.envio === 'ok') {
+    botao = `<button type="button" class="novo" id="reiniciar-teste">Testar de novo</button>`
+      + `<button type="button" class="novo leve" id="voltar">Sair da urna</button>`;
+  } else if (estado.fim && estado.envio === 'ok') botao = `<button type="button" class="novo" id="voltar">Voltar ao início</button>`;
   else if (estado.fim && estado.envio === 'erro') {
     botao = estado.semRetry
       ? `<button type="button" class="novo" id="voltar">Voltar ao início</button>`
       : `<button type="button" class="novo" id="tentar">Tentar de novo</button>`;
   } else if (estado.fim) botao = `<button type="button" class="novo" disabled>Enviando…</button>`;
   else if (!estado.carregando) botao = `<button type="button" class="novo sair-urna" id="voltar">Sair da urna</button>`;
-  $('passos').innerHTML = passos + botao;
+  $('passos').innerHTML = passos;
+  $('botoes-urna').innerHTML = botao;
 }
 
 function render() {
@@ -614,6 +703,8 @@ function render() {
   renderLista();
   renderPassos();
   $('led').classList.toggle('fim', estado.fim);
+  $('abrir-lista').hidden = travada();
+  if (travada()) mostrarListaMobile(false);
 }
 
 /* ---------------- eventos ---------------- */
@@ -630,9 +721,12 @@ document.addEventListener('click', (e) => {
   if (t.dataset.digito) digitar(t.dataset.digito);
   else if (t.dataset.acao === 'corrige') apertarCorrige();
   else if (t.dataset.acao === 'confirma') apertarConfirma();
-  else if (t.dataset.numero) escolher(t.dataset.numero);
+  else if (t.dataset.numero) { escolher(t.dataset.numero); if (CELULAR.matches) mostrarListaMobile(false); }
+  else if (t.id === 'abrir-lista') mostrarListaMobile(!$('lista-card').classList.contains('aberta'));
+  else if (t.id === 'fechar-lista') mostrarListaMobile(false);
   else if (t.id === 'voltar') voltarAoInicio();
   else if (t.id === 'tentar') enviar();
+  else if (t.id === 'reiniciar-teste') reiniciarTeste();
 });
 
 $('urna').addEventListener('keydown', (e) => {
@@ -640,6 +734,30 @@ $('urna').addEventListener('keydown', (e) => {
   if (/^[0-9]$/.test(k)) { e.preventDefault(); digitar(k); }
   else if (k === 'Enter') { e.preventDefault(); apertarConfirma(); }
   else if (k === 'Backspace' || k === 'Delete' || k === 'Escape') { e.preventDefault(); apertarCorrige(); }});
+
+// Cartão de candidatos com a mesma altura da urna (começa e termina junto com ela).
+// No celular (lista embaixo da urna) vale a altura do CSS.
+const CELULAR = matchMedia('(max-width:720px)');
+function ajustarLista() {
+  const card = document.querySelector('.lista-card');
+  card.style.height = CELULAR.matches ? '' : `${Math.max($('urna').offsetHeight, 360)}px`;
+}
+new ResizeObserver(ajustarLista).observe($('urna'));
+CELULAR.addEventListener('change', () => { ajustarLista(); mostrarListaMobile(false); });
+
+// Celular: a lista é um popover que abre/fecha pelo botão "Candidatos"; tocar fora fecha.
+function mostrarListaMobile(abrir) {
+  $('lista-card').classList.toggle('aberta', abrir);
+  $('abrir-lista').setAttribute('aria-expanded', String(abrir));
+  if (abrir) renderLista();   // recalcula a rolagem até o candidato digitado, agora que está visível
+}
+document.addEventListener('pointerdown', (e) => {
+  if (!$('lista-card').classList.contains('aberta')) return;
+  if (!e.target.closest('#lista-card, #abrir-lista')) mostrarListaMobile(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('lista-card').classList.contains('aberta')) mostrarListaMobile(false);
+});
 
 $('busca').addEventListener('input', (e) => {
   estado.busca = e.target.value;
@@ -653,6 +771,7 @@ $('busca').addEventListener('input', (e) => {
   render();
   try {
     const d = await carregarDados();
+    DADOS = d;
     $('sobre').textContent = `GGC Awards ${d.eleicao.ano}`;
     document.title = `Urna — GGC Awards ${d.eleicao.ano}`;
     // votação fechada/encerrada ou voto já registrado: mostra a tela de urna fora do ar
