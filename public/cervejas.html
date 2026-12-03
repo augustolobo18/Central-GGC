@@ -53,6 +53,7 @@
   .chip-avatar{width:36px;height:36px;border-radius:50%;background:var(--amarelo);color:var(--marinho);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
   .chip-nome{font-size:15px;font-weight:700}
   .chip-nome:empty{display:none}
+  .topo-dir{display:flex;align-items:center;gap:12px;min-width:0}
 
   /* ---------- Card de vidro ---------- */
   .conteudo{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:8px 24px 64px}
@@ -164,8 +165,10 @@
   /* ---------- Celular ---------- */
   @media (max-width:600px){
     .topo{padding:16px}
-    .voltar{width:44px;padding:0;border-radius:50%}
-    .voltar-texto{display:none}
+    /* no celular, voltar e sair viram só o ícone (o aria-label mantém o nome) */
+    .voltar,.btn-sair{width:44px;padding:0;border-radius:50%}
+    .voltar-texto,.btn-sair-texto{display:none}
+    .chip-nome{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
     .conteudo{padding:4px 16px calc(24px + env(safe-area-inset-bottom))}
     /* 34px de lado: a alça (24px + contorno) cabe dentro do vidro e tudo fica com a mesma largura */
@@ -227,9 +230,15 @@
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
       <span class="voltar-texto">Voltar ao menu</span>
     </a>
-    <div class="chip">
-      <span class="chip-avatar" id="iniciais" aria-hidden="true">?</span>
-      <span class="chip-nome" id="nome-chip"></span>
+    <div class="topo-dir">
+      <div class="chip">
+        <span class="chip-avatar" id="iniciais" aria-hidden="true">?</span>
+        <span class="chip-nome" id="nome-chip"></span>
+      </div>
+      <button type="button" class="btn-vidro btn-sair" id="btn-sair" aria-label="Sair">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
+        <span class="btn-sair-texto">Sair</span>
+      </button>
     </div>
   </header>
 
@@ -461,6 +470,7 @@ function registrar(delta) {
 }
 
 /* ---------------- eventos ---------------- */
+$('btn-sair').addEventListener('click', () => GGC.sair());
 $('btn-mais').addEventListener('click', () => registrar(1));
 
 $('btn-menos').addEventListener('click', () => {
