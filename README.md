@@ -1,6 +1,11 @@
-# GGC Awards
+# Central GGC
 
-Site de votação anual da galera GGC: urna estilo brasileira (voto único e secreto), categorias com o grande prêmio **GGC Of The Year**, CRUDs de admin e apuração ao vivo com histórico por ano.
+Site da galera GGC, com os apps do grupo:
+
+- **GGC Awards**: votação anual com urna estilo brasileira (voto único e secreto), categorias com o grande prêmio **GGC Of The Year**, CRUDs de admin e apuração ao vivo com histórico por ano.
+- **Cervejas**: contador de cervejas do grupo, com total por ano e ranking por membro.
+
+Base técnica:
 
 - Front: HTML + CSS + JavaScript puro (sem framework, sem build), em `public/`.
 - Back: Supabase (Auth, Postgres com RLS e funções, Storage, Realtime), SQL em `supabase/`.
