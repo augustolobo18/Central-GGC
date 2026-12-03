@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-10; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-12; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -327,8 +327,11 @@ begin
     begin perform public.registrar_cerveja(-1); exception when others then v_ok := true; end;
     assert v_ok, 'registrar_cerveja(-1) aceitou contagem zerada';
     v_ok := false;
-    begin perform public.registrar_cerveja(5); exception when others then v_ok := true; end;
-    assert v_ok, 'registrar_cerveja aceitou delta 5';
+    begin perform public.registrar_cerveja(0); exception when others then v_ok := true; end;
+    assert v_ok, 'registrar_cerveja aceitou quantidade 0';
+    v_ok := false;
+    begin perform public.registrar_cerveja(51); exception when others then v_ok := true; end;
+    assert v_ok, 'registrar_cerveja aceitou 51 (limite 50)';
     v_ok := false;
     begin insert into public.cervejas_log (conta_id, ano, delta) values (public.minha_conta(), v_ano, 1);
     exception when others then v_ok := true; end;
@@ -337,13 +340,18 @@ begin
     begin update public.cervejas_anos set total_externo = 1; exception when others then v_ok := true; end;
     assert v_ok, 'authenticated editou cervejas_anos';
 
-    perform public.registrar_cerveja(1);
-    perform public.registrar_cerveja(1);
-    v_p := public.registrar_cerveja(1);
+    -- uma confirmação = uma linha com a quantidade
+    v_p := public.registrar_cerveja(3);
     assert (v_p->>'meu_total')::int = 3, format('A deveria ter 3: %s', v_p);
+    v_ok := false;
+    begin perform public.registrar_cerveja(-4); exception when others then v_ok := true; end;
+    assert v_ok, 'registrar_cerveja(-4) com 3 deixou a contagem negativa';
     v_p := public.registrar_cerveja(-1);
-    assert (v_p->>'meu_total')::int = 2, format('A deveria ter 2 depois do -: %s', v_p);
-    assert (select count(*) from public.cervejas_log where ano = v_ano) = 4, 'log deveria ter 4 linhas (3 + e 1 -)';
+    assert (v_p->>'meu_total')::int = 2, format('A deveria ter 2 depois de tirar 1: %s', v_p);
+    assert (select array_agg(delta order by id) from public.cervejas_log where ano = v_ano) = array[3, -1]::smallint[],
+      'log deveria ter 2 linhas: +3 e -1 (uma por confirmação)';
+    assert (select count(*) from public.cervejas_log where ano = v_ano and nome = 'Teste A') = 2,
+      'log deveria dizer que foi o Teste A (quem registrou é explícito)';
 
     -- membro B
     perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
@@ -351,6 +359,7 @@ begin
     v_p := public.registrar_cerveja(1);
     assert (v_p->>'total')::int = 3, format('total do ano deveria ser 3: %s', v_p);
     assert (v_p->>'meu_total')::int = 1, 'B deveria ter 1';
+    assert (select count(*) from public.cervejas_log where ano = v_ano and nome = 'Teste B') = 1, 'log deveria dizer que foi o Teste B';
     assert (v_p->>'tem_ranking')::boolean, 'ano sem total de fora deveria ter ranking';
     assert jsonb_array_length(v_p->'ranking') = 2, 'ranking deveria ter 2 membros';
     assert v_p->'ranking'->0->>'apelido' = 'A' and (v_p->'ranking'->0->>'posicao')::int = 1, 'A deveria liderar';

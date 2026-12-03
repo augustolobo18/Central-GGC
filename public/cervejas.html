@@ -98,23 +98,32 @@
   .total-rotulo{margin:10px 0 0;font-size:18px;font-weight:800;color:var(--marinho)}
   .total-nota{margin:0;font-size:14px;font-weight:700;color:var(--marinho)}
 
-  /* ---------- Contador de quem está logado ---------- */
-  .contador{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:24px;
+  /* ---------- Registrar: + e − montam a quantidade na tela, Confirmar grava no banco ---------- */
+  .contador{display:flex;flex-direction:column;gap:14px;padding:18px 20px 16px;border-radius:24px;
     background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35)}
-  .meu{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-  .meu-num{font-family:'Lilita One',Nunito,sans-serif;font-size:44px;line-height:1;color:var(--amarelo);
+  .contador-linha{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .qtd-box{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+  .qtd-num{font-family:'Lilita One',Nunito,sans-serif;font-size:48px;line-height:1;color:var(--amarelo);
     -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
-  .meu-rotulo{font-size:14px;font-weight:800}
-  .btn-menos,.btn-mais{flex-shrink:0;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-    transition:transform .1s ease,box-shadow .1s ease,filter .15s ease,background .15s ease}
-  .btn-menos{width:60px;height:60px;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff}
-  .btn-menos:hover:not(:disabled){background:rgba(255,255,255,.22)}
-  .btn-mais{width:76px;height:76px;border:3px solid var(--marinho);background:var(--amarelo);color:var(--marinho);box-shadow:0 5px 0 var(--marinho)}
-  .btn-mais:hover{filter:brightness(1.05)}
-  .btn-mais:active{transform:translateY(3px);box-shadow:0 2px 0 var(--marinho)}
-  .btn-menos svg{width:26px;height:26px}
-  .btn-mais svg{width:34px;height:34px}
-  .btn-menos:disabled{opacity:.45;cursor:not-allowed}
+  .qtd-num.zero{color:#fff}
+  .qtd-rotulo{font-size:14px;font-weight:800}
+  .btn-menos,.btn-mais{flex-shrink:0;width:64px;height:64px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);
+    background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:transform .1s ease,background .15s ease}
+  .btn-menos:hover:not(:disabled),.btn-mais:hover:not(:disabled){background:rgba(255,255,255,.26)}
+  .btn-menos:active:not(:disabled),.btn-mais:active:not(:disabled){transform:scale(.94)}
+  .btn-menos svg,.btn-mais svg{width:28px;height:28px}
+  .btn-menos:disabled,.btn-mais:disabled{opacity:.4;cursor:not-allowed}
+  .meu-linha{margin:0;text-align:center;font-size:15px;font-weight:700;line-height:1.4}
+  .btn-confirmar{width:100%;min-height:58px;border:3px solid var(--marinho);border-radius:18px;background:var(--amarelo);color:var(--marinho);
+    font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.02em;box-shadow:0 5px 0 var(--marinho);cursor:pointer;
+    transition:transform .1s ease,box-shadow .1s ease,filter .15s ease}
+  .btn-confirmar:hover:not(:disabled){filter:brightness(1.05)}
+  .btn-confirmar:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--marinho)}
+  .btn-confirmar:disabled{opacity:.5;cursor:not-allowed}
+  .btn-zerar{align-self:center;min-height:40px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
+    text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .btn-zerar.oculto{visibility:hidden}
 
   .aviso-ano{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 20px;border-radius:24px;
     background:rgba(255,255,255,.12);border:1.5px dashed rgba(255,255,255,.55);font-size:15px;font-weight:700;line-height:1.4}
@@ -155,6 +164,7 @@
   .btn-pri:active{transform:translateY(2px);box-shadow:0 1px 0 var(--marinho)}
   .popup button:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
 
+  .toast.ok{color:#1E6B3A}
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);
     padding:12px 18px;border-radius:14px;background:rgba(255,255,255,.96);color:var(--erro);font-size:14px;font-weight:800;
     box-shadow:0 12px 30px rgba(4,30,64,.35)}
@@ -194,10 +204,10 @@
     .total{font-size:78px}
     .total-rotulo{font-size:16px}
 
-    .contador{padding:12px 14px;gap:10px}
-    .btn-menos{width:54px;height:54px}
-    .btn-mais{width:68px;height:68px}
-    .meu-num{font-size:38px}
+    .contador{padding:16px 14px 12px;gap:12px}
+    .btn-menos,.btn-mais{width:56px;height:56px}
+    .qtd-num{font-size:42px}
+    .btn-confirmar{min-height:54px;font-size:20px}
     .ranking h2{font-size:28px}
     .linha{padding:8px 14px 8px 8px;gap:10px}
     .pos,.av{width:36px;height:36px}
@@ -211,7 +221,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .agua,.mancha,.pulsa{animation:none}
-    .btn-menos,.btn-mais{transition:none}
+    .btn-menos,.btn-mais,.btn-confirmar{transition:none}
   }
 </style>
 </head>
@@ -271,18 +281,23 @@
         </div>
       </section>
 
-      <!-- + e - de quem está logado (só no ano atual) -->
-      <section class="contador" id="contador" aria-label="Suas cervejas" hidden>
-        <button type="button" class="btn-menos" id="btn-menos" aria-label="Tirar uma cerveja">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>
-        </button>
-        <div class="meu">
-          <span class="meu-num" id="meu-total" aria-live="polite">0</span>
-          <span class="meu-rotulo" id="meu-rotulo">suas</span>
+      <!-- registrar (só no ano atual): + e - montam a quantidade aqui; só o Confirmar vai para o banco -->
+      <section class="contador" id="contador" aria-label="Registrar cervejas" hidden>
+        <div class="contador-linha">
+          <button type="button" class="btn-menos" id="btn-menos" aria-label="Diminuir a quantidade">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          </button>
+          <div class="qtd-box">
+            <span class="qtd-num zero" id="qtd" aria-live="polite">0</span>
+            <span class="qtd-rotulo" id="qtd-rotulo">use + e −</span>
+          </div>
+          <button type="button" class="btn-mais" id="btn-mais" aria-label="Aumentar a quantidade">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
         </div>
-        <button type="button" class="btn-mais" id="btn-mais" aria-label="Somar uma cerveja">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-        </button>
+        <p class="meu-linha" id="meu-linha"></p>
+        <button type="button" class="btn-confirmar" id="btn-confirmar" disabled>Confirmar</button>
+        <button type="button" class="btn-zerar oculto" id="btn-zerar">Zerar</button>
       </section>
       <div class="aviso-ano" id="aviso-ano" hidden>
         <p id="aviso-ano-texto"></p>
@@ -301,12 +316,12 @@
 
 <dialog class="popup" id="popup-menos" aria-labelledby="popup-titulo" aria-describedby="popup-texto">
   <form method="dialog">
-    <h2 id="popup-titulo">Tirar uma cerveja?</h2>
+    <h2 id="popup-titulo">Tirar cervejas?</h2>
     <p id="popup-texto"></p>
-    <p class="dica">Use para corrigir um + que saiu sem querer.</p>
+    <p class="dica">Use para corrigir cervejas registradas a mais.</p>
     <div class="popup-acoes">
       <button class="btn btn-sec" value="cancelar" autofocus>Cancelar</button>
-      <button class="btn btn-pri" value="confirmar">Tirar 1</button>
+      <button class="btn btn-pri" value="confirmar" id="popup-ok">Tirar</button>
     </div>
   </form>
 </dialog>
@@ -317,23 +332,25 @@
 /* =====================================================================
    CERVEJAS — contador do grupo.
 
-   Fonte: rpc cervejas_painel(p_ano) e rpc registrar_cerveja(+1 | -1).
-   - O + e o - são da pessoa logada e sempre caem no ano atual (o banco decide o ano).
-   - O - pede confirmação e o banco recusa se a pessoa não tiver cerveja no ano.
+   Fonte: rpc cervejas_painel(p_ano) e rpc registrar_cerveja(quantidade).
+   - O + e o - só montam a quantidade na tela; nada vai para o banco até apertar Confirmar.
+   - Confirmar grava UMA linha com a quantidade (ex.: +3), sempre no ano atual (o banco decide o ano).
+   - Quantidade negativa (tirar) pede confirmação no popup; o banco recusa se a contagem ficaria negativa.
    - Ano que começou fora do site (2026, no grupo do WhatsApp) mostra só o total.
-   - Toques rápidos no + entram numa fila: o número sobe na hora e o banco confirma em ordem.
    - Quando alguém registra, o total e o ranking atualizam sozinhos (realtime em cervejas_log).
    ===================================================================== */
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
+const comSinal = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : '0');
+const plural = (n, um, varios) => (Math.abs(n) === 1 ? um : varios);
 const nomeCurto = (p) => (p.apelido || String(p.nome || '').split(' ')[0] || '').trim();
+const LIMITE = 50;   // por confirmação, igual ao banco
 
 const estado = {
   painel: null,       // último painel que veio do banco
-  pendente: 0,        // soma dos + e - que ainda não voltaram do banco
-  fila: Promise.resolve(),
-  recarregarDepois: false,
+  qtd: 0,             // quantidade montada com + e -, ainda não enviada
+  enviando: false,
 };
 
 /* ---------------- tela ---------------- */
@@ -341,8 +358,7 @@ function render() {
   const p = estado.painel;
   if (!p) return;
   const anoAtual = p.ano === p.ano_atual;
-  const pend = anoAtual ? estado.pendente : 0;
-  const meu = p.meu_total + pend;
+  const meu = p.meu_total;
 
   const sel = $('ano');
   const opcoes = p.anos.map(String).join(',');
@@ -352,16 +368,27 @@ function render() {
   }
   sel.value = String(p.ano);
 
-  $('total').textContent = fmt(p.total + pend);
+  $('total').textContent = fmt(p.total);
   $('total-rotulo').textContent = `cervejas do GGC em ${p.ano}`;
   $('total-nota').hidden = !(p.total_externo > 0);
   $('total-nota').textContent = `Inclui ${fmt(p.total_externo)} contadas fora do site.`;
 
+  // quantidade montada: no máximo +50, e não dá para tirar mais do que a pessoa tem
+  const minimo = -Math.min(LIMITE, Math.max(meu, 0));
+  estado.qtd = Math.max(minimo, Math.min(LIMITE, estado.qtd));
+  const q = estado.qtd;
+
   $('contador').hidden = !anoAtual;
-  $('meu-total').textContent = fmt(meu);
-  $('meu-rotulo').textContent = meu === 1 ? `sua em ${p.ano}` : `suas em ${p.ano}`;
-  $('btn-menos').disabled = meu <= 0;
-  $('btn-menos').title = meu <= 0 ? `Você não tem cerveja em ${p.ano} para tirar` : '';
+  $('qtd').textContent = comSinal(q);
+  $('qtd').classList.toggle('zero', q === 0);
+  $('qtd-rotulo').textContent = q > 0 ? 'para somar' : q < 0 ? 'para tirar' : 'use + e −';
+  $('meu-linha').textContent = `Você tem ${fmt(meu)} em ${p.ano}` + (q ? ` → vai ficar com ${fmt(meu + q)}` : '');
+  $('btn-mais').disabled = estado.enviando || q >= LIMITE;
+  $('btn-menos').disabled = estado.enviando || q <= minimo;
+  $('btn-menos').title = q <= minimo && meu <= 0 ? `Você não tem cerveja em ${p.ano} para tirar` : '';
+  $('btn-confirmar').disabled = estado.enviando || q === 0;
+  $('btn-confirmar').textContent = estado.enviando ? 'Enviando…' : q ? `Confirmar ${comSinal(q)}` : 'Confirmar';
+  $('btn-zerar').classList.toggle('oculto', q === 0 || estado.enviando);
 
   $('aviso-ano').hidden = anoAtual;
   $('aviso-ano-texto').textContent = `O + e o - valem só para ${p.ano_atual}.`;
@@ -421,7 +448,7 @@ function renderRanking(p) {
 
 function pulsar() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  ['total', 'meu-total'].forEach((id) => {
+  ['total'].forEach((id) => {
     const el = $(id);
     el.classList.remove('pulsa');
     void el.offsetWidth;   // reinicia a animação
@@ -430,8 +457,9 @@ function pulsar() {
 }
 
 let timerToast;
-function toast(msg) {
+function toast(msg, ok = false) {
   $('toast').textContent = msg;
+  $('toast').classList.toggle('ok', ok);
   $('toast').hidden = false;
   clearTimeout(timerToast);
   timerToast = setTimeout(() => { $('toast').hidden = true; }, 4500);
@@ -445,47 +473,55 @@ async function carregar(ano) {
   render();
 }
 
-// + ou -: o número muda na hora e o pedido entra na fila (um por vez, na ordem dos toques)
-function registrar(delta) {
-  estado.pendente += delta;
+// Confirmar: manda a quantidade montada (uma linha no log). Se der erro, a quantidade fica para tentar de novo.
+async function enviar() {
+  const qtd = estado.qtd;
+  if (!qtd || estado.enviando) return;
+  estado.enviando = true;
   render();
-  if (delta > 0) pulsar();
-  estado.fila = estado.fila.then(async () => {
-    try {
-      const { data, error } = await sb.rpc('registrar_cerveja', { p_delta: delta });
-      if (error) throw error;
-      estado.painel = data;
-    } catch (e) {
-      console.error(e);
-      toast(GGC.msgErro(e, 'Não deu para registrar. Confira a internet e tente de novo.'));
-    } finally {
-      estado.pendente -= delta;
-      render();
-      if (estado.pendente === 0 && estado.recarregarDepois) {
-        estado.recarregarDepois = false;
-        carregar(estado.painel && estado.painel.ano).catch(console.error);
-      }
-    }
-  });
+  try {
+    const { data, error } = await sb.rpc('registrar_cerveja', { p_delta: qtd });
+    if (error) throw error;
+    estado.painel = data;
+    estado.qtd = 0;
+    pulsar();
+    toast(qtd > 0
+      ? `Registrado: ${comSinal(qtd)} ${plural(qtd, 'cerveja', 'cervejas')}.`
+      : `Tirado: ${fmt(-qtd)} ${plural(qtd, 'cerveja', 'cervejas')}.`, true);
+  } catch (e) {
+    console.error(e);
+    toast(GGC.msgErro(e, 'Não deu para registrar. Confira a internet e tente de novo.'));
+  } finally {
+    estado.enviando = false;
+    render();
+  }
 }
 
 /* ---------------- eventos ---------------- */
 $('btn-sair').addEventListener('click', () => GGC.sair());
-$('btn-mais').addEventListener('click', () => registrar(1));
+$('btn-mais').addEventListener('click', () => { estado.qtd += 1; render(); });
+$('btn-menos').addEventListener('click', () => { estado.qtd -= 1; render(); });
+$('btn-zerar').addEventListener('click', () => { estado.qtd = 0; render(); });
 
-$('btn-menos').addEventListener('click', () => {
+// quantidade negativa (tirar) passa pelo popup antes de ir para o banco
+$('btn-confirmar').addEventListener('click', () => {
   const p = estado.painel;
-  const meu = p.meu_total + estado.pendente;
-  if (meu <= 0) return;
-  $('popup-texto').textContent = `Sua contagem em ${p.ano} vai de ${fmt(meu)} para ${fmt(meu - 1)}.`;
+  const q = estado.qtd;
+  if (!q) return;
+  if (q > 0) { enviar(); return; }
+  const n = -q;
+  $('popup-titulo').textContent = `Tirar ${fmt(n)} ${plural(n, 'cerveja', 'cervejas')}?`;
+  $('popup-texto').textContent = `Sua contagem em ${p.ano} vai de ${fmt(p.meu_total)} para ${fmt(p.meu_total - n)}.`;
+  $('popup-ok').textContent = `Tirar ${fmt(n)}`;
   $('popup-menos').returnValue = '';
   $('popup-menos').showModal();
 });
 $('popup-menos').addEventListener('close', () => {
-  if ($('popup-menos').returnValue === 'confirmar') registrar(-1);
+  if ($('popup-menos').returnValue === 'confirmar') enviar();
 });
 
 $('ano').addEventListener('change', () => {
+  estado.qtd = 0;   // trocar de ano descarta a quantidade montada
   carregar(Number($('ano').value)).catch((e) => { console.error(e); toast('Não deu para carregar esse ano.'); });
 });
 $('ir-ano-atual').addEventListener('click', () => {
@@ -508,13 +544,14 @@ $('ir-ano-atual').addEventListener('click', () => {
     return;
   }
 
-  // alguém registrou: atualiza total e ranking (espera a fila de quem está nesta tela esvaziar)
+  // alguém registrou: atualiza total e ranking (a quantidade montada aqui continua como está;
+  // durante o envio não recarrega, porque a resposta do Confirmar já traz o painel novo)
   let timer;
   sb.channel('cervejas')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'cervejas_log' }, () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (estado.pendente !== 0) { estado.recarregarDepois = true; return; }
+        if (estado.enviando) return;
         carregar(estado.painel && estado.painel.ano).catch(console.error);
       }, 400);
     })
