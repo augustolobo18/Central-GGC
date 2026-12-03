@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-09; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-10; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -295,6 +295,103 @@ begin
 
   reset role;
   raise notice 'checks de elegibilidade OK (nada persistiu)';
+end $$;
+
+-- ------------------------------------------------ 4. cervejas (rollback)
+-- +/- de dois membros no ano atual, ranking, total de fora do site e bloqueios.
+-- Limpa o ano atual só dentro da transação; tudo é desfeito no fim.
+do $$
+declare
+  v_a   uuid := gen_random_uuid();
+  v_b   uuid := gen_random_uuid();
+  v_ano int  := public.cerveja_ano_atual();
+  v_p   jsonb;
+  v_ok  boolean;
+begin
+  begin
+    insert into public.contas (email, nome, apelido, role) values
+      ('teste-cerveja-a@ggc.invalid', 'Teste A', 'A', 'votante'),
+      ('teste-cerveja-b@ggc.invalid', 'Teste B', 'B', 'votante');
+    insert into auth.users (id, email) values
+      (v_a, 'teste-cerveja-a@ggc.invalid'), (v_b, 'teste-cerveja-b@ggc.invalid');
+    -- ano atual sem total de fora (ranking ligado) e sem log
+    delete from public.cervejas_anos where ano = v_ano;
+    delete from public.cervejas_log where ano = v_ano;
+
+    -- membro A
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    set local role authenticated;
+
+    v_ok := false;
+    begin perform public.registrar_cerveja(-1); exception when others then v_ok := true; end;
+    assert v_ok, 'registrar_cerveja(-1) aceitou contagem zerada';
+    v_ok := false;
+    begin perform public.registrar_cerveja(5); exception when others then v_ok := true; end;
+    assert v_ok, 'registrar_cerveja aceitou delta 5';
+    v_ok := false;
+    begin insert into public.cervejas_log (conta_id, ano, delta) values (public.minha_conta(), v_ano, 1);
+    exception when others then v_ok := true; end;
+    assert v_ok, 'authenticated inseriu direto no log';
+    v_ok := false;
+    begin update public.cervejas_anos set total_externo = 1; exception when others then v_ok := true; end;
+    assert v_ok, 'authenticated editou cervejas_anos';
+
+    perform public.registrar_cerveja(1);
+    perform public.registrar_cerveja(1);
+    v_p := public.registrar_cerveja(1);
+    assert (v_p->>'meu_total')::int = 3, format('A deveria ter 3: %s', v_p);
+    v_p := public.registrar_cerveja(-1);
+    assert (v_p->>'meu_total')::int = 2, format('A deveria ter 2 depois do -: %s', v_p);
+    assert (select count(*) from public.cervejas_log where ano = v_ano) = 4, 'log deveria ter 4 linhas (3 + e 1 -)';
+
+    -- membro B
+    perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_b::text, true);
+    v_p := public.registrar_cerveja(1);
+    assert (v_p->>'total')::int = 3, format('total do ano deveria ser 3: %s', v_p);
+    assert (v_p->>'meu_total')::int = 1, 'B deveria ter 1';
+    assert (v_p->>'tem_ranking')::boolean, 'ano sem total de fora deveria ter ranking';
+    assert jsonb_array_length(v_p->'ranking') = 2, 'ranking deveria ter 2 membros';
+    assert v_p->'ranking'->0->>'apelido' = 'A' and (v_p->'ranking'->0->>'posicao')::int = 1, 'A deveria liderar';
+    assert (v_p->'ranking'->1->>'eu')::boolean and not (v_p->'ranking'->0->>'eu')::boolean, 'eu deveria marcar só o B';
+    assert v_p->'anos' @> to_jsonb(v_ano), 'ano atual deveria estar na lista de anos';
+
+    -- ano que começou fora do site: soma o total de fora e esconde o ranking
+    reset role;
+    perform set_config('request.jwt.claims', '', true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    insert into public.cervejas_anos (ano, total_externo) values (v_ano, 100);
+    perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_b::text, true);
+    set local role authenticated;
+    v_p := public.cervejas_painel(v_ano);
+    assert (v_p->>'total')::int = 103, format('total deveria somar o de fora (103): %s', v_p);
+    assert not (v_p->>'tem_ranking')::boolean and jsonb_array_length(v_p->'ranking') = 0, 'ano de fora nao deveria ter ranking';
+
+    -- ano sem nada
+    v_p := public.cervejas_painel(2090);
+    assert (v_p->>'total')::int = 0 and (v_p->>'meu_total')::int = 0 and (v_p->>'tem_ranking')::boolean, 'ano vazio deveria zerar';
+
+    raise exception '__ggc_rollback__';
+  exception
+    when raise_exception then
+      if sqlerrm <> '__ggc_rollback__' then
+        raise;
+      end if;
+  end;
+
+  reset role;
+  raise notice 'checks de cervejas OK (nada persistiu)';
+end $$;
+
+-- sem sessão (anon) nada de cervejas
+do $$
+begin
+  assert not has_function_privilege('anon', 'public.registrar_cerveja(int)', 'execute'), 'anon executa registrar_cerveja';
+  assert not has_function_privilege('anon', 'public.cervejas_painel(int)', 'execute'), 'anon executa cervejas_painel';
+  assert not has_function_privilege('authenticated', 'public.cerveja_ano_atual()', 'execute'), 'authenticated executa cerveja_ano_atual';
+  assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';
 end $$;
 
 -- confirma que nada vazou

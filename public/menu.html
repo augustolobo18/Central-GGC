@@ -226,7 +226,7 @@
               <div class="card-icone">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8z"/><path d="M15 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M5 8a2.5 2.5 0 0 1 2.5-3 3 3 0 0 1 5 0A2.5 2.5 0 0 1 15 8"/><path d="M8.5 12v5M11.5 12v5"/></svg>
               </div>
-              <!-- total de cervejas do grupo: fica escondido até existir fonte de dados (ver mostrarTotalCervejas) -->
+              <!-- total de cervejas do grupo no ano atual: aparece quando o banco responde (ver carregarTotalCervejas) -->
               <span class="total" id="total-cervejas" aria-label="Total de cervejas do grupo" hidden></span>
             </div>
             <div class="card-textos">
@@ -255,14 +255,24 @@
 
 const $ = (id) => document.getElementById(id);
 
-/* Ponto de integração do total de cervejas do card.
-   Enquanto não houver fonte de dados, ninguém chama esta função e o número fica escondido.
-   Quando houver, busque o total e chame mostrarTotalCervejas(total). */
-function mostrarTotalCervejas(total) {
+/* Total de cervejas do ano atual no card (rpc cervejas_painel).
+   Sem dado (erro ao carregar), o número continua escondido. */
+function mostrarTotalCervejas(total, ano) {
   const el = $('total-cervejas');
   const ok = Number.isFinite(total) && total >= 0;
   el.textContent = ok ? total.toLocaleString('pt-BR') : '';
+  el.setAttribute('aria-label', ano ? `Total de cervejas do grupo em ${ano}` : 'Total de cervejas do grupo');
   el.hidden = !ok;
+}
+
+async function carregarTotalCervejas() {
+  try {
+    const { data, error } = await sb.rpc('cervejas_painel');
+    if (error) throw error;
+    mostrarTotalCervejas(data.total, data.ano);
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 $('btn-sair').addEventListener('click', () => GGC.sair());
@@ -272,6 +282,7 @@ $('btn-sair').addEventListener('click', () => GGC.sair());
   const apelido = (conta.apelido || String(conta.nome || '').split(' ')[0] || '').trim();
   $('nome-chip').textContent = apelido;
   GGC.preencherAvatar($('iniciais'), conta, apelido[0]);
+  carregarTotalCervejas();
 })();
 </script>
 </body>

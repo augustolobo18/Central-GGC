@@ -18,7 +18,7 @@ Site de votação anual da galera GGC: urna estilo brasileira (voto único e sec
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `09_elegibilidade_ggc.sql`, na ordem dos números
+1. `01_schema.sql` a `10_cervejas.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
 Todos são idempotentes. O `04_seed.sql` cria a conta `dev` com o e-mail placeholder `SEU_EMAIL_AQUI`. Troque pelo seu e-mail real **só no banco** (nunca em arquivo versionado):
@@ -48,7 +48,7 @@ node serve-local.js
 
 Abra `http://localhost:3000`. O servidor escuta só em `127.0.0.1` (nenhuma outra máquina da rede acessa), aceita só GET/HEAD e não sai de `public/`. Não use `npx serve`: ele baixa pacotes do npm a cada execução e por padrão abre a porta para a rede toda.
 
-O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integrity="sha384-..."`): se o arquivo do CDN for alterado, o navegador recusa. Ao trocar de versão, atualize o hash em todas as páginas. O `index.html` redireciona conforme a sessão: sem login vai para `login.html`; logado (qualquer papel) vai para `menu.html`, o Menu Principal da Central GGC. No menu, o card GGC Awards abre `awards.html`, que manda votante para `inicio.html` e admin/dev para `admin-menu.html`. O card Cervejas abre `cervejas.html` (provisória).
+O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integrity="sha384-..."`): se o arquivo do CDN for alterado, o navegador recusa. Ao trocar de versão, atualize o hash em todas as páginas. O `index.html` redireciona conforme a sessão: sem login vai para `login.html`; logado (qualquer papel) vai para `menu.html`, o Menu Principal da Central GGC. No menu, o card GGC Awards abre `awards.html`, que manda votante para `inicio.html` e admin/dev para `admin-menu.html`. O card Cervejas abre `cervejas.html`, o contador do grupo.
 
 `public/js/config.js` tem a URL e a *publishable key* do projeto. Ela é pública por design (quem protege os dados é o RLS). **A service role key nunca entra no repositório.**
 
@@ -63,6 +63,16 @@ O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integri
 6. Admin **publica os resultados**: o ano fica visível para todos na tela de resultados e o bastão de admin passa para o vencedor do GGC Of The Year (o admin anterior volta a votante). No GGC Of The Year não podem ser votados o admin do ano e quem venceu nos 3 anos anteriores: o vencedor só volta a concorrer 4 anos depois (venceu em 2026, concorre de novo em 2030). Os vencedores ficam em `vencedores_ggc`, inclusive os anos anteriores ao site. Empate: o dev escolhe o vencedor no card Edição antes de publicar.
 7. O **novo admin** clica em "Começar novo ano" e escolhe se limpa as categorias (montar do zero) ou mantém para editar. Também dá para limpar pelo botão "Limpar categorias".
 8. Votantes veem os resultados pelo link no início; ano com votação em andamento, encerrada ou não publicada fica bloqueado para eles.
+
+## Cervejas
+
+- Cada membro registra as próprias cervejas com **+** e **−** (o − pede confirmação). Cada toque vira uma linha em `cervejas_log` (quem, ano, +1/−1, quando), sempre no ano atual pelo horário de Brasília. O log não é editado nem apagado: um + errado se corrige com um −. Ninguém fica com contagem negativa.
+- A tela mostra o total do ano (com seletor de ano) e o ranking por membro; atualiza sozinha quando alguém registra.
+- Anos que começaram fora do site ficam em `cervejas_anos`, com o total contado por fora. Eles mostram o total (fora + site), mas não têm ranking. É o caso de 2026, contado na descrição do grupo do WhatsApp até dezembro. O total de fora é gravado via SQL:
+
+```sql
+update public.cervejas_anos set total_externo = 123 where ano = 2026;
+```
 
 ## Voto secreto: o que o sistema garante e o limite
 
