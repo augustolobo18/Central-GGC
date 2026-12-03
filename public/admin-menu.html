@@ -27,12 +27,12 @@
   .topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
   .sobre{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   h1{margin:4px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;line-height:1.1}
-  .usuario{display:inline-flex;align-items:center;gap:10px}
+  .usuario{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px}
   .ini{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
-  .sair{min-height:44px;padding:0 16px;border:1.5px solid var(--borda);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;
-    display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:background .15s}
-  .sair:hover{background:#F2F5F0}
-  .sair:focus-visible,.cartao:focus-visible{outline:3px solid var(--foco);outline-offset:4px}
+  .sair,.voltar-menu{min-height:44px;padding:0 16px;border:1.5px solid var(--borda);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;transition:background .15s}
+  .sair:hover,.voltar-menu:hover{background:#F2F5F0}
+  .sair:focus-visible,.voltar-menu:focus-visible,.cartao:focus-visible{outline:3px solid var(--foco);outline-offset:4px}
 
   /* 2 colunas fixas: os 4 cartões pequenos formam um 2x2 sem cartão sobrando sozinho */
   .grade{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -161,6 +161,11 @@
       </div>
       <div class="usuario">
         <span class="ini" id="iniciais" aria-hidden="true">?</span>
+        <!-- volta para o menu da Central GGC -->
+        <a class="voltar-menu" href="menu.html">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+          Voltar ao menu
+        </a>
         <button class="sair" type="button" id="btn-sair">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
           Sair

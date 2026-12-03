@@ -229,7 +229,8 @@ async function irParaATela() {
     await sb.auth.signOut();
     throw new Error('não está na lista');
   }
-  location.replace(GGC.destinoPorRole(s.conta.role));
+  // todo mundo cai no menu da Central GGC; a escolha por papel acontece no card GGC Awards (awards.html)
+  location.replace(GGC.MENU);
 }
 
 function traduzir(err) {
@@ -282,7 +283,7 @@ $('form').addEventListener('submit', async (e) => {
   const veioSemConta = new URLSearchParams(location.search).get('erro') === 'sem_conta';
   try {
     const s = await GGC.sessaoAtual();
-    if (s && s.conta) { location.replace(GGC.destinoPorRole(s.conta.role)); return; }
+    if (s && s.conta) { location.replace(GGC.MENU); return; }
     if (s && !s.conta) await sb.auth.signOut();
   } catch (err) { console.error(err); }
   aplicarModo();

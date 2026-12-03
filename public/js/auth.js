@@ -3,6 +3,7 @@
    Isso é só UX: quem barra de verdade é o RLS / as funções do banco. */
 (function () {
   const LOGIN = 'login.html';
+  const MENU = 'menu.html';   // Menu Principal da Central GGC: todo mundo cai aqui depois do login
 
   const estiloOculto = document.createElement('style');
   estiloOculto.id = 'ggc-oculto';
@@ -14,6 +15,7 @@
     if (e) e.remove();
   }
 
+  // Entrada do GGC Awards por papel (usada pelo awards.html e quando a página do Awards não é da role)
   function destinoPorRole(role) {
     return role === 'admin' || role === 'dev' ? 'admin-menu.html' : 'inicio.html';
   }
@@ -82,5 +84,5 @@
     img.src = conta.foto_url;
   }
 
-  window.GGC = { sessaoAtual, exigirSessao, destinoPorRole, sair, liberarPagina, msgErro, preencherAvatar, LOGIN };
+  window.GGC = { sessaoAtual, exigirSessao, destinoPorRole, sair, liberarPagina, msgErro, preencherAvatar, LOGIN, MENU };
 })();

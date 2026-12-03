@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GGC Awards</title>
+<title>Central GGC</title>
 <link rel="icon" type="image/jpeg" href="assets/logo_ggc.jpg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
@@ -11,12 +11,12 @@
 <script src="js/auth.js"></script>
 </head>
 <body>
-<noscript><a href="login.html">Entrar no GGC Awards</a></noscript>
+<noscript><a href="login.html">Entrar na Central GGC</a></noscript>
 <script>
 (async function () {
   try {
     const s = await GGC.sessaoAtual();
-    location.replace(s && s.conta ? GGC.destinoPorRole(s.conta.role) : GGC.LOGIN);
+    location.replace(s && s.conta ? GGC.MENU : GGC.LOGIN);
   } catch (e) {
     console.error(e);
     location.replace(GGC.LOGIN);
