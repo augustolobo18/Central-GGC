@@ -486,7 +486,13 @@ function renderGgc(g) {
       (estado.souDev ? 'Escolha o vencedor para liberar a publicação.' : 'O dev precisa escolher o vencedor antes de publicar.');
     estado.travaAno = true;
     if (estado.souDev) {
-      $('campo-desempate').innerHTML = empatados.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}${p.apelido ? ` (${esc(p.apelido)})` : ''}</option>`).join('');
+      // começa no "Escolha…": os nomes dos empatados só aparecem quando o dev abre a seleção
+      const campo = $('campo-desempate');
+      const escolhido = campo.value;
+      campo.innerHTML = '<option value="" selected disabled>Escolha o vencedor…</option>' +
+        empatados.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}${p.apelido ? ` (${esc(p.apelido)})` : ''}</option>`).join('');
+      // se a tela recarregar (tempo real) depois de o dev já ter escolhido, mantém a escolha
+      if (escolhido && empatados.some((p) => p.id === escolhido)) campo.value = escolhido;
       $('form-desempate').hidden = false;
     }
   } else {
@@ -612,7 +618,7 @@ $('form-desempate').addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = $('campo-desempate').value;
   const p = (estado.ggc && estado.ggc.empatados || []).find((x) => x.id === id);
-  if (!p) return;
+  if (!p) { avisar('Escolha um dos empatados primeiro.', true); return; }
   const ok = await confirmar({
     titulo: `${nomeCurto(p)} é o GGC Of The Year de ${estado.ggc.ano}?`,
     texto: `${p.nome} vira o vencedor do desempate e recebe o bastão de admin quando os resultados forem publicados. Não dá para trocar depois.`,
