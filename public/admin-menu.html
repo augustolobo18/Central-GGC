@@ -466,7 +466,9 @@ function render(r) {
   if (document.activeElement !== $('campo-ano')) $('campo-ano').value = status === 'publicada' ? ano + 1 : ano;
 }
 
-// Encerrada: quem recebe o bastão de admin ao publicar (vencedor do GGC Of The Year), ou empate a desempatar pelo dev
+// Encerrada: avisa que o vencedor do GGC Of The Year recebe o bastão de admin ao publicar, ou que há
+// empate a desempatar pelo dev. O nome do vencedor NÃO aparece aqui: fica só na apuração, para não
+// estragar a surpresa da cerimônia para quem está prestes a publicar.
 const nomeCurto = (p) => p.apelido || p.nome;
 function renderGgc(g) {
   estado.ggc = g;
@@ -478,9 +480,9 @@ function renderGgc(g) {
   $('form-desempate').hidden = true;
   estado.travaAno = false;
   if (g.vencedor) {
-    $('ed-ggc-texto').innerHTML = `🏆 <strong>${esc(nomeCurto(g.vencedor))}</strong> venceu o GGC Of The Year de ${g.ano} e vira o admin ao publicar os resultados. O admin atual volta a ser votante.`;
+    $('ed-ggc-texto').innerHTML = `🏆 O vencedor do GGC Of The Year de ${g.ano} vira o admin ao publicar os resultados. O admin atual volta a ser votante.`;
   } else if (empatados.length > 1) {
-    $('ed-ggc-texto').innerHTML = `<strong>Empate no GGC Of The Year:</strong> ${empatados.map((p) => esc(nomeCurto(p))).join(', ')}. ` +
+    $('ed-ggc-texto').innerHTML = `<strong>Empate no GGC Of The Year.</strong> ` +
       (estado.souDev ? 'Escolha o vencedor para liberar a publicação.' : 'O dev precisa escolher o vencedor antes de publicar.');
     estado.travaAno = true;
     if (estado.souDev) {
@@ -567,7 +569,7 @@ $('btn-publicar').addEventListener('click', async () => {
   const ok = await confirmar({
     titulo: `Publicar os resultados de ${ano}?`,
     texto: 'Todos os participantes passam a ver o resultado na apuração. ' +
-      (venc ? `${nomeCurto(venc)} recebe o bastão de admin e você volta a ser votante (quem é dev continua dev). ` : '') +
+      (venc ? 'O vencedor do GGC Of The Year recebe o bastão de admin e você volta a ser votante (quem é dev continua dev). ' : '') +
       'Não dá para desfazer.',
     rotulo: 'Publicar resultados',
   });
