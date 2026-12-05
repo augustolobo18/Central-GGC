@@ -131,6 +131,12 @@
   .cat-lider.empate small{color:#8A5A00}
   .cat-lider-txt b{font-size:16px;line-height:1.25;overflow-wrap:break-word}   /* nome do vencedor quebra linha em vez de cortar */
   .cat-lider-pct{display:flex;flex-direction:column;align-items:flex-end}
+  /* vitória dividida: fotos dos vencedores sobrepostas */
+  .fotos{display:flex;flex:0 0 auto}
+  .fotos .foto{width:44px;height:44px;box-shadow:0 0 0 2px #E6F4EA}
+  .fotos .foto + .foto{margin-left:-16px}
+  .fotos .mais{background:#1E6B3A;font-size:14px}
+  .cat-nota{margin:-4px 0 0;font-size:13px;color:var(--muted)}
   .cat-lider-pct b{font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;line-height:1}
   .cat-lider-pct span{font-size:12px;color:var(--muted)}
   .cat ol{gap:10px}
@@ -296,7 +302,7 @@ const api = {
   async congelado(ano) {
     const [ed, ap, venc] = await Promise.all([
       sb.from('edicoes').select('ano, eleitores, votaram, encerrada_em, publicada_em').eq('ano', ano).single(),
-      sb.from('apuracoes').select('categoria_ordem, categoria_titulo, principal, tipo, numero, nome, apelido, foto_url, votos').eq('ano', ano),
+      sb.from('apuracoes').select('categoria_ordem, categoria_titulo, principal, multipla, tipo, numero, nome, apelido, foto_url, votos').eq('ano', ano),
       // vencedor oficial do GGC Of The Year (no empate, o escolhido pelo dev). Votante só lê de ano publicado.
       sb.from('vencedores_ggc').select('nome').eq('ano', ano).maybeSingle(),
     ]);
@@ -306,7 +312,7 @@ const api = {
     const cats = new Map();
     const chave = (a) => `${a.categoria_ordem}|${a.categoria_titulo}`;
     for (const a of ap.data) {
-      if (!cats.has(chave(a))) cats.set(chave(a), { id: chave(a), titulo: a.categoria_titulo, principal: a.principal, ordem: a.categoria_ordem });
+      if (!cats.has(chave(a))) cats.set(chave(a), { id: chave(a), titulo: a.categoria_titulo, principal: a.principal, multipla: !!a.multipla, ordem: a.categoria_ordem });
     }
     return {
       ano,
@@ -333,6 +339,8 @@ const api = {
 const ATUALIZAR_A_CADA_S = 15;
 const CORES_AVATAR = ['#2F5D8A','#7A3E8E','#A0442C','#2E7D5B','#8A6A1F','#3B4A9C','#9C2F5A','#256C78','#5E6B21','#6B3FA0'];
 const FILTROS = [['todas', 'Todas'], ['empate', 'Empates'], ['definida', 'Com líder'], ['sem', 'Sem votos']];
+// resultado final (não ao vivo): empate é vitória dividida
+const FILTROS_FINAL = { empate: 'Divididas', definida: 'Um vencedor' };
 const REGRAS = {
   todas: () => true,
   empate: (c) => c.empate,
@@ -345,6 +353,11 @@ const estado = { admin: false, dados: null, anos: [], anoAtual: null, statusAtua
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const votosTexto = (n) => `${n} ${n === 1 ? 'voto' : 'votos'}`;
+// "A", "A e B", "A, B e C"
+const listaNomes = (rs) => {
+  const n = rs.map((r) => r.apelido || r.nome);
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}` : (n[0] || '');
+};
 const cor = (numero) => CORES_AVATAR[(parseInt(numero, 10) || 0) % CORES_AVATAR.length];
 const iniciais = (nome) => {
   const p = String(nome || '').trim().split(/\s+/).filter(Boolean);
@@ -356,14 +369,16 @@ const foto = (c, classe) => c.foto_url
 
 /* ---------------- cálculo ---------------- */
 function apurar(cat, d) {
-  // só existem votos em candidatos (sem branco/nulo): % sobre o total da categoria
+  // só existem votos em candidatos (sem branco/nulo): % sobre o total da categoria.
+  // Múltipla escolha (histórico): cada eleitor marcou vários, então a % é sobre quem votou.
   const linhas = d.apuracao.filter((a) => a.categoria_id === cat.id && a.tipo === 'nominal');
   const total = linhas.reduce((t, a) => t + a.votos, 0);
+  const base = cat.multipla ? d.votaram : total;
 
   let ranking = linhas
     .slice()
     .sort((a, b) => b.votos - a.votos || a.candidato.nome.localeCompare(b.candidato.nome, 'pt-BR'))
-    .map((a, i) => ({ ...a.candidato, posicao: i + 1, votos: a.votos, pct: total ? Math.round((a.votos / total) * 100) : 0 }));
+    .map((a, i) => ({ ...a.candidato, posicao: i + 1, votos: a.votos, pct: base ? Math.round((a.votos / base) * 100) : 0 }));
 
   const empatados = ranking.filter((r) => r.votos === ranking[0]?.votos);
 
@@ -384,6 +399,8 @@ function apurar(cat, d) {
     ranking,
     temVotos: ranking.length > 0,
     empate: empatados.length > 1 && !desempate,
+    // resultado final: empate em 1º é vitória dividida (todos os empatados ganham)
+    dividida: empatados.length > 1 && !desempate && !d.aoVivo,
     desempate,
     empatados,
     textoBusca: (cat.titulo + ' ' + ranking.map((r) => `${r.nome} ${r.apelido || ''} ${r.numero}`).join(' ')).toLowerCase(),
@@ -441,7 +458,7 @@ function renderPrincipal(p) {
           ${l.numero ? `<span class="numero">${esc(l.numero)}</span>` : ''}
         </div>
         <div class="lider-nome">
-          <b>${esc(p.empate ? p.empatados.map((r) => r.apelido || r.nome).join(' e ') : l.nome)}</b>
+          <b>${esc(p.empate ? listaNomes(p.empatados) : l.nome)}</b>
           ${!p.empate && l.apelido ? `<span>“${esc(l.apelido)}”</span>` : ''}
         </div>
         <div class="lider-pct">
@@ -461,11 +478,15 @@ function cardCategoria(c) {
   if (c.temVotos) {
     const l = c.ranking[0];
     const lideres = l.votos;
-    const nomeLider = c.empate ? c.empatados.map((r) => r.apelido || r.nome).join(' e ') : l.nome;
+    const nomeLider = c.empate ? listaNomes(c.empatados) : l.nome;
+    const rotulo = c.dividida ? 'Vencedores' : c.empate ? 'Empate' : estado.dados.aoVivo ? 'Liderando' : 'Vencedor';
+    const fotos = c.dividida
+      ? `<span class="fotos">${c.empatados.slice(0, 3).map((r) => foto(r, 'foto')).join('')}${c.empatados.length > 3 ? `<span class="foto mais">+${c.empatados.length - 3}</span>` : ''}</span>`
+      : foto(l, 'foto');
     corpo = `
-      <div class="cat-lider ${c.empate ? 'empate' : ''}">
-        ${foto(l, 'foto')}
-        <span class="cat-lider-txt"><small>${c.empate ? 'Empate' : estado.dados.aoVivo ? 'Liderando' : 'Vencedor'}</small><b>${esc(nomeLider)}</b></span>
+      <div class="cat-lider ${c.empate && !c.dividida ? 'empate' : ''}">
+        ${fotos}
+        <span class="cat-lider-txt"><small>${rotulo}</small><b>${esc(nomeLider)}</b></span>
         <span class="cat-lider-pct"><b>${l.pct}%</b><span>${votosTexto(l.votos)}</span></span>
       </div>
       <ol>${c.ranking.slice(0, 3).map((r) => `
@@ -482,7 +503,8 @@ function cardCategoria(c) {
   }
   return `
     <article class="cat" aria-label="${esc(c.titulo)}">
-      <div class="cat-topo"><h3>${esc(c.titulo)}</h3><span class="cat-total">${votosTexto(c.total)}</span></div>
+      <div class="cat-topo"><h3>${esc(c.titulo)}</h3><span class="cat-total">${c.multipla ? 'múltipla escolha' : votosTexto(c.total)}</span></div>
+      ${c.multipla ? `<p class="cat-nota">Cada um marcou quantos quis · % sobre os ${estado.dados.votaram} que votaram</p>` : ''}
       ${corpo}    </article>`;
 }
 
@@ -493,7 +515,7 @@ function renderCategorias() {
   const visiveis = todas.filter(REGRAS[estado.filtro]).filter((c) => !termo || c.textoBusca.includes(termo));
 
   $('filtros').innerHTML = FILTROS.map(([id, rotulo]) =>
-    `<button class="seg" type="button" data-filtro="${id}" aria-pressed="${estado.filtro === id}">${rotulo} <span class="qtd">${todas.filter(REGRAS[id]).length}</span></button>`
+    `<button class="seg" type="button" data-filtro="${id}" aria-pressed="${estado.filtro === id}">${(!d.aoVivo && FILTROS_FINAL[id]) || rotulo} <span class="qtd">${todas.filter(REGRAS[id]).length}</span></button>`
   ).join('');
   $('mostrando').textContent = visiveis.length === todas.length ? `${todas.length} categorias` : `Mostrando ${visiveis.length} de ${todas.length}`;
   $('grade').innerHTML = visiveis.map(cardCategoria).join('');
