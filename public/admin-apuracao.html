@@ -133,7 +133,9 @@
   .cat-lider-pct{display:flex;flex-direction:column;align-items:flex-end}
   /* vitória dividida: fotos dos vencedores sobrepostas */
   .fotos{display:flex;flex:0 0 auto}
-  .fotos .foto{width:44px;height:44px;box-shadow:0 0 0 2px #E6F4EA}
+  /* as fotos são recortes com fundo transparente: círculo branco atrás, como na urna */
+  .cat-lider img.foto{background:#fff}
+  .fotos .foto{width:44px;height:44px;box-shadow:0 0 0 3px #E6F4EA}
   .fotos .foto + .foto{margin-left:-16px}
   .fotos .mais{background:#1E6B3A;font-size:14px}
   .cat-nota{margin:-4px 0 0;font-size:13px;color:var(--muted)}
