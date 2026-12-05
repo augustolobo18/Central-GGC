@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-12; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-13; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos

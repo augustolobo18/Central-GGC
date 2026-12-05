@@ -291,12 +291,15 @@ const api = {
   },
 
   async congelado(ano) {
-    const [ed, ap] = await Promise.all([
+    const [ed, ap, venc] = await Promise.all([
       sb.from('edicoes').select('ano, eleitores, votaram, encerrada_em, publicada_em').eq('ano', ano).single(),
       sb.from('apuracoes').select('categoria_ordem, categoria_titulo, principal, tipo, numero, nome, apelido, foto_url, votos').eq('ano', ano),
+      // vencedor oficial do GGC Of The Year (no empate, o escolhido pelo dev). Votante só lê de ano publicado.
+      sb.from('vencedores_ggc').select('nome').eq('ano', ano).maybeSingle(),
     ]);
     if (ed.error) throw ed.error;
     if (ap.error) throw ap.error;
+    if (venc.error) throw venc.error;
     const cats = new Map();
     const chave = (a) => `${a.categoria_ordem}|${a.categoria_titulo}`;
     for (const a of ap.data) {
@@ -317,6 +320,7 @@ const api = {
       })),
       eleitores: ed.data.eleitores,
       votaram: ed.data.votaram,
+      vencedorPrincipal: venc.data ? venc.data.nome : null,
     };
   },
 };
@@ -353,18 +357,31 @@ function apurar(cat, d) {
   const linhas = d.apuracao.filter((a) => a.categoria_id === cat.id && a.tipo === 'nominal');
   const total = linhas.reduce((t, a) => t + a.votos, 0);
 
-  const ranking = linhas
+  let ranking = linhas
     .slice()
     .sort((a, b) => b.votos - a.votos || a.candidato.nome.localeCompare(b.candidato.nome, 'pt-BR'))
     .map((a, i) => ({ ...a.candidato, posicao: i + 1, votos: a.votos, pct: total ? Math.round((a.votos / total) * 100) : 0 }));
 
   const empatados = ranking.filter((r) => r.votos === ranking[0]?.votos);
+
+  // GGC Of The Year empatado e já desempatado pelo dev: o escolhido vira o vencedor e vai para o 1º lugar
+  let desempate = false;
+  if (cat.principal && d.vencedorPrincipal && empatados.length > 1) {
+    const i = empatados.findIndex((r) => r.nome === d.vencedorPrincipal);
+    if (i >= 0) {
+      const venc = empatados[i];
+      ranking = [venc, ...ranking.filter((r) => r !== venc)].map((r, j) => ({ ...r, posicao: j + 1 }));
+      desempate = true;
+    }
+  }
+
   return {
     ...cat,
     total,
     ranking,
     temVotos: ranking.length > 0,
-    empate: empatados.length > 1,
+    empate: empatados.length > 1 && !desempate,
+    desempate,
     empatados,
     textoBusca: (cat.titulo + ' ' + ranking.map((r) => `${r.nome} ${r.apelido || ''} ${r.numero}`).join(' ')).toLowerCase(),
   };
@@ -409,13 +426,13 @@ function renderPrincipal(p) {
         <span class="rk-pct">${r.pct}%</span>
         <span class="rk-votos">${votosTexto(r.votos)}</span>
       </div>
-      <div class="trilho escuro"><div class="preenchido" style="width:${r.pct}%;background:${r.votos === lideres ? 'var(--amarelo)' : 'var(--ciano)'}"></div></div>
+      <div class="trilho escuro"><div class="preenchido" style="width:${r.pct}%;background:${(p.desempate ? r.posicao === 1 : r.votos === lideres) ? 'var(--amarelo)' : 'var(--ciano)'}"></div></div>
     </li>`).join('');
 
   $('principal').innerHTML = topo + `
     <div class="principal-corpo">
       <div class="lider">
-        <span class="selo">${p.empate ? 'Empate na liderança' : estado.dados.aoVivo ? 'Liderando' : 'Vencedor'}</span>
+        <span class="selo">${p.empate ? 'Empate na liderança' : estado.dados.aoVivo ? 'Liderando' : p.desempate ? 'Vencedor no desempate' : 'Vencedor'}</span>
         <div class="lider-foto">
           ${foto(l, 'foto')}
           ${l.numero ? `<span class="numero">${esc(l.numero)}</span>` : ''}
