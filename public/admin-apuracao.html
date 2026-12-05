@@ -117,8 +117,9 @@
   .seg[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(21,24,15,.15)}
   .mostrando{margin-left:auto;font-size:13px;color:var(--muted)}
 
-  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px}
-  .cat{scroll-margin-top:90px;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(30,35,25,.08);padding:20px;display:flex;flex-direction:column;gap:16px}
+  /* min(…,100%) e min-width:0: nome comprido não alarga o card além da tela */
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:20px}
+  .cat{min-width:0;scroll-margin-top:90px;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(30,35,25,.08);padding:20px;display:flex;flex-direction:column;gap:16px}
   .cat-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   .cat h3{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:18px;line-height:1.25}
   .cat-total{flex:0 0 auto;font-size:13px;color:var(--muted)}
@@ -128,7 +129,7 @@
   .cat-lider-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
   .cat-lider-txt small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1E6B3A}
   .cat-lider.empate small{color:#8A5A00}
-  .cat-lider-txt b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cat-lider-txt b{font-size:16px;line-height:1.25;overflow-wrap:break-word}   /* nome do vencedor quebra linha em vez de cortar */
   .cat-lider-pct{display:flex;flex-direction:column;align-items:flex-end}
   .cat-lider-pct b{font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;line-height:1}
   .cat-lider-pct span{font-size:12px;color:var(--muted)}
@@ -158,7 +159,9 @@
     .principal h2{font-size:38px}
     .lider-foto .foto{width:136px;height:136px;font-size:44px}
     .lider-pct b{font-size:52px}
-    .grade{grid-template-columns:1fr}
+    .grade{grid-template-columns:minmax(0,1fr)}
+    /* no celular a busca ocupa meia tela: rola junto em vez de ficar presa no topo */
+    .barra-filtro{position:static}
     .mostrando{margin-left:0}
     .lider,.ranking-principal{flex-basis:100%}
     .rk-votos{display:none}
