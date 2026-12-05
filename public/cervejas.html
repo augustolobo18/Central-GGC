@@ -97,6 +97,8 @@
     -webkit-text-stroke:3px var(--marinho);paint-order:stroke fill;text-shadow:0 5px 0 var(--marinho)}
   .total-rotulo{margin:10px 0 0;font-size:18px;font-weight:800;color:var(--marinho)}
   .total-nota{margin:0;font-size:14px;font-weight:700;color:var(--marinho)}
+  .litros{margin:6px 0 2px;padding:5px 14px;border-radius:999px;background:var(--marinho);color:#fff;font-size:16px;font-weight:800;letter-spacing:.01em}
+  .litros[hidden]{display:none}
 
   /* ---------- Registrar: + e − montam a quantidade na tela, Confirmar grava no banco ---------- */
   .contador{display:flex;flex-direction:column;gap:14px;padding:18px 20px 16px;border-radius:24px;
@@ -277,6 +279,7 @@
         <div class="caneca-conteudo">
           <p class="total" id="total" aria-live="polite">–</p>
           <p class="total-rotulo" id="total-rotulo">cervejas do GGC</p>
+          <p class="litros" id="litros" title="Média de 400 ml por cerveja" hidden></p>
           <p class="total-nota" id="total-nota" hidden></p>
         </div>
       </section>
@@ -346,6 +349,12 @@ const comSinal = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : '0');
 const plural = (n, um, varios) => (Math.abs(n) === 1 ? um : varios);
 const nomeCurto = (p) => (p.apelido || String(p.nome || '').split(' ')[0] || '').trim();
 const LIMITE = 50;   // por confirmação, igual ao banco
+const ML_POR_CERVEJA = 400;   // média combinada pelo grupo
+// litragem: abaixo de 1 L mostra em ml ("800 ml"); a partir de 1 L, em litros ("1,2 L")
+function litragem(cervejas) {
+  const ml = Math.max(0, Number(cervejas) || 0) * ML_POR_CERVEJA;
+  return ml < 1000 ? `${fmt(ml)} ml` : `${(ml / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} L`;
+}
 
 const estado = {
   painel: null,       // último painel que veio do banco
@@ -370,6 +379,8 @@ function render() {
 
   $('total').textContent = fmt(p.total);
   $('total-rotulo').textContent = `cervejas do GGC em ${p.ano}`;
+  $('litros').hidden = !(p.total > 0);
+  $('litros').textContent = `≈ ${litragem(p.total)}`;
   $('total-nota').hidden = !(p.total_externo > 0);
   $('total-nota').textContent = `Inclui ${fmt(p.total_externo)} contadas fora do site.`;
 
