@@ -23,7 +23,7 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `15_cervejas_anos_leve.sql`, na ordem dos números
+1. `01_schema.sql` a `16_sugestoes_categorias.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
 Todos são idempotentes. O `04_seed.sql` cria a conta `dev` com o e-mail placeholder `SEU_EMAIL_AQUI`. Troque pelo seu e-mail real **só no banco** (nunca em arquivo versionado):
@@ -68,6 +68,12 @@ O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integri
 6. Admin **publica os resultados**: o ano fica visível para todos na tela de resultados e o bastão de admin passa para o vencedor do GGC Of The Year (o admin anterior volta a votante). No GGC Of The Year não podem ser votados o admin do ano e quem venceu nos 3 anos anteriores: o vencedor só volta a concorrer 4 anos depois (venceu em 2026, concorre de novo em 2030). Os vencedores ficam em `vencedores_ggc`, inclusive os anos anteriores ao site. Empate: o dev escolhe o vencedor no card Edição antes de publicar, e depois de publicar a tela de resultados mostra o escolhido como vencedor (selo "Vencedor no desempate").
 7. O **novo admin** clica em "Começar novo ano" e escolhe se limpa as categorias (montar do zero) ou mantém para editar. Também dá para limpar pelo botão "Limpar categorias".
 8. Votantes veem os resultados pelo link no início; ano com votação em andamento, encerrada ou não publicada fica bloqueado para eles.
+
+## Sugestões de categorias
+
+- Qualquer membro (votante, admin ou dev) manda ideias de categoria pelo botão **Sugerir uma categoria** no início do GGC Awards (`sugestoes.html`), quantas vezes quiser e em qualquer fase da votação.
+- Cada envio vira **uma** linha em `sugestoes_categorias`, gravada só pela função `sugerir_categoria()`: o banco passa o texto para MAIÚSCULAS, junta espaços repetidos, limita a 100 caracteres e guarda a conta e o **nome de quem mandou** (copiado na hora, como nas cervejas).
+- Cada membro vê só as próprias sugestões. O admin vê todas em **Categorias > Sugestões** (`admin-sugestoes.html`): uma linha por sugestão com quem mandou e quando, com busca e ordem A–Z para achar as repetidas.
 
 ## Cervejas
 

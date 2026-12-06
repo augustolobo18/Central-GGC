@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-15; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-16; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -401,6 +401,76 @@ begin
   assert not has_function_privilege('anon', 'public.cervejas_painel(int)', 'execute'), 'anon executa cervejas_painel';
   assert not has_function_privilege('authenticated', 'public.cerveja_ano_atual()', 'execute'), 'authenticated executa cerveja_ano_atual';
   assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';
+end $$;
+
+-- ------------------------------------------------ 5. sugestões de categorias (rollback)
+-- Envio normaliza para maiúsculas, guarda quem mandou, aceita repetidas e cada um só vê as próprias.
+do $$
+declare
+  v_a  uuid := gen_random_uuid();
+  v_b  uuid := gen_random_uuid();
+  v_r  jsonb;
+  v_n  int;
+  v_ok boolean;
+begin
+  begin
+    insert into public.contas (email, nome, apelido, role) values
+      ('teste-sugestao-a@ggc.invalid', 'Teste A', 'A', 'votante'),
+      ('teste-sugestao-b@ggc.invalid', 'Teste B', 'B', 'votante');
+    insert into auth.users (id, email) values
+      (v_a, 'teste-sugestao-a@ggc.invalid'), (v_b, 'teste-sugestao-b@ggc.invalid');
+
+    -- membro A
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    set local role authenticated;
+
+    v_r := public.sugerir_categoria(E'  melhor   ação\n de domingo ');
+    assert v_r->>'texto' = 'MELHOR AÇÃO DE DOMINGO', format('sugestão deveria virar maiúscula e sem espaço sobrando: %s', v_r);
+    v_r := public.sugerir_categoria('melhor ação de domingo');
+    select count(*) into v_n from public.sugestoes_categorias where texto = 'MELHOR AÇÃO DE DOMINGO';
+    assert v_n = 2, format('a mesma sugestão mandada 2 vezes deveria virar 2 linhas, veio %s', v_n);
+    assert (select count(*) from public.sugestoes_categorias where nome = 'Teste A') = 2, 'sugestão deveria dizer que foi o Teste A';
+
+    v_ok := false;
+    begin perform public.sugerir_categoria('   '); exception when others then v_ok := true; end;
+    assert v_ok, 'sugerir_categoria aceitou texto vazio';
+    v_ok := false;
+    begin perform public.sugerir_categoria(repeat('a', 101)); exception when others then v_ok := true; end;
+    assert v_ok, 'sugerir_categoria aceitou mais de 100 caracteres';
+    v_ok := false;
+    begin insert into public.sugestoes_categorias (conta_id, nome, texto) values (public.minha_conta(), 'Teste A', 'DIRETO');
+    exception when others then v_ok := true; end;
+    assert v_ok, 'authenticated inseriu direto em sugestoes_categorias';
+    v_ok := false;
+    begin update public.sugestoes_categorias set texto = 'OUTRA'; v_ok := not found;
+    exception when others then v_ok := true; end;
+    assert v_ok, 'authenticated editou sugestoes_categorias';
+
+    -- membro B: não vê as do A
+    perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_b::text, true);
+    perform public.sugerir_categoria('pior motorista');
+    select count(*) into v_n from public.sugestoes_categorias;
+    assert v_n = 1, format('B deveria ver só a própria sugestão, viu %s', v_n);
+
+    raise exception '__ggc_rollback__';
+  exception
+    when raise_exception then
+      if sqlerrm <> '__ggc_rollback__' then
+        raise;
+      end if;
+  end;
+
+  reset role;
+  raise notice 'checks de sugestões OK (nada persistiu)';
+end $$;
+
+do $$
+begin
+  assert not has_function_privilege('anon', 'public.sugerir_categoria(text)', 'execute'), 'anon executa sugerir_categoria';
+  assert has_function_privilege('authenticated', 'public.sugerir_categoria(text)', 'execute'), 'authenticated nao executa sugerir_categoria';
+  assert not has_table_privilege('anon', 'public.sugestoes_categorias', 'select'), 'anon le sugestoes_categorias';
 end $$;
 
 -- confirma que nada vazou

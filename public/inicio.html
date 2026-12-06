@@ -71,6 +71,11 @@
   .link-resultados{color:#fff;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
   .link-resultados[hidden]{display:none}
   .link-resultados:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}
+  /* sugerir categoria: ação secundária, sempre disponível */
+  .btn-sugerir{width:100%;min-height:52px;padding:0 16px;border-radius:16px;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);
+    color:#fff;font-size:17px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background .15s}
+  .btn-sugerir:hover{background:rgba(255,255,255,.22);color:#fff}
+  .btn-sugerir:focus-visible{outline:3px solid #fff;outline-offset:3px}
   @keyframes pulsa{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
 
   .ano{display:block;margin-top:12px;font-family:'Lilita One',Nunito,sans-serif;font-size:30px;letter-spacing:.12em;color:#fff;text-shadow:0 3px 0 var(--marinho)}
@@ -170,6 +175,10 @@
     </button>
 
     <p class="dica" id="dica"></p>
+    <a class="btn-sugerir" href="sugestoes.html">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg>
+      Sugerir uma categoria
+    </a>
     <a class="link-resultados" id="link-resultados" href="admin-apuracao.html" hidden>Ver resultados de anos anteriores</a>
   </section>
 </main>
@@ -185,6 +194,7 @@
      encerrada → admin encerrou: botão desabilitado (resultado só depois da cerimônia)
      publicada → admin publicou: botão "Ver resultados" leva para a apuração
    Link para os resultados aparece sempre (a tela de resultados avisa se nada foi publicado).
+   "Sugerir uma categoria" (sugestoes.html) também aparece sempre, em qualquer estado.
 
    Fonte: tabela "eleicao" (1 linha), rpc ja_votei(), categorias e rpc candidatos_urna().
    Esconder o botão é só UX: quem barra voto fora de hora é a função votar() no banco.
