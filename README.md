@@ -39,8 +39,8 @@ O SQL não configura o Auth. Faça uma vez:
 1. **Authentication > Hooks > Before User Created**: ative, tipo *Postgres function*, função `public.hook_so_convidados`. Sem isso qualquer pessoa consegue criar conta (mesmo assim ela fica sem papel e o RLS nega tudo, mas ligue o hook). Se não puder ligar o hook, use o trigger alternativo comentado no fim de `02_functions.sql`.
 2. **Authentication > Providers > Email**: desligue **Confirm email**. O cadastro devolve sessão na hora.
 3. **Authentication > URL Configuration**:
-   - **Site URL**: a URL da Vercel (ex.: `https://ggc-awards.vercel.app`); enquanto não houver deploy, `http://localhost:3000`.
-   - **Redirect URLs**: adicione `http://localhost:3000/**` e `https://ggc-awards.vercel.app/**` (o `**` cobre o link de `nova-senha.html`).
+   - **Site URL**: a URL da Vercel (ex.: `https://central-ggc.vercel.app`); enquanto não houver deploy, `http://localhost:3000`.
+   - **Redirect URLs**: adicione `http://localhost:3000/**` e `https://central-ggc.vercel.app/**` (o `**` cobre o link de `nova-senha.html`).
 4. Opcional: configure um SMTP próprio em **Authentication > SMTP Settings**. O SMTP padrão do Supabase tem limite baixo de e-mails e pode atrapalhar o "Esqueci a senha".
 
 ## Rodar local
