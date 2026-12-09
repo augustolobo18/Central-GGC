@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Participantes — GGC Awards</title>
+<title>Participantes — Central GGC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/jpeg" href="assets/logo_ggc.jpg">
@@ -219,7 +219,7 @@
   <div class="wrap">
     <header class="topo">
       <div>
-        <a class="sobre voltar" href="admin-menu.html">← GGC Awards · Admin</a>
+        <a class="sobre voltar" href="menu.html">← Central GGC</a>
         <h1>Participantes</h1>
         <span class="resumo" id="resumo"></span>
       </div>
@@ -362,6 +362,8 @@
 <script>
 /* =====================================================================
    PARTICIPANTES (só admin e dev) = contas = candidatos.
+   É o cadastro mestre de contas da Central toda (não só do Awards): o acesso fica
+   no menu principal (menu.html), e votante que abrir esta página volta para lá.
 
    Tabela "contas": id | email (minúsculo, único) | nome | apelido | numero (2 dígitos, único, opcional)
                     | foto_url | role ('votante'|'admin'|'dev') | user_id (nulo até a pessoa criar a conta)
@@ -873,7 +875,7 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------------- início ---------------- */
 (async function iniciar() {
-  const { conta } = await GGC.exigirSessao({ roles: ['admin', 'dev'] });
+  const { conta } = await GGC.exigirSessao({ roles: ['admin', 'dev'], fora: 'menu.html' });
   estado.euId = conta.id;
   estado.souDev = conta.role === 'dev';
   try {

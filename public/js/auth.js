@@ -34,8 +34,9 @@
 
   const nunca = () => new Promise(() => {});
 
-  // Sem sessão -> login; role fora de `roles` -> tela da role. Devolve a sessão quando libera.
-  async function exigirSessao({ roles } = {}) {
+  // Sem sessão -> login; role fora de `roles` -> `fora` (se veio) ou a tela da role no Awards.
+  // Devolve a sessão quando libera.
+  async function exigirSessao({ roles, fora } = {}) {
     let s = null;
     try { s = await sessaoAtual(); } catch (e) { console.error(e); }
     if (!s) { location.replace(LOGIN); return nunca(); }
@@ -45,7 +46,7 @@
       return nunca();
     }
     if (roles && !roles.includes(s.conta.role)) {
-      location.replace(destinoPorRole(s.conta.role));
+      location.replace(fora || destinoPorRole(s.conta.role));
       return nunca();
     }
     liberarPagina();

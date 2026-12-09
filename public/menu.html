@@ -60,6 +60,23 @@
   .titulo{margin:0 0 5px;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:68px;line-height:.95;letter-spacing:.01em;
     color:var(--amarelo);-webkit-text-stroke:3px var(--marinho);paint-order:stroke fill;text-shadow:0 5px 0 var(--marinho)}
 
+  /* ---------- Atalho de admin/dev: Participantes (contas da Central toda) ----------
+     Fica em cima dos cards, visível mas bem menor que eles. Escondido para votante. */
+  .atalho{display:flex;align-items:center;gap:12px;max-width:100%;padding:8px 18px 8px 8px;border-radius:999px;
+    background:rgba(255,255,255,.92);color:var(--marinho);text-decoration:none;text-align:left;
+    border:2px solid var(--marinho);box-shadow:0 3px 0 var(--marinho);transition:transform .12s ease,filter .12s ease}
+  .atalho[hidden]{display:none}
+  .atalho:hover{filter:brightness(1.04)}
+  .atalho:active{transform:translateY(2px);box-shadow:0 1px 0 var(--marinho)}
+  .atalho-icone{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:var(--marinho);color:var(--amarelo);display:flex;align-items:center;justify-content:center}
+  .atalho-icone svg{width:22px;height:22px}
+  .atalho-textos{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.2}
+  .atalho-titulo{font-size:16px;font-weight:900;white-space:nowrap}
+  .atalho-sub{font-size:13px;font-weight:700;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .atalho-sub b{font-weight:900;color:#9A5B00}
+  .atalho-seta{width:18px;height:18px;flex-shrink:0;margin-left:auto;transition:transform .15s ease}
+  .atalho:hover .atalho-seta{transform:translateX(3px)}
+
   .destinos{width:100%;display:flex;flex-wrap:wrap;gap:32px;text-align:left}
 
   /* ---------- Card de destino (estilo "ação principal do membro") ---------- */
@@ -143,6 +160,7 @@
     .card-acao{font-size:15px}
     .card-acao svg{width:18px;height:18px}
 
+    .atalho{align-self:stretch;margin:0 12px;gap:10px}
     .card-awards{min-height:0;justify-content:flex-start;gap:16px;padding:20px 22px 22px;border-radius:22px}
 
     .caneca{margin-top:16px}
@@ -166,7 +184,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .agua,.mancha{animation:none}
-    .card,.card-acao svg{transition:none}
+    .card,.card-acao svg,.atalho,.atalho-seta{transition:none}
   }
 </style>
 </head>
@@ -194,6 +212,18 @@
   <main class="conteudo">
     <div class="vidro">
       <h1 class="titulo">Central GGC</h1>
+
+      <!-- Só admin e dev: cadastro mestre das contas (vale para a Central toda). Aparece em iniciar() -->
+      <a class="atalho" id="atalho-participantes" href="admin-contas.html" hidden>
+        <span class="atalho-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+        </span>
+        <span class="atalho-textos">
+          <span class="atalho-titulo">Participantes</span>
+          <span class="atalho-sub" id="atalho-sub">Contas da Central</span>
+        </span>
+        <svg class="atalho-seta" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+      </a>
 
       <nav class="destinos" aria-label="Menu principal">
         <!-- GGC Awards: awards.html manda cada papel para a tela dele (as restrições ficam dentro do Awards) -->
@@ -247,10 +277,12 @@
 /* =====================================================================
    MENU PRINCIPAL DA CENTRAL GGC — tela de todo mundo depois do login.
 
-   O menu não olha papel: todos veem os mesmos cards. A única checagem é
-   estar logado (sem sessão, exigirSessao manda para o login).
-   - GGC Awards -> awards.html, que escolhe a tela por papel (votante/admin)
-   - Cervejas   -> cervejas.html
+   Todos veem os mesmos cards; a única checagem para eles é estar logado
+   (sem sessão, exigirSessao manda para o login).
+   - GGC Awards    -> awards.html, que escolhe a tela por papel (votante/admin)
+   - Cervejas      -> cervejas.html
+   - Participantes -> admin-contas.html, atalho menor no topo, SÓ para admin e dev
+     (a página também barra votante, e o RLS de "contas" é quem barra de verdade)
    ===================================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -275,6 +307,22 @@ async function carregarTotalCervejas() {
   }
 }
 
+/* Atalho de Participantes (admin/dev): total de contas e quantas aguardam cadastro (só números, sem texto vindo do banco). */
+async function carregarAtalhoParticipantes() {
+  $('atalho-participantes').hidden = false;
+  try {
+    const head = () => sb.from('contas').select('id', { count: 'exact', head: true });
+    const [todas, pendentes] = await Promise.all([head(), head().is('user_id', null)]);
+    if (todas.error) throw todas.error;
+    if (pendentes.error) throw pendentes.error;
+    const n = todas.count || 0;
+    const p = pendentes.count || 0;
+    $('atalho-sub').innerHTML = `${n} ${n === 1 ? 'conta' : 'contas'}` + (p ? ` · <b>${p} aguardando</b>` : ' na Central');
+  } catch (e) {
+    console.error(e);
+  }
+}
+
 $('btn-sair').addEventListener('click', () => GGC.sair());
 
 (async function iniciar() {
@@ -283,6 +331,7 @@ $('btn-sair').addEventListener('click', () => GGC.sair());
   $('nome-chip').textContent = apelido;
   GGC.preencherAvatar($('iniciais'), conta, apelido[0]);
   carregarTotalCervejas();
+  if (conta.role === 'admin' || conta.role === 'dev') carregarAtalhoParticipantes();
 })();
 </script>
 </body>
