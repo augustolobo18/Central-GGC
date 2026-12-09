@@ -115,10 +115,10 @@
     .ggc-tv-gatilho:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
     .ggc-tv-anel{box-shadow:0 0 0 2.5px #15180F,0 0 0 5px #F2B705}
     .ggc-tv-flutuante{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:9998;
-      width:40px;height:40px;border-radius:50%;border:0;padding:0;background:#15180F;color:#fff;
+      width:40px;height:40px;border-radius:50%;border:0;padding:0;background:#F2B705;color:#15180F;
       font:900 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;
       box-shadow:0 6px 18px rgba(0,0,0,.28)}
-    .ggc-tv-flutuante.ggc-tv-anel{background:#F2B705;color:#15180F;box-shadow:0 0 0 2.5px #15180F,0 6px 18px rgba(0,0,0,.28)}
+    .ggc-tv-flutuante.ggc-tv-anel{box-shadow:0 0 0 2.5px #15180F,0 0 0 5px #F2B705,0 6px 18px rgba(0,0,0,.28)}
     .ggc-tv-fundo{position:fixed;inset:0;z-index:9999;background:rgba(10,12,8,.25)}
     .ggc-tv-pop{position:fixed;z-index:10000;width:min(300px,calc(100vw - 24px));background:#fff;color:#15180F;border-radius:16px;
       box-shadow:0 18px 48px rgba(0,0,0,.3);padding:14px;font:400 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
@@ -156,8 +156,8 @@
       gatilho = document.createElement('button');
       gatilho.type = 'button';
       gatilho.className = 'ggc-tv-flutuante' + (votante ? ' ggc-tv-anel' : '');
-      gatilho.textContent = votante ? 'V' : 'DEV';
-      if (!votante) gatilho.style.fontSize = '11px';
+      const letra = (conta.apelido || conta.nome || '?').trim()[0];
+      preencherAvatar(gatilho, conta, letra);
       document.body.appendChild(gatilho);
     }
     gatilho.classList.add('ggc-tv-gatilho');
