@@ -20,7 +20,22 @@
     return role === 'admin' || role === 'dev' ? 'admin-menu.html' : 'inicio.html';
   }
 
-  // -> { user, conta: {id, nome, apelido, numero, role} | null } | null (sem sessão)
+  // Visão de votante do dev: o dev pode navegar como votante com a própria conta.
+  // É só a tela: o banco continua tratando a conta como dev (votos, sugestões etc. são de verdade).
+  // Guarda o id da conta, pra não vazar para outra conta que logar no mesmo aparelho.
+  const CHAVE_VISAO = 'ggc-visao-votante';
+  let visaoAtiva = false;
+  const lerVisao = () => { try { return localStorage.getItem(CHAVE_VISAO); } catch (e) { return null; } };
+  function gravarVisao(contaId) {
+    try {
+      if (contaId) localStorage.setItem(CHAVE_VISAO, contaId);
+      else localStorage.removeItem(CHAVE_VISAO);
+    } catch (e) { console.error(e); }
+  }
+  const visaoVotante = () => visaoAtiva;
+
+  // -> { user, conta: {id, nome, apelido, numero, role, roleReal} | null } | null (sem sessão)
+  // Com a visão de votante ligada, conta.role vem 'votante' e conta.roleReal continua 'dev'.
   async function sessaoAtual() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return null;
@@ -29,6 +44,11 @@
       .eq('user_id', session.user.id)
       .maybeSingle();
     if (error) throw error;
+    if (conta) {
+      conta.roleReal = conta.role;
+      visaoAtiva = conta.role === 'dev' && lerVisao() === conta.id;
+      if (visaoAtiva) conta.role = 'votante';
+    }
     return { user: session.user, conta: conta || null };
   }
 
@@ -50,10 +70,12 @@
       return nunca();
     }
     liberarPagina();
+    if (s.conta.roleReal === 'dev') montarTrocaVisao(s.conta);
     return s;
   }
 
   async function sair() {
+    gravarVisao(null);   // sair sempre volta pra visão completa no próximo login
     try { await sb.auth.signOut(); } catch (e) { console.error(e); }
     location.replace(LOGIN);
   }
@@ -85,5 +107,121 @@
     img.src = conta.foto_url;
   }
 
-  window.GGC = { sessaoAtual, exigirSessao, destinoPorRole, sair, liberarPagina, msgErro, preencherAvatar, LOGIN, MENU };
+  // ---------------------------------------------------------------- troca de visão (só dev)
+  // Clique no avatar do topo abre um popup com "Dev" e "Votante". Em tela sem avatar no topo,
+  // aparece um botão redondo no canto de cima, à direita. Trocar sempre leva pro menu principal.
+  const CSS_TROCA = `
+    .ggc-tv-gatilho{cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .ggc-tv-gatilho:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+    .ggc-tv-anel{box-shadow:0 0 0 2.5px #15180F,0 0 0 5px #F2B705}
+    .ggc-tv-flutuante{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:9998;
+      width:40px;height:40px;border-radius:50%;border:0;padding:0;background:#15180F;color:#fff;
+      font:900 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;
+      box-shadow:0 6px 18px rgba(0,0,0,.28)}
+    .ggc-tv-flutuante.ggc-tv-anel{background:#F2B705;color:#15180F;box-shadow:0 0 0 2.5px #15180F,0 6px 18px rgba(0,0,0,.28)}
+    .ggc-tv-fundo{position:fixed;inset:0;z-index:9999;background:rgba(10,12,8,.25)}
+    .ggc-tv-pop{position:fixed;z-index:10000;width:min(300px,calc(100vw - 24px));background:#fff;color:#15180F;border-radius:16px;
+      box-shadow:0 18px 48px rgba(0,0,0,.3);padding:14px;font:400 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+    .ggc-tv-pop h2{margin:2px 4px 2px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#15180F}
+    .ggc-tv-pop p{margin:0 4px 10px;font-size:12.5px;color:#5E6458}
+    .ggc-tv-op{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 6px;padding:11px 12px;border-radius:12px;
+      border:1.5px solid #E2E6DC;background:#fff;color:#15180F;font:inherit;text-align:left;cursor:pointer}
+    .ggc-tv-op:last-of-type{margin-bottom:0}
+    .ggc-tv-op:hover{background:#F6F7F3}
+    .ggc-tv-op[aria-checked="true"]{border-color:#15180F;background:#F6F7F3;cursor:default}
+    .ggc-tv-op b{display:block;font-size:14.5px;font-weight:800}
+    .ggc-tv-op small{display:block;font-size:12.5px;color:#5E6458;margin-top:1px}
+    .ggc-tv-marca{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid #B9BFB1;display:flex;align-items:center;justify-content:center}
+    .ggc-tv-op[aria-checked="true"] .ggc-tv-marca{border-color:#15180F;background:#15180F}
+    .ggc-tv-op[aria-checked="true"] .ggc-tv-marca::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}`;
+
+  function montarTrocaVisao(conta) {
+    if (document.getElementById('ggc-tv-css')) return;
+    const css = document.createElement('style');
+    css.id = 'ggc-tv-css';
+    css.textContent = CSS_TROCA;
+    document.head.appendChild(css);
+
+    const votante = visaoAtiva;
+    const avatar = document.getElementById('iniciais');
+    let gatilho;
+    const extras = [];
+    if (avatar) {
+      // o avatar vira o botão; o nome ao lado dele (quando tem) também abre o popup
+      gatilho = avatar;
+      const nome = document.getElementById('nome-chip');
+      if (nome) { nome.classList.add('ggc-tv-gatilho'); extras.push(nome); }
+      if (votante) avatar.classList.add('ggc-tv-anel');
+    } else {
+      gatilho = document.createElement('button');
+      gatilho.type = 'button';
+      gatilho.className = 'ggc-tv-flutuante' + (votante ? ' ggc-tv-anel' : '');
+      gatilho.textContent = votante ? 'V' : 'DEV';
+      if (!votante) gatilho.style.fontSize = '11px';
+      document.body.appendChild(gatilho);
+    }
+    gatilho.classList.add('ggc-tv-gatilho');
+    gatilho.setAttribute('role', 'button');
+    gatilho.setAttribute('tabindex', '0');
+    gatilho.removeAttribute('aria-hidden');
+    gatilho.setAttribute('aria-haspopup', 'dialog');
+    gatilho.setAttribute('aria-label', votante ? 'Vendo como votante. Trocar visão' : 'Trocar visão (dev ou votante)');
+    gatilho.title = votante ? 'Vendo como votante' : 'Trocar visão';
+
+    let fundo = null, pop = null;
+    function fechar() {
+      if (!pop) return;
+      fundo.remove(); pop.remove(); fundo = pop = null;
+      document.removeEventListener('keydown', teclaEsc);
+      gatilho.focus();
+    }
+    function teclaEsc(e) { if (e.key === 'Escape') fechar(); }
+    function escolher(paraVotante) {
+      if (paraVotante === votante) { fechar(); return; }
+      gravarVisao(paraVotante ? conta.id : null);
+      location.href = MENU;
+    }
+    function abrir() {
+      if (pop) return;
+      fundo = document.createElement('div');
+      fundo.className = 'ggc-tv-fundo';
+      fundo.addEventListener('click', fechar);
+      pop = document.createElement('div');
+      pop.className = 'ggc-tv-pop';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-modal', 'true');
+      pop.setAttribute('aria-label', 'Ver o sistema como');
+      pop.innerHTML = `
+        <h2>Ver o sistema como</h2>
+        <p>Só você, como dev, tem essa troca. Ao trocar, você volta pro menu.</p>
+        <button type="button" class="ggc-tv-op" role="menuitemradio" aria-checked="${!votante}" data-votante="0">
+          <span class="ggc-tv-marca" aria-hidden="true"></span>
+          <span><b>Dev</b><small>Visão completa, todas as telas</small></span>
+        </button>
+        <button type="button" class="ggc-tv-op" role="menuitemradio" aria-checked="${votante}" data-votante="1">
+          <span class="ggc-tv-marca" aria-hidden="true"></span>
+          <span><b>Votante</b><small>Telas como um votante vê. O que fizer vale de verdade.</small></span>
+        </button>`;
+      pop.querySelectorAll('.ggc-tv-op').forEach((b) => b.addEventListener('click', () => escolher(b.dataset.votante === '1')));
+      document.body.append(fundo, pop);
+
+      // abaixo do gatilho, alinhado à direita dele quando couber; senão, acima (botão flutuante)
+      const r = gatilho.getBoundingClientRect();
+      const w = pop.offsetWidth, h = pop.offsetHeight, m = 12;
+      let left = Math.min(Math.max(m, r.left), window.innerWidth - w - m);
+      let top = r.bottom + 8;
+      if (top + h > window.innerHeight - m) top = Math.max(m, r.top - h - 8);
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+      document.addEventListener('keydown', teclaEsc);
+      const marcado = pop.querySelector('[aria-checked="false"]');
+      if (marcado) marcado.focus();
+    }
+    [gatilho, ...extras].forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); abrir(); }));
+    gatilho.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); }
+    });
+  }
+
+  window.GGC = { sessaoAtual, exigirSessao, destinoPorRole, sair, liberarPagina, msgErro, preencherAvatar, visaoVotante, LOGIN, MENU };
 })();

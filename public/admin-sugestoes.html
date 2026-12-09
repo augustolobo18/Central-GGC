@@ -227,6 +227,8 @@ const api = {
   async listar() {
     const { data, error } = await sb.rpc('listar_sugestoes');
     if (error) throw error;
+    // dev vendo como votante: o banco ainda libera tudo pra ele, mas a tela mostra o que um votante veria
+    if (GGC.visaoVotante()) return (data || []).map((s) => ({ ...s, pode_mexer: s.minha }));
     return data || [];
   },
   async editar(id, texto) {
