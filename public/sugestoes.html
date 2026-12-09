@@ -44,7 +44,7 @@
   .voltar:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
   /* card */
-  .vidro{position:relative;z-index:1;width:100%;max-width:640px;padding:40px 36px 32px;border-radius:32px;background:rgba(8,44,88,.42);
+  .vidro{position:relative;z-index:1;width:100%;max-width:540px;padding:40px 36px 32px;border-radius:32px;background:rgba(8,44,88,.42);
     -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);border:1.5px solid rgba(255,255,255,.45);
     box-shadow:0 30px 60px rgba(4,30,64,.35),inset 0 1px 0 rgba(255,255,255,.5);display:flex;flex-direction:column;gap:22px;
     animation:entra .6s cubic-bezier(.2,.8,.2,1) both}
@@ -77,46 +77,26 @@
   .btn-enviar:disabled{opacity:.7;cursor:wait;transform:none}
   .btn-enviar:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
+  .btn-ver{width:100%;min-height:54px;padding:0 16px;border-radius:18px;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.16);
+    color:#fff;font-size:17px;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background .15s}
+  .btn-ver:hover{background:rgba(255,255,255,.26)}
+  .btn-ver:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
   .enviado{margin:0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.92);color:var(--marinho);
     font-size:15px;line-height:1.45;font-weight:800;animation:entra .3s ease both}
   .enviado[hidden]{display:none}
   .enviado b{font-weight:900;overflow-wrap:anywhere}
 
-  /* todas as sugestões */
-  .todas{display:flex;flex-direction:column;gap:12px;padding-top:6px;border-top:1px solid rgba(255,255,255,.28)}
-  .todas-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding-top:14px}
-  .todas h2{margin:0;font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-  .resumo{font-size:13px;font-weight:700;color:rgba(255,255,255,.88)}
-  .filtros{display:flex;flex-wrap:wrap;gap:8px}
-  .busca{flex:1 1 200px;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.55);border-radius:12px;background:rgba(255,255,255,.95);
-    color:var(--marinho);font:700 15px Nunito,sans-serif}
-  .busca::placeholder{color:#5E6B78}
-  .busca:focus{outline:none;box-shadow:0 0 0 4px rgba(255,194,26,.75)}
-  .segmentos{display:inline-flex;padding:3px;border-radius:12px;background:rgba(8,44,88,.45);gap:3px}
-  .seg{min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
-  .seg[aria-pressed="true"]{background:#fff;color:var(--marinho)}
-  .seg:focus-visible,.acao:focus-visible{outline:3px solid #fff;outline-offset:2px}
-  .todas ul{margin:0;padding:0 4px 0 0;list-style:none;display:flex;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto;
+  /* minhas sugestões */
+  .minhas{display:flex;flex-direction:column;gap:10px}
+  .minhas[hidden]{display:none}
+  .minhas h2{margin:0;font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+  .minhas ul{margin:0;padding:0 4px 0 0;list-style:none;display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;
     scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent}
-  .item{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
-  .item.minha{background:rgba(255,194,26,.18);border-color:rgba(255,194,26,.7)}
-  .item-texto{font-size:16px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
-  .item-rodape{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-  .quem{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
-  .quem b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .quem small{font-size:12px;font-weight:700;color:rgba(255,255,255,.82);white-space:nowrap}
-  .avatar{width:28px;height:28px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;
-    color:#fff;background:#2F5D8A;object-fit:cover;border:1.5px solid rgba(255,255,255,.7)}
-  img.avatar{background:#fff}
-  .acoes{display:flex;align-items:center;gap:6px;margin-left:auto}
-  .acao{min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--marinho);background:#fff;color:var(--marinho);font-size:13px;font-weight:900;cursor:pointer}
-  .acao.perigo{background:#FFE4E0;color:#8A1C12;border-color:#8A1C12}
-  .acao.forte{background:var(--amarelo)}
-  .acao:disabled{opacity:.6;cursor:wait}
-  .editar{display:flex;flex-direction:column;gap:8px}
-  .editar .campo{min-height:48px;font-size:16px}
-  .pergunta{font-size:13px;font-weight:800}
-  .vazio{padding:18px 12px;text-align:center;font-size:14px;font-weight:700;color:rgba(255,255,255,.9)}
+  .minhas li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
+  .minhas li b{font-size:15px;font-weight:900;overflow-wrap:anywhere}
+  .minhas li span{flex:0 0 auto;font-size:12px;font-weight:700;color:rgba(255,255,255,.85)}
 
   @media (max-width:480px){
     .fundo{justify-content:flex-start;padding:76px 14px calc(110px + env(safe-area-inset-bottom))}
@@ -146,7 +126,7 @@
     <div class="cabeca">
       <span class="marca">GGC Awards</span>
       <h1 id="titulo">Sugerir categoria</h1>
-      <p class="sub">Teve uma ideia de categoria? Manda aqui. Pode mandar quantas quiser. Todo mundo vê as sugestões, e você pode editar ou apagar as suas.</p>
+      <p class="sub">Teve uma ideia de categoria? Manda aqui. Pode mandar quantas quiser. Todo mundo vê as sugestões da galera.</p>
     </div>
 
     <form id="form" novalidate>
@@ -163,52 +143,40 @@
       </button>
     </form>
 
+    <a class="btn-ver" href="ver-sugestoes.html">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      Ver sugestões da galera
+    </a>
+
     <p class="enviado" id="enviado" role="status" hidden></p>
 
-    <section class="todas" aria-labelledby="todas-titulo">
-      <div class="todas-topo">
-        <h2 id="todas-titulo">Sugestões da galera</h2>
-        <span class="resumo" id="resumo">Carregando…</span>
-      </div>
-      <div class="filtros">
-        <input class="busca" id="busca" type="search" placeholder="Buscar por sugestão ou por quem mandou" autocomplete="off" aria-label="Buscar sugestão">
-        <div class="segmentos" role="group" aria-label="Ordem">
-          <button class="seg" type="button" data-ordem="recentes" aria-pressed="true">Recentes</button>
-          <button class="seg" type="button" data-ordem="az" aria-pressed="false">A–Z</button>
-          <button class="seg" type="button" data-ordem="minhas" aria-pressed="false">Minhas</button>
-        </div>
-      </div>
-      <ul id="lista" aria-labelledby="todas-titulo"></ul>
-    </section>
+    <div class="minhas" id="minhas" hidden>
+      <h2 id="minhas-titulo">Você já mandou</h2>
+      <ul id="lista" aria-labelledby="minhas-titulo"></ul>
+    </div>
   </section>
 </main>
 
 <script>
 /* =====================================================================
    SUGERIR CATEGORIA — qualquer membro logado (votante, admin ou dev).
-   Envio: rpc sugerir_categoria(texto). O banco põe em MAIÚSCULAS, junta espaços repetidos,
-   limita a 100 caracteres e guarda quem mandou. Aqui o campo só mostra em maiúsculas enquanto
-   digita (o que vale é o banco).
-   Embaixo, TODAS as sugestões da galera (rpc listar_sugestoes: texto, quem mandou, quando e se é
-   minha), com busca e ordem. Nas próprias aparecem Editar (rpc editar_sugestao) e Apagar
-   (rpc apagar_sugestao). As dos outros são só leitura, inclusive para o admin.
+   Cada envio vira uma linha em sugestoes_categorias via rpc sugerir_categoria(texto):
+   o banco põe em MAIÚSCULAS, junta espaços repetidos, limita a 100 caracteres e guarda quem mandou.
+   Aqui o campo só mostra em maiúsculas enquanto digita (o que vale é o banco).
+   Embaixo, a lista das sugestões da própria pessoa (leitura direta; o RLS só deixa ver as suas).
+   O botão "Ver sugestões da galera" leva para ver-sugestoes.html: todas as sugestões, com
+   editar e apagar nas próprias.
    ===================================================================== */
 
 const MAX = 100;
-const CORES_AVATAR = ['#2F5D8A','#7A3E8E','#A0442C','#2E7D5B','#8A6A1F','#3B4A9C','#9C2F5A','#256C78','#5E6B21','#6B3FA0'];
 const $ = (id) => document.getElementById(id);
 const normalizar = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('pt-BR');
-const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const dataCurta = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const cor = (numero) => { const n = parseInt(numero, 10); return CORES_AVATAR[(isNaN(n) ? 0 : n) % CORES_AVATAR.length]; };
-const iniciaisDe = (texto) => {
-  const p = String(texto || '').trim().split(/\s+/).filter(Boolean);
-  return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-};
 
 const api = {
-  async listar() {
-    const { data, error } = await sb.rpc('listar_sugestoes');
+  async minhas(contaId) {
+    const { data, error } = await sb.from('sugestoes_categorias')
+      .select('id, texto, criado_em').eq('conta_id', contaId).order('criado_em', { ascending: false });
     if (error) throw error;
     return data || [];
   },
@@ -217,20 +185,9 @@ const api = {
     if (error) throw error;
     return data;
   },
-  async editar(id, texto) {
-    const { data, error } = await sb.rpc('editar_sugestao', { p_id: id, p_texto: texto });
-    if (error) throw error;
-    return data;
-  },
-  async apagar(id) {
-    const { error } = await sb.rpc('apagar_sugestao', { p_id: id });
-    if (error) throw error;
-  },
 };
 
-// editando / apagando: id da sugestão aberta para edição ou pedindo confirmação de apagar
-const estado = { conta: null, todas: [], busca: '', ordem: 'recentes', erro: false, ocupado: false,
-                 editando: null, apagando: null, erroItem: '' };
+const estado = { minhas: [], ocupado: false };
 
 function setErro(msg) {
   $('erro').textContent = msg;
@@ -243,157 +200,19 @@ function atualizarContador() {
   $('contador').classList.toggle('cheio', n >= MAX);
 }
 
-function el(tag, props = {}, ...filhos) {
-  const e = document.createElement(tag);
-  Object.assign(e, props);
-  e.append(...filhos.filter((f) => f != null));
-  return e;
-}
-
-function avatar(s) {
-  if (s.foto_url) {
-    const img = el('img', { className: 'avatar', src: s.foto_url, alt: '' });
-    return img;
-  }
-  const span = el('span', { className: 'avatar', textContent: iniciaisDe(s.nome) });
-  span.setAttribute('aria-hidden', 'true');
-  span.style.background = cor(s.numero);
-  return span;
-}
-
-function botao(texto, classe, onClick) {
-  const b = el('button', { type: 'button', className: `acao ${classe || ''}`.trim(), textContent: texto, disabled: estado.ocupado });
-  b.addEventListener('click', onClick);
-  return b;
-}
-
-function itemEditando(s) {
-  const input = el('input', { className: 'campo', type: 'text', maxLength: MAX, value: s.texto, autocomplete: 'off', id: 'campo-edicao' });
-  input.setAttribute('aria-label', 'Editar sugestão');
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); salvarEdicao(s, input.value); }
-    if (e.key === 'Escape') { fecharItem(); }
-  });
-  const erro = el('span', { className: 'erro', textContent: estado.erroItem });
-  erro.setAttribute('role', 'alert');
-  const form = el('div', { className: 'editar' }, input, erro,
-    el('div', { className: 'acoes' },
-      botao('Cancelar', '', fecharItem),
-      botao('Salvar', 'forte', () => salvarEdicao(s, input.value))));
-  return form;
-}
-
-function renderItem(s) {
-  const li = el('li', { className: `item${s.minha ? ' minha' : ''}` });
-  if (s.minha && estado.editando === s.id) {
-    li.append(itemEditando(s));
+function renderMinhas() {
+  const m = estado.minhas;
+  $('minhas').hidden = !m.length;
+  $('minhas-titulo').textContent = m.length === 1 ? 'Você já mandou 1 sugestão' : `Você já mandou ${m.length} sugestões`;
+  $('lista').replaceChildren(...m.map((s) => {
+    const li = document.createElement('li');
+    const b = document.createElement('b');
+    const d = document.createElement('span');
+    b.textContent = s.texto;
+    d.textContent = dataCurta(s.criado_em);
+    li.append(b, d);
     return li;
-  }
-
-  const quando = dataCurta(s.criado_em) + (s.editado_em ? ' · editada' : '');
-  const quem = el('span', { className: 'quem' },
-    avatar(s),
-    el('b', { textContent: s.minha ? 'Você' : (s.apelido || s.nome) }),
-    el('small', { textContent: quando }));
-  const rodape = el('div', { className: 'item-rodape' }, quem);
-
-  if (s.minha) {
-    if (estado.apagando === s.id) {
-      rodape.append(el('div', { className: 'acoes' },
-        el('span', { className: 'pergunta', textContent: 'Apagar?' }),
-        botao('Não', '', fecharItem),
-        botao('Sim, apagar', 'perigo', () => apagar(s))));
-    } else {
-      rodape.append(el('div', { className: 'acoes' },
-        botao('Editar', '', () => { estado.editando = s.id; estado.apagando = null; estado.erroItem = ''; renderTodas(); $('campo-edicao')?.focus(); }),
-        botao('Apagar', 'perigo', () => { estado.apagando = s.id; estado.editando = null; renderTodas(); })));
-    }
-  }
-
-  li.append(el('span', { className: 'item-texto', textContent: s.texto }), rodape);
-  if (estado.apagando === s.id && estado.erroItem) {
-    const erro = el('span', { className: 'erro', textContent: estado.erroItem });
-    erro.setAttribute('role', 'alert');
-    li.append(erro);
-  }
-  return li;
-}
-
-function renderTodas() {
-  const todas = estado.todas;
-  const minhas = todas.filter((s) => s.minha).length;
-  const pessoas = new Set(todas.map((s) => s.conta_id || `nome:${s.nome}`)).size;
-  $('resumo').textContent = estado.erro ? 'Não deu para carregar'
-    : !todas.length ? 'Nenhuma ainda'
-    : `${todas.length} ${todas.length === 1 ? 'sugestão' : 'sugestões'} de ${pessoas} ${pessoas === 1 ? 'pessoa' : 'pessoas'} · ${minhas} ${minhas === 1 ? 'sua' : 'suas'}`;
-
-  const termo = semAcento(estado.busca.trim());
-  let lista = todas.filter((s) => {
-    if (estado.ordem === 'minhas' && !s.minha) return false;
-    if (!termo) return true;
-    return [s.texto, s.nome, s.apelido].some((t) => semAcento(t).includes(termo));
-  });
-  if (estado.ordem === 'az') {
-    // A–Z junta as repetidas; dentro da mesma sugestão, a mais recente primeiro
-    lista = lista.slice().sort((x, y) => x.texto.localeCompare(y.texto, 'pt-BR') || y.criado_em.localeCompare(x.criado_em));
-  }
-
-  if (!lista.length) {
-    const msg = estado.erro ? 'Não deu para carregar as sugestões. Recarregue a página.'
-      : !todas.length ? 'Ninguém mandou sugestão ainda. Seja o primeiro!'
-      : estado.ordem === 'minhas' && !minhas ? 'Você ainda não mandou nenhuma.'
-      : 'Nada encontrado. Tente outro termo.';
-    $('lista').replaceChildren(el('li', { className: 'vazio', textContent: msg }));
-    return;
-  }
-  $('lista').replaceChildren(...lista.map(renderItem));
-}
-
-function fecharItem() {
-  estado.editando = null;
-  estado.apagando = null;
-  estado.erroItem = '';
-  renderTodas();
-}
-
-async function salvarEdicao(s, valor) {
-  if (estado.ocupado) return;
-  const texto = normalizar(valor);
-  if (!texto) { estado.erroItem = 'Escreva a sugestão antes de salvar.'; renderTodas(); $('campo-edicao')?.focus(); return; }
-  if (texto === s.texto) { fecharItem(); return; }
-  estado.ocupado = true;
-  try {
-    const r = await api.editar(s.id, texto);
-    s.texto = r.texto;
-    s.editado_em = r.editado_em;
-    estado.editando = null;
-    estado.erroItem = '';
-  } catch (e) {
-    console.error(e);
-    estado.erroItem = GGC.msgErro(e, 'Não deu para salvar. Tente de novo.');
-  } finally {
-    estado.ocupado = false;
-    renderTodas();
-    if (estado.editando) $('campo-edicao')?.focus();
-  }
-}
-
-async function apagar(s) {
-  if (estado.ocupado) return;
-  estado.ocupado = true;
-  renderTodas();
-  try {
-    await api.apagar(s.id);
-    estado.todas = estado.todas.filter((x) => x.id !== s.id);
-    estado.apagando = null;
-    estado.erroItem = '';
-  } catch (e) {
-    console.error(e);
-    estado.erroItem = GGC.msgErro(e, 'Não deu para apagar. Tente de novo.');
-  } finally {
-    estado.ocupado = false;
-    renderTodas();
-  }
+  }));
 }
 
 async function enviar() {
@@ -406,9 +225,8 @@ async function enviar() {
   $('btn-enviar').disabled = true;
   try {
     const nova = await api.enviar(texto);
-    const c = estado.conta;
-    estado.todas.unshift({ ...nova, editado_em: null, minha: true, conta_id: c.id,
-      nome: c.nome, apelido: c.apelido, numero: c.numero, foto_url: c.foto_url });
+    estado.minhas.unshift(nova);
+    renderMinhas();
     $('campo').value = '';
     atualizarContador();
     const b = document.createElement('b');
@@ -422,32 +240,23 @@ async function enviar() {
   } finally {
     estado.ocupado = false;
     $('btn-enviar').disabled = false;
-    renderTodas();
   }
 }
 
 $('campo').addEventListener('input', () => { setErro(''); atualizarContador(); });
 $('form').addEventListener('submit', (e) => { e.preventDefault(); enviar(); });
-$('busca').addEventListener('input', (e) => { estado.busca = e.target.value; renderTodas(); });
-document.querySelectorAll('[data-ordem]').forEach((b) => b.addEventListener('click', () => {
-  estado.ordem = b.dataset.ordem;
-  document.querySelectorAll('[data-ordem]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  renderTodas();
-}));
 
 (async function iniciar() {
   const { conta } = await GGC.exigirSessao();   // qualquer role logada
-  estado.conta = conta;
   const admin = conta.role === 'admin' || conta.role === 'dev';
   // admin chega pela tela de sugestões do painel; votante, pelo início do Awards
   $('voltar').href = admin ? 'admin-sugestoes.html' : 'inicio.html';
   try {
-    estado.todas = await api.listar();
+    estado.minhas = await api.minhas(conta.id);
   } catch (e) {
-    console.error(e);   // a lista é um extra: enviar continua funcionando
-    estado.erro = true;
+    console.error(e);   // a lista é só um extra: enviar continua funcionando
   }
-  renderTodas();
+  renderMinhas();
   $('campo').focus({ preventScroll: true });
 })();
 </script>

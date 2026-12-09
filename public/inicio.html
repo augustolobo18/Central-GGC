@@ -179,6 +179,10 @@
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg>
       Sugerir uma categoria
     </a>
+    <a class="btn-sugerir" href="ver-sugestoes.html">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      Ver sugestões da galera
+    </a>
     <a class="link-resultados" id="link-resultados" href="admin-apuracao.html" hidden>Ver resultados de anos anteriores</a>
   </section>
 </main>
@@ -194,7 +198,8 @@
      encerrada → admin encerrou: botão desabilitado (resultado só depois da cerimônia)
      publicada → admin publicou: botão "Ver resultados" leva para a apuração
    Link para os resultados aparece sempre (a tela de resultados avisa se nada foi publicado).
-   "Sugerir uma categoria" (sugestoes.html) também aparece sempre, em qualquer estado.
+   "Sugerir uma categoria" (sugestoes.html) e "Ver sugestões da galera" (ver-sugestoes.html)
+   também aparecem sempre, em qualquer estado.
 
    Fonte: tabela "eleicao" (1 linha), rpc ja_votei(), categorias e rpc candidatos_urna().
    Esconder o botão é só UX: quem barra voto fora de hora é a função votar() no banco.
