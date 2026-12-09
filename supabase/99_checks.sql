@@ -473,6 +473,92 @@ begin
   assert not has_table_privilege('anon', 'public.sugestoes_categorias', 'select'), 'anon le sugestoes_categorias';
 end $$;
 
+-- ------------------------------------------------ 6. sugestões visíveis e CRUD das próprias (rollback)
+-- Todos veem todas pela listar_sugestoes(); cada um edita e apaga só as próprias, admin também.
+do $$
+declare
+  v_a   uuid := gen_random_uuid();
+  v_b   uuid := gen_random_uuid();
+  v_adm uuid := gen_random_uuid();
+  v_ida bigint;
+  v_idb bigint;
+  v_r   jsonb;
+  v_n   int;
+  v_ok  boolean;
+begin
+  begin
+    insert into public.contas (email, nome, apelido, role) values
+      ('teste-sug2-a@ggc.invalid', 'Teste A', 'A', 'votante'),
+      ('teste-sug2-b@ggc.invalid', 'Teste B', 'B', 'votante'),
+      ('teste-sug2-adm@ggc.invalid', 'Teste Adm', 'Adm', 'admin');
+    insert into auth.users (id, email) values
+      (v_a, 'teste-sug2-a@ggc.invalid'), (v_b, 'teste-sug2-b@ggc.invalid'), (v_adm, 'teste-sug2-adm@ggc.invalid');
+
+    set local role authenticated;
+
+    -- A e B mandam uma cada
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    v_ida := (public.sugerir_categoria('ideia do a')->>'id')::bigint;
+    perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_b::text, true);
+    v_idb := (public.sugerir_categoria('ideia do b')->>'id')::bigint;
+
+    -- B vê as duas, com autor, e só a dele marcada como minha
+    select count(*) into v_n from public.listar_sugestoes() where id in (v_ida, v_idb);
+    assert v_n = 2, format('B deveria ver as 2 sugestões na lista, viu %s', v_n);
+    assert (select minha from public.listar_sugestoes() where id = v_idb), 'a do B deveria vir como minha';
+    assert not (select minha from public.listar_sugestoes() where id = v_ida), 'a do A não deveria vir como minha para o B';
+    assert (select nome from public.listar_sugestoes() where id = v_ida) = 'Teste A', 'lista deveria dizer que foi o Teste A';
+
+    -- B edita a própria (normaliza) e não mexe na do A
+    v_r := public.editar_sugestao(v_idb, '  ideia   NOVA do b ');
+    assert v_r->>'texto' = 'IDEIA NOVA DO B', format('edição deveria normalizar: %s', v_r);
+    assert (select editado_em is not null from public.listar_sugestoes() where id = v_idb), 'edição deveria marcar editado_em';
+    v_ok := false;
+    begin perform public.editar_sugestao(v_ida, 'hack'); exception when others then v_ok := true; end;
+    assert v_ok, 'B editou a sugestão do A';
+    v_ok := false;
+    begin perform public.editar_sugestao(v_idb, '   '); exception when others then v_ok := true; end;
+    assert v_ok, 'editar_sugestao aceitou texto vazio';
+    v_ok := false;
+    begin perform public.apagar_sugestao(v_ida); exception when others then v_ok := true; end;
+    assert v_ok, 'B apagou a sugestão do A';
+
+    -- admin também não mexe na dos outros
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_adm::text, true);
+    v_ok := false;
+    begin perform public.apagar_sugestao(v_ida); exception when others then v_ok := true; end;
+    assert v_ok, 'admin apagou a sugestão do A';
+
+    -- A apaga a própria
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    perform public.apagar_sugestao(v_ida);
+    assert not exists (select 1 from public.listar_sugestoes() where id = v_ida), 'sugestão do A deveria ter sido apagada';
+    assert (select texto from public.listar_sugestoes() where id = v_idb) = 'IDEIA NOVA DO B', 'sugestão do B deveria continuar';
+
+    raise exception '__ggc_rollback__';
+  exception
+    when raise_exception then
+      if sqlerrm <> '__ggc_rollback__' then
+        raise;
+      end if;
+  end;
+
+  reset role;
+  raise notice 'checks de sugestões visíveis OK (nada persistiu)';
+end $$;
+
+do $$
+begin
+  assert not has_function_privilege('anon', 'public.listar_sugestoes()', 'execute'), 'anon executa listar_sugestoes';
+  assert not has_function_privilege('anon', 'public.editar_sugestao(bigint, text)', 'execute'), 'anon executa editar_sugestao';
+  assert not has_function_privilege('anon', 'public.apagar_sugestao(bigint)', 'execute'), 'anon executa apagar_sugestao';
+  assert not has_function_privilege('authenticated', 'public.normalizar_sugestao(text)', 'execute'), 'authenticated executa normalizar_sugestao';
+end $$;
+
 -- confirma que nada vazou
 do $$
 begin
