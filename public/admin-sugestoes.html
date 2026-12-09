@@ -68,6 +68,25 @@
   .vazio{padding:48px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--muted);font-size:14px}
   .vazio b{font-size:16px;font-weight:600;color:var(--ink)}
 
+  /* as minhas: editar e apagar embaixo do texto */
+  .linha.minha{background:#FFF8E1}
+  .linha.minha:hover{background:#FFF3CC}
+  .celula{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .selo-minha{align-self:flex-start;padding:2px 8px;border-radius:999px;background:#FFD45C;color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .mini{min-height:36px;padding:0 12px;border-radius:9px;border:1.5px solid var(--borda);background:#fff;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+  .mini:hover{background:#F2F5F0}
+  .mini:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+  .mini.perigo{border-color:#E4B4AE;color:#9B2C1F}
+  .mini.perigo:hover{background:#FDEDEB}
+  .mini.forte{background:var(--ink);border-color:var(--ink);color:#fff}
+  .mini:disabled{opacity:.6;cursor:wait}
+  .pergunta{font-size:13px;font-weight:600;color:#9B2C1F}
+  .campo-edicao{height:44px;width:100%;padding:0 12px;border:1.5px solid var(--borda);border-radius:10px;font:700 15px Inter,sans-serif;color:var(--ink);
+    background:var(--campo);text-transform:uppercase}
+  .campo-edicao:focus{outline:none;border-color:var(--foco);box-shadow:0 0 0 3px rgba(31,95,191,.18)}
+  .erro-item{font-size:13px;font-weight:600;color:#9B2C1F}
+
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;
     font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(21,24,15,.3)}
   .toast[hidden]{display:none}
@@ -77,7 +96,7 @@
     h1{font-size:30px}
     .cabecalho{display:none}
     .linha{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 16px}
-    .texto{grid-column:1/-1}
+    .texto,.celula{grid-column:1/-1}
     .quando{align-self:center}
   }
 </style>
@@ -87,7 +106,7 @@
   <div class="wrap">
     <header class="topo">
       <div>
-        <a class="sobre voltar" href="admin-categorias.html">← Categorias</a>
+        <a class="sobre voltar" id="voltar" href="admin-categorias.html">← Categorias</a>
         <h1>Sugestões de categorias</h1>
         <span class="resumo" id="resumo">Carregando…</span>
       </div>
@@ -131,25 +150,37 @@
 
 <script>
 /* =====================================================================
-   SUGESTÕES DE CATEGORIAS (só admin e dev) — botão "Sugestões" em admin-categorias.html.
-   Lê sugestoes_categorias: uma linha por envio, texto já em MAIÚSCULAS, com o nome de quem
-   mandou copiado na hora (se a conta ainda existe, mostra também apelido e foto atuais).
-   Os membros mandam em sugestoes.html (rpc sugerir_categoria). Aqui é só leitura.
+   SUGESTÕES DE CATEGORIAS — aberta a todo membro logado (votante, admin ou dev).
+   Admin chega pelo botão "Sugestões" em admin-categorias.html; votante, pelo botão
+   "Ver sugestões da galera" do início do Awards ou de sugestoes.html.
+   Lê rpc listar_sugestoes(): uma linha por envio, texto já em MAIÚSCULAS, com quem mandou
+   (dados atuais da conta se ela ainda existe; senão, o nome guardado no envio) e se é minha.
+   Nas próprias aparecem Editar (rpc editar_sugestao) e Apagar (rpc apagar_sugestao).
+   As dos outros são só leitura, inclusive para o admin.
+   Os membros mandam em sugestoes.html (rpc sugerir_categoria).
    ===================================================================== */
 
 const CORES_AVATAR = ['#2F5D8A','#7A3E8E','#A0442C','#2E7D5B','#8A6A1F','#3B4A9C','#9C2F5A','#256C78','#5E6B21','#6B3FA0'];
 
 const api = {
   async listar() {
-    const { data, error } = await sb.from('sugestoes_categorias')
-      .select('id, texto, nome, conta_id, criado_em, conta:contas(nome, apelido, numero, foto_url)')
-      .order('criado_em', { ascending: false });
+    const { data, error } = await sb.rpc('listar_sugestoes');
     if (error) throw error;
     return data || [];
   },
+  async editar(id, texto) {
+    const { data, error } = await sb.rpc('editar_sugestao', { p_id: id, p_texto: texto });
+    if (error) throw error;
+    return data;
+  },
+  async apagar(id) {
+    const { error } = await sb.rpc('apagar_sugestao', { p_id: id });
+    if (error) throw error;
+  },
 };
 
-const estado = { sugestoes: [], busca: '', ordem: 'recentes', erro: false };
+// editando / apagando: id da minha sugestão aberta para edição ou pedindo confirmação de apagar
+const estado = { sugestoes: [], busca: '', ordem: 'recentes', erro: false, ocupado: false, editando: null, apagando: null, erroItem: '' };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -167,16 +198,41 @@ const quando = (iso) => {
   };
 };
 
-// quem mandou: dados atuais da conta quando ela ainda existe; senão, o nome guardado no envio
+// quem mandou: listar_sugestoes() já devolve os dados atuais da conta ou o nome guardado no envio
 function autor(s) {
-  const c = s.conta;
-  return {
-    nome: (c && c.nome) || s.nome,
-    apelido: c ? c.apelido : null,
-    foto: c ? c.foto_url : null,
-    numero: c ? c.numero : null,
-    removida: !s.conta_id,
-  };
+  return { nome: s.nome, apelido: s.apelido, foto: s.foto_url, numero: s.numero, removida: !s.conta_id };
+}
+
+const normalizar = (t) => String(t || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('pt-BR');
+
+// primeira coluna: o texto e, nas minhas, os botões (ou o campo de edição / a confirmação)
+function celulaTexto(s) {
+  if (!s.minha) return `<span class="texto">${esc(s.texto)}</span>`;
+  const dis = estado.ocupado ? ' disabled' : '';
+  const erro = estado.erroItem && (estado.editando === s.id || estado.apagando === s.id)
+    ? `<span class="erro-item" role="alert">${esc(estado.erroItem)}</span>` : '';
+  if (estado.editando === s.id) {
+    return `<span class="celula">
+      <input class="campo-edicao" id="campo-edicao" type="text" maxlength="100" autocomplete="off" value="${esc(s.texto)}" aria-label="Editar sugestão" data-id="${s.id}">
+      ${erro}
+      <span class="acoes">
+        <button class="mini forte" type="button" data-acao="salvar" data-id="${s.id}"${dis}>Salvar</button>
+        <button class="mini" type="button" data-acao="fechar"${dis}>Cancelar</button>
+      </span>
+    </span>`;
+  }
+  const acoes = estado.apagando === s.id
+    ? `<span class="pergunta">Apagar esta sugestão?</span>
+       <button class="mini perigo" type="button" data-acao="confirmar-apagar" data-id="${s.id}"${dis}>Sim, apagar</button>
+       <button class="mini" type="button" data-acao="fechar"${dis}>Não</button>`
+    : `<button class="mini" type="button" data-acao="editar" data-id="${s.id}"${dis}>Editar</button>
+       <button class="mini perigo" type="button" data-acao="apagar" data-id="${s.id}"${dis}>Apagar</button>`;
+  return `<span class="celula">
+    <span class="texto">${esc(s.texto)}</span>
+    <span class="selo-minha">Sua${s.editado_em ? ' · editada' : ''}</span>
+    ${erro}
+    <span class="acoes">${acoes}</span>
+  </span>`;
 }
 
 function avatar(a) {
@@ -224,8 +280,8 @@ function render() {
     const q = quando(s.criado_em);
     const sub = a.removida ? 'conta removida' : (a.apelido || '');
     return `
-    <div class="linha">
-      <span class="texto">${esc(s.texto)}</span>
+    <div class="linha${s.minha ? ' minha' : ''}">
+      ${celulaTexto(s)}
       <span class="quem">
         ${avatar(a)}
         <span class="quem-txt">
@@ -238,6 +294,65 @@ function render() {
   }).join('');
 }
 
+function fecharItem() {
+  estado.editando = null; estado.apagando = null; estado.erroItem = '';
+  render();
+}
+
+async function salvarEdicao(id, valor) {
+  if (estado.ocupado) return;
+  const s = estado.sugestoes.find((x) => x.id === id);
+  const texto = normalizar(valor);
+  if (!s) return;
+  if (!texto) { estado.erroItem = 'Escreva a sugestão antes de salvar.'; render(); $('campo-edicao')?.focus(); return; }
+  if (texto === s.texto) { fecharItem(); return; }
+  estado.ocupado = true; render();
+  try {
+    const r = await api.editar(id, texto);
+    s.texto = r.texto; s.editado_em = r.editado_em;
+    estado.editando = null; estado.erroItem = '';
+  } catch (e) {
+    console.error(e);
+    estado.erroItem = GGC.msgErro(e, 'Não deu para salvar. Tente de novo.');
+  } finally {
+    estado.ocupado = false; render();
+    if (estado.editando) $('campo-edicao')?.focus();
+  }
+}
+
+async function apagar(id) {
+  if (estado.ocupado) return;
+  estado.ocupado = true; render();
+  try {
+    await api.apagar(id);
+    estado.sugestoes = estado.sugestoes.filter((x) => x.id !== id);
+    estado.apagando = null; estado.erroItem = '';
+  } catch (e) {
+    console.error(e);
+    estado.erroItem = GGC.msgErro(e, 'Não deu para apagar. Tente de novo.');
+  } finally {
+    estado.ocupado = false; render();
+  }
+}
+
+$('lista').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-acao]');
+  if (!b || b.disabled) return;
+  const id = Number(b.dataset.id);
+  switch (b.dataset.acao) {
+    case 'editar': estado.editando = id; estado.apagando = null; estado.erroItem = ''; render(); $('campo-edicao')?.focus(); break;
+    case 'apagar': estado.apagando = id; estado.editando = null; estado.erroItem = ''; render(); break;
+    case 'confirmar-apagar': apagar(id); break;
+    case 'salvar': salvarEdicao(id, $('campo-edicao').value); break;
+    case 'fechar': fecharItem(); break;
+  }
+});
+$('lista').addEventListener('keydown', (e) => {
+  if (e.target.id !== 'campo-edicao') return;
+  if (e.key === 'Enter') { e.preventDefault(); salvarEdicao(Number(e.target.dataset.id), e.target.value); }
+  if (e.key === 'Escape') fecharItem();
+});
+
 $('busca').addEventListener('input', (e) => { estado.busca = e.target.value; render(); });
 document.querySelectorAll('[data-ordem]').forEach((b) => b.addEventListener('click', () => {
   estado.ordem = b.dataset.ordem;
@@ -246,7 +361,12 @@ document.querySelectorAll('[data-ordem]').forEach((b) => b.addEventListener('cli
 }));
 
 (async function iniciar() {
-  await GGC.exigirSessao({ roles: ['admin', 'dev'] });
+  const { conta } = await GGC.exigirSessao();   // qualquer role logada
+  if (conta.role !== 'admin' && conta.role !== 'dev') {
+    // votante não tem a tela de categorias: volta para o início do Awards
+    $('voltar').href = 'inicio.html';
+    $('voltar').textContent = '← Início';
+  }
   try {
     estado.sugestoes = await api.listar();
   } catch (e) {

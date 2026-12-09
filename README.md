@@ -73,9 +73,8 @@ O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integri
 
 - Qualquer membro (votante, admin ou dev) manda ideias de categoria pelo botão **Sugerir uma categoria** no início do GGC Awards (`sugestoes.html`), quantas vezes quiser e em qualquer fase da votação.
 - Cada envio vira **uma** linha em `sugestoes_categorias`, gravada só pela função `sugerir_categoria()`: o banco passa o texto para MAIÚSCULAS, junta espaços repetidos, limita a 100 caracteres e guarda a conta e o **nome de quem mandou** (copiado na hora, como nas cervejas).
-- Todo membro vê **todas** as sugestões em **Ver sugestões da galera** (`ver-sugestoes.html`), botão que aparece no início do Awards e embaixo do formulário de `sugestoes.html`. A tela mostra quem mandou e quando, busca e ordem (recentes, A–Z, só as minhas). A lista vem de `listar_sugestoes()`, que devolve só os campos públicos do autor (nome, apelido, número, foto).
-- Cada um **edita ou apaga só as próprias** (`editar_sugestao()` e `apagar_sugestao()`, mesma normalização do envio; a edição marca `editado_em`). As dos outros são só leitura, inclusive para o admin.
-- O admin também vê todas em **Categorias > Sugestões** (`admin-sugestoes.html`): uma linha por sugestão com quem mandou e quando, com busca e ordem A–Z para achar as repetidas.
+- Todo membro vê **todas** as sugestões em `admin-sugestoes.html`, a mesma tela que o admin abre em **Categorias > Sugestões**. O votante chega pelo botão **Ver sugestões da galera**, no início do Awards e embaixo do formulário de `sugestoes.html`. A lista vem de `listar_sugestoes()`, que devolve só os campos públicos do autor (nome, apelido, número, foto).
+- Cada um **edita ou apaga só as próprias** (`editar_sugestao()` e `apagar_sugestao()`, mesma normalização do envio; a edição marca `editado_em`). As dos outros são só leitura, inclusive para o admin. A tela tem busca e ordem A–Z para achar as repetidas.
 
 ## Cervejas
 

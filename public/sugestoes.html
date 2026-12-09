@@ -126,7 +126,7 @@
     <div class="cabeca">
       <span class="marca">GGC Awards</span>
       <h1 id="titulo">Sugerir categoria</h1>
-      <p class="sub">Teve uma ideia de categoria? Manda aqui. Pode mandar quantas quiser. Todo mundo vê as sugestões da galera.</p>
+      <p class="sub">Teve uma ideia de categoria? Manda aqui. Pode mandar quantas quiser: o admin vê todas na hora de montar a urna.</p>
     </div>
 
     <form id="form" novalidate>
@@ -143,7 +143,7 @@
       </button>
     </form>
 
-    <a class="btn-ver" href="ver-sugestoes.html">
+    <a class="btn-ver" href="admin-sugestoes.html">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
       Ver sugestões da galera
     </a>
@@ -163,9 +163,9 @@
    Cada envio vira uma linha em sugestoes_categorias via rpc sugerir_categoria(texto):
    o banco põe em MAIÚSCULAS, junta espaços repetidos, limita a 100 caracteres e guarda quem mandou.
    Aqui o campo só mostra em maiúsculas enquanto digita (o que vale é o banco).
-   Embaixo, a lista das sugestões da própria pessoa (leitura direta; o RLS só deixa ver as suas).
-   O botão "Ver sugestões da galera" leva para ver-sugestoes.html: todas as sugestões, com
-   editar e apagar nas próprias.
+   Embaixo, a lista das sugestões da própria pessoa (RLS: cada um vê só as suas).
+   O botão "Ver sugestões da galera" leva para admin-sugestoes.html, aberta a todos os membros:
+   todas as sugestões, com editar e apagar nas próprias.
    ===================================================================== */
 
 const MAX = 100;
