@@ -1,6 +1,7 @@
 -- GGC Awards — 17: sugestões visíveis para todos + editar e apagar as próprias (idempotente)
 -- Todo membro (votante, admin ou dev) vê todas as sugestões, com quem mandou, como o admin vê.
--- Cada um edita ou apaga só as próprias; as dos outros são só leitura (inclusive para o admin).
+-- Votante e admin editam ou apagam só as próprias; as dos outros são só leitura.
+-- O dev edita e apaga qualquer uma.
 --
 -- A lista sai por listar_sugestoes() (security definer) porque o RLS de contas não deixa o
 -- votante ler a conta dos outros: a função devolve só os campos públicos do autor (nome, apelido,
@@ -60,12 +61,15 @@ revoke all on function public.sugerir_categoria(text) from public, anon;
 grant execute on function public.sugerir_categoria(text) to authenticated;
 
 -- ------------------------------------------------------------ listar todas
-create or replace function public.listar_sugestoes()
-returns table (id bigint, texto text, criado_em timestamptz, editado_em timestamptz, minha boolean,
+-- pode_mexer: a pessoa pode editar e apagar (é dela, ou ela é dev)
+drop function if exists public.listar_sugestoes();
+create function public.listar_sugestoes()
+returns table (id bigint, texto text, criado_em timestamptz, editado_em timestamptz, minha boolean, pode_mexer boolean,
                conta_id uuid, nome text, apelido text, numero text, foto_url text)
 language sql stable security definer set search_path = '' as $$
   select s.id, s.texto, s.criado_em, s.editado_em,
          s.conta_id is not null and s.conta_id = public.minha_conta(),
+         (s.conta_id is not null and s.conta_id = public.minha_conta()) or public.minha_role() = 'dev',
          s.conta_id, coalesce(c.nome, s.nome), c.apelido, c.numero, c.foto_url
     from public.sugestoes_categorias s
     left join public.contas c on c.id = s.conta_id
@@ -76,7 +80,7 @@ $$;
 revoke all on function public.listar_sugestoes() from public, anon;
 grant execute on function public.listar_sugestoes() to authenticated;
 
--- ------------------------------------------------------------ editar a própria
+-- ------------------------------------------------------------ editar (a própria; dev, qualquer uma)
 create or replace function public.editar_sugestao(p_id bigint, p_texto text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -92,7 +96,7 @@ begin
 
   update public.sugestoes_categorias s
      set texto = v_texto, editado_em = now()
-   where s.id = p_id and s.conta_id = v_conta
+   where s.id = p_id and (s.conta_id = v_conta or public.minha_role() = 'dev')
   returning s.editado_em into v_em;
 
   if not found then
@@ -106,7 +110,7 @@ $$;
 revoke all on function public.editar_sugestao(bigint, text) from public, anon;
 grant execute on function public.editar_sugestao(bigint, text) to authenticated;
 
--- ------------------------------------------------------------ apagar a própria
+-- ------------------------------------------------------------ apagar (a própria; dev, qualquer uma)
 create or replace function public.apagar_sugestao(p_id bigint)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -116,7 +120,8 @@ begin
     raise exception 'Sem conta no GGC' using errcode = '42501';
   end if;
 
-  delete from public.sugestoes_categorias s where s.id = p_id and s.conta_id = v_conta;
+  delete from public.sugestoes_categorias s
+   where s.id = p_id and (s.conta_id = v_conta or public.minha_role() = 'dev');
 
   if not found then
     raise exception 'Só dá para apagar as suas sugestões.';

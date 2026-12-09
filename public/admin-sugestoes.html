@@ -14,7 +14,7 @@
 <style>
   :root{
     --bg:#E7E9E4; --ink:#15180F; --muted:#4F554B; --muted2:#3E423A; --card:#fff; --line:#E3E6DF; --line2:#EEF0EB;
-    --borda:#C9CEC3; --campo:#FAFBF8; --foco:#1F5FBF;
+    --borda:#C9CEC3; --campo:#FAFBF8; --foco:#1F5FBF; --ok:#35A55A; --ok-sombra:#1B6332; --perigo:#B42318;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
@@ -35,9 +35,14 @@
   .btn{min-height:46px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;
     text-decoration:none;transition:background .15s,transform .06s}
   .btn:active{transform:translateY(1px)}
-  .btn:focus-visible,.seg:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+  .btn:focus-visible,.seg:focus-visible,.icone:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
   .btn-claro{border:1.5px solid var(--borda);background:#fff;color:var(--ink)}
   .btn-claro:hover{background:#F2F5F0}
+  .btn-ok{border:0;padding:0 22px;background:var(--ok);color:#0B1A0F;font-weight:700;box-shadow:0 3px 0 var(--ok-sombra)}
+  .btn-ok:hover{background:#2F9550}
+  .btn-ok:disabled,.btn-perigo:disabled{opacity:.7;cursor:wait}
+  .btn-perigo{border:0;background:var(--perigo);color:#fff;font-weight:700}
+  .btn-perigo:hover{background:#951B12}
 
   .card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(30,35,25,.10);overflow:hidden}
   .barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -50,8 +55,8 @@
   .seg{min-height:36px;padding:0 14px;border:0;border-radius:9px;font-size:14px;font-weight:600;background:transparent;color:var(--muted);cursor:pointer}
   .seg[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(21,24,15,.15)}
 
-  /* linhas: sugestão | quem mandou | quando */
-  .cabecalho,.linha{display:grid;grid-template-columns:minmax(0,1fr) 260px 110px;align-items:center;gap:16px;padding:10px 20px}
+  /* linhas: sugestão | quem mandou | quando | ações */
+  .cabecalho,.linha{display:grid;grid-template-columns:minmax(0,1fr) 260px 110px 96px;align-items:center;gap:16px;padding:10px 20px}
   .cabecalho{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
   .lista{max-height:680px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#B9BEB4 transparent}
   .linha{min-height:64px;border-bottom:1px solid var(--line2);transition:background .15s}
@@ -68,35 +73,52 @@
   .vazio{padding:48px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--muted);font-size:14px}
   .vazio b{font-size:16px;font-weight:600;color:var(--ink)}
 
-  /* as minhas: editar e apagar embaixo do texto */
-  .linha.minha{background:#FFF8E1}
-  .linha.minha:hover{background:#FFF3CC}
-  .celula{display:flex;flex-direction:column;gap:8px;min-width:0}
-  .selo-minha{align-self:flex-start;padding:2px 8px;border-radius:999px;background:#FFD45C;color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-  .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .mini{min-height:36px;padding:0 12px;border-radius:9px;border:1.5px solid var(--borda);background:#fff;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
-  .mini:hover{background:#F2F5F0}
-  .mini:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
-  .mini.perigo{border-color:#E4B4AE;color:#9B2C1F}
-  .mini.perigo:hover{background:#FDEDEB}
-  .mini.forte{background:var(--ink);border-color:var(--ink);color:#fff}
-  .mini:disabled{opacity:.6;cursor:wait}
-  .pergunta{font-size:13px;font-weight:600;color:#9B2C1F}
-  .campo-edicao{height:44px;width:100%;padding:0 12px;border:1.5px solid var(--borda);border-radius:10px;font:700 15px Inter,sans-serif;color:var(--ink);
+  .col-acoes{display:inline-flex;justify-content:flex-end;gap:4px}
+  .icone{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
+  .icone:hover{background:#EEF1EB}
+  .icone.perigo{color:var(--perigo)}
+  .icone.perigo:hover{background:#FDECEA;color:#951B12}
+  .selo-sua{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:#FFC21A;color:#0B2A4A;font-size:12px;font-weight:800;letter-spacing:.03em;vertical-align:middle}
+  .editada{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+
+  /* modais (mesmo padrão de Categorias e Participantes) */
+  .fundo-modal{position:fixed;inset:0;z-index:20;background:rgba(21,24,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+  .fundo-modal[hidden]{display:none}
+  .modal{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 30px 70px rgba(21,24,15,.3);
+    display:flex;flex-direction:column;animation:surge .2s cubic-bezier(.2,.8,.2,1) both}
+  .modal.pequeno{max-width:420px;padding:24px;gap:16px}
+  @keyframes surge{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  .modal-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+  .modal h2{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px}
+  .modal-corpo{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+  .modal-rodape{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .modal.pequeno .modal-rodape{padding:0;border:0}
+  .modal.pequeno p{margin:0;font-size:15px;line-height:1.5;color:var(--muted2)}
+  .modal.pequeno strong{color:var(--ink)}
+  .grupo{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600}
+  .ajuda{font-size:13px;font-weight:400;color:var(--muted)}
+  .ajuda.erro{color:var(--perigo);font-weight:500}
+  .linha-ajuda{display:flex;justify-content:space-between;gap:12px}
+  .contador{margin-left:auto;font-variant-numeric:tabular-nums}
+  .campo-form{height:46px;width:100%;padding:0 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:15px;font-weight:600;color:var(--ink);
     background:var(--campo);text-transform:uppercase}
-  .campo-edicao:focus{outline:none;border-color:var(--foco);box-shadow:0 0 0 3px rgba(31,95,191,.18)}
-  .erro-item{font-size:13px;font-weight:600;color:#9B2C1F}
+  .campo-form::placeholder{text-transform:none;font-weight:400}
+  .campo-form:focus{outline:none;border-color:var(--foco);box-shadow:0 0 0 3px rgba(31,95,191,.18)}
+  .campo-form.invalido{border-color:var(--perigo)}
 
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;
     font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(21,24,15,.3)}
   .toast[hidden]{display:none}
+  .toast.erro svg{stroke:#FF8A80}
 
   @media (max-width:720px){
     .pagina{padding:24px 16px 48px}
     h1{font-size:30px}
     .cabecalho{display:none}
     .linha{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 16px}
-    .texto,.celula{grid-column:1/-1}
+    .texto{grid-column:1/-1}
+    .col-acoes{grid-column:1/-1;justify-content:flex-start;margin:-4px 0 0 -10px}
+    .col-acoes:empty{display:none}
     .quando{align-self:center}
   }
 </style>
@@ -137,14 +159,53 @@
         <span>Sugestão</span>
         <span>Quem mandou</span>
         <span style="text-align:right">Quando</span>
+        <span style="text-align:right">Ações</span>
       </div>
       <div class="lista" id="lista"></div>
     </section>
   </div>
 </div>
 
+<!-- MODAL: editar sugestão -->
+<div class="fundo-modal" id="modal-form" hidden>
+  <form class="modal" id="form" role="dialog" aria-modal="true" aria-labelledby="titulo-form" novalidate>
+    <div class="modal-topo">
+      <h2 id="titulo-form">Editar sugestão</h2>
+      <button class="icone" type="button" data-fechar aria-label="Fechar">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-corpo">
+      <label class="grupo">Sugestão
+        <input class="campo-form" id="campo-texto" type="text" maxlength="100" autocomplete="off" placeholder="Ex.: Melhor no churrasco" aria-describedby="erro-texto contador">
+        <span class="linha-ajuda">
+          <span class="ajuda erro" id="erro-texto" hidden></span>
+          <span class="ajuda contador" id="contador">0/100</span>
+        </span>
+      </label>
+      <span class="ajuda" id="ajuda-autor"></span>
+    </div>
+    <div class="modal-rodape">
+      <button class="btn btn-claro" type="button" data-fechar>Cancelar</button>
+      <button class="btn btn-ok" type="submit" id="btn-salvar">Salvar alterações</button>
+    </div>
+  </form>
+</div>
+
+<!-- MODAL: excluir -->
+<div class="fundo-modal" id="modal-excluir" hidden>
+  <div class="modal pequeno" role="alertdialog" aria-modal="true" aria-labelledby="titulo-excluir" aria-describedby="texto-excluir">
+    <h2 id="titulo-excluir">Excluir sugestão?</h2>
+    <p id="texto-excluir"></p>
+    <div class="modal-rodape">
+      <button class="btn btn-claro" type="button" data-fechar>Cancelar</button>
+      <button class="btn btn-perigo" type="button" id="btn-confirmar-exclusao">Excluir</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" hidden>
-  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8A80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4CD07D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
   <span id="toast-texto"></span>
 </div>
 
@@ -155,8 +216,9 @@
    "Ver sugestões da galera" do início do Awards ou de sugestoes.html.
    Lê rpc listar_sugestoes(): uma linha por envio, texto já em MAIÚSCULAS, com quem mandou
    (dados atuais da conta se ela ainda existe; senão, o nome guardado no envio) e se é minha.
-   Nas próprias aparecem Editar (rpc editar_sugestao) e Apagar (rpc apagar_sugestao).
-   As dos outros são só leitura, inclusive para o admin.
+   Votante e admin editam e excluem só as próprias; o dev, qualquer uma (pode_mexer vem do banco).
+   Editar abre modal (rpc editar_sugestao); excluir pede confirmação (rpc apagar_sugestao),
+   no mesmo padrão das telas de Categorias e Participantes.
    Os membros mandam em sugestoes.html (rpc sugerir_categoria).
    ===================================================================== */
 
@@ -179,8 +241,9 @@ const api = {
   },
 };
 
-// editando / apagando: id da minha sugestão aberta para edição ou pedindo confirmação de apagar
-const estado = { sugestoes: [], busca: '', ordem: 'recentes', erro: false, ocupado: false, editando: null, apagando: null, erroItem: '' };
+// editando / excluindo: a sugestão aberta no modal de edição ou de confirmação
+const estado = { sugestoes: [], busca: '', ordem: 'recentes', erro: false, ocupado: false, editando: null, excluindo: null };
+let ultimoFoco = null;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -203,37 +266,8 @@ function autor(s) {
   return { nome: s.nome, apelido: s.apelido, foto: s.foto_url, numero: s.numero, removida: !s.conta_id };
 }
 
+const MAX = 100;
 const normalizar = (t) => String(t || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('pt-BR');
-
-// primeira coluna: o texto e, nas minhas, os botões (ou o campo de edição / a confirmação)
-function celulaTexto(s) {
-  if (!s.minha) return `<span class="texto">${esc(s.texto)}</span>`;
-  const dis = estado.ocupado ? ' disabled' : '';
-  const erro = estado.erroItem && (estado.editando === s.id || estado.apagando === s.id)
-    ? `<span class="erro-item" role="alert">${esc(estado.erroItem)}</span>` : '';
-  if (estado.editando === s.id) {
-    return `<span class="celula">
-      <input class="campo-edicao" id="campo-edicao" type="text" maxlength="100" autocomplete="off" value="${esc(s.texto)}" aria-label="Editar sugestão" data-id="${s.id}">
-      ${erro}
-      <span class="acoes">
-        <button class="mini forte" type="button" data-acao="salvar" data-id="${s.id}"${dis}>Salvar</button>
-        <button class="mini" type="button" data-acao="fechar"${dis}>Cancelar</button>
-      </span>
-    </span>`;
-  }
-  const acoes = estado.apagando === s.id
-    ? `<span class="pergunta">Apagar esta sugestão?</span>
-       <button class="mini perigo" type="button" data-acao="confirmar-apagar" data-id="${s.id}"${dis}>Sim, apagar</button>
-       <button class="mini" type="button" data-acao="fechar"${dis}>Não</button>`
-    : `<button class="mini" type="button" data-acao="editar" data-id="${s.id}"${dis}>Editar</button>
-       <button class="mini perigo" type="button" data-acao="apagar" data-id="${s.id}"${dis}>Apagar</button>`;
-  return `<span class="celula">
-    <span class="texto">${esc(s.texto)}</span>
-    <span class="selo-minha">Sua${s.editado_em ? ' · editada' : ''}</span>
-    ${erro}
-    <span class="acoes">${acoes}</span>
-  </span>`;
-}
 
 function avatar(a) {
   if (a.foto) return `<img class="avatar" src="${esc(a.foto)}" alt="">`;
@@ -241,11 +275,12 @@ function avatar(a) {
 }
 
 let timerToast;
-function avisar(msg) {
+function avisar(msg, erro = false) {
   clearTimeout(timerToast);
   $('toast-texto').textContent = msg;
+  $('toast').classList.toggle('erro', erro);
   $('toast').hidden = false;
-  timerToast = setTimeout(() => { $('toast').hidden = true; }, 4500);
+  timerToast = setTimeout(() => { $('toast').hidden = true; }, erro ? 4500 : 2800);
 }
 
 function render() {
@@ -280,8 +315,8 @@ function render() {
     const q = quando(s.criado_em);
     const sub = a.removida ? 'conta removida' : (a.apelido || '');
     return `
-    <div class="linha${s.minha ? ' minha' : ''}">
-      ${celulaTexto(s)}
+    <div class="linha">
+      <span class="texto">${esc(s.texto)}${s.minha ? '<span class="selo-sua">Sua</span>' : ''}${s.editado_em ? '<span class="editada">editada</span>' : ''}</span>
       <span class="quem">
         ${avatar(a)}
         <span class="quem-txt">
@@ -290,68 +325,122 @@ function render() {
         </span>
       </span>
       <span class="quando" title="${esc(`${q.curto} às ${q.hora}`)}">${esc(q.curto)}<br>${esc(q.hora)}</span>
+      <span class="col-acoes">${s.pode_mexer ? `
+        <button class="icone" type="button" data-editar="${s.id}" aria-label="Editar ${esc(s.texto)}" title="Editar">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+        </button>
+        <button class="icone perigo" type="button" data-excluir="${s.id}" aria-label="Excluir ${esc(s.texto)}" title="Excluir">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>
+        </button>` : ''}</span>
     </div>`;
   }).join('');
 }
 
-function fecharItem() {
-  estado.editando = null; estado.apagando = null; estado.erroItem = '';
-  render();
+/* ---------------- modais ---------------- */
+function abrirModal(id) {
+  ultimoFoco = document.activeElement;
+  $(id).hidden = false;
+}
+function fecharModais() {
+  $('modal-form').hidden = true;
+  $('modal-excluir').hidden = true;
+  estado.editando = null;
+  estado.excluindo = null;
+  if (ultimoFoco && document.contains(ultimoFoco)) ultimoFoco.focus();
 }
 
-async function salvarEdicao(id, valor) {
-  if (estado.ocupado) return;
-  const s = estado.sugestoes.find((x) => x.id === id);
-  const texto = normalizar(valor);
-  if (!s) return;
-  if (!texto) { estado.erroItem = 'Escreva a sugestão antes de salvar.'; render(); $('campo-edicao')?.focus(); return; }
-  if (texto === s.texto) { fecharItem(); return; }
-  estado.ocupado = true; render();
+function setErroTexto(msg) {
+  $('campo-texto').classList.toggle('invalido', !!msg);
+  $('erro-texto').hidden = !msg;
+  $('erro-texto').textContent = msg;
+}
+function atualizarContador() {
+  $('contador').textContent = `${$('campo-texto').value.length}/${MAX}`;
+}
+
+/* ---------------- editar ---------------- */
+function abrirForm(s) {
+  estado.editando = s;
+  $('campo-texto').value = s.texto;
+  setErroTexto('');
+  atualizarContador();
+  $('ajuda-autor').textContent = s.minha ? '' : `Sugestão de ${s.nome}. Ela continua no nome dessa pessoa.`;
+  $('ajuda-autor').hidden = s.minha;
+  abrirModal('modal-form');
+  $('campo-texto').focus();
+}
+
+async function salvar() {
+  const s = estado.editando;
+  if (!s || estado.ocupado) return;
+  const texto = normalizar($('campo-texto').value);
+  if (!texto) { setErroTexto('Escreva a sugestão.'); $('campo-texto').focus(); return; }
+  if (texto.length > MAX) { setErroTexto(`A sugestão pode ter até ${MAX} caracteres.`); return; }
+  if (texto === s.texto) { fecharModais(); return; }
+  estado.ocupado = true;
+  $('btn-salvar').disabled = true;
   try {
-    const r = await api.editar(id, texto);
-    s.texto = r.texto; s.editado_em = r.editado_em;
-    estado.editando = null; estado.erroItem = '';
+    const r = await api.editar(s.id, texto);
+    s.texto = r.texto;
+    s.editado_em = r.editado_em;
+    fecharModais();
+    render();
+    avisar('Alterações salvas.');
   } catch (e) {
     console.error(e);
-    estado.erroItem = GGC.msgErro(e, 'Não deu para salvar. Tente de novo.');
+    avisar(GGC.msgErro(e, 'Não deu para salvar. Tente de novo.'), true);
   } finally {
-    estado.ocupado = false; render();
-    if (estado.editando) $('campo-edicao')?.focus();
+    estado.ocupado = false;
+    $('btn-salvar').disabled = false;
   }
 }
 
-async function apagar(id) {
-  if (estado.ocupado) return;
-  estado.ocupado = true; render();
+/* ---------------- excluir ---------------- */
+function pedirExclusao(s) {
+  estado.excluindo = s;
+  $('texto-excluir').innerHTML = `<strong>${esc(s.texto)}</strong> sai da lista de sugestões. Não dá para desfazer.`;
+  abrirModal('modal-excluir');
+  $('btn-confirmar-exclusao').focus();
+}
+
+async function confirmarExclusao() {
+  const s = estado.excluindo;
+  if (!s || estado.ocupado) return;
+  estado.ocupado = true;
+  $('btn-confirmar-exclusao').disabled = true;
   try {
-    await api.apagar(id);
-    estado.sugestoes = estado.sugestoes.filter((x) => x.id !== id);
-    estado.apagando = null; estado.erroItem = '';
+    await api.apagar(s.id);
+    estado.sugestoes = estado.sugestoes.filter((x) => x.id !== s.id);
+    ultimoFoco = $('busca');
+    fecharModais();
+    render();
+    avisar('Sugestão excluída.');
   } catch (e) {
     console.error(e);
-    estado.erroItem = GGC.msgErro(e, 'Não deu para apagar. Tente de novo.');
+    avisar(GGC.msgErro(e, 'Não deu para excluir. Tente de novo.'), true);
   } finally {
-    estado.ocupado = false; render();
+    estado.ocupado = false;
+    $('btn-confirmar-exclusao').disabled = false;
   }
 }
 
-$('lista').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-acao]');
-  if (!b || b.disabled) return;
-  const id = Number(b.dataset.id);
-  switch (b.dataset.acao) {
-    case 'editar': estado.editando = id; estado.apagando = null; estado.erroItem = ''; render(); $('campo-edicao')?.focus(); break;
-    case 'apagar': estado.apagando = id; estado.editando = null; estado.erroItem = ''; render(); break;
-    case 'confirmar-apagar': apagar(id); break;
-    case 'salvar': salvarEdicao(id, $('campo-edicao').value); break;
-    case 'fechar': fecharItem(); break;
+/* ---------------- eventos ---------------- */
+const acharSugestao = (id) => estado.sugestoes.find((x) => x.id === Number(id));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b && !b.disabled) {
+    if (b.dataset.editar) { const s = acharSugestao(b.dataset.editar); if (s) abrirForm(s); return; }
+    if (b.dataset.excluir) { const s = acharSugestao(b.dataset.excluir); if (s) pedirExclusao(s); return; }
+    if (b.hasAttribute('data-fechar')) { fecharModais(); return; }
   }
+  if (e.target.classList && e.target.classList.contains('fundo-modal')) fecharModais();
 });
-$('lista').addEventListener('keydown', (e) => {
-  if (e.target.id !== 'campo-edicao') return;
-  if (e.key === 'Enter') { e.preventDefault(); salvarEdicao(Number(e.target.dataset.id), e.target.value); }
-  if (e.key === 'Escape') fecharItem();
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && (!$('modal-form').hidden || !$('modal-excluir').hidden)) fecharModais();
 });
+$('campo-texto').addEventListener('input', () => { setErroTexto(''); atualizarContador(); });
+$('form').addEventListener('submit', (e) => { e.preventDefault(); salvar(); });
+$('btn-confirmar-exclusao').addEventListener('click', confirmarExclusao);
 
 $('busca').addEventListener('input', (e) => { estado.busca = e.target.value; render(); });
 document.querySelectorAll('[data-ordem]').forEach((b) => b.addEventListener('click', () => {
@@ -372,7 +461,7 @@ document.querySelectorAll('[data-ordem]').forEach((b) => b.addEventListener('cli
   } catch (e) {
     console.error(e);
     estado.erro = true;
-    avisar('Não deu para carregar as sugestões. Recarregue a página.');
+    avisar('Não deu para carregar as sugestões. Recarregue a página.', true);
   }
   render();
 })();

@@ -474,13 +474,15 @@ begin
 end $$;
 
 -- ------------------------------------------------ 6. sugestões visíveis e CRUD das próprias (rollback)
--- Todos veem todas pela listar_sugestoes(); cada um edita e apaga só as próprias, admin também.
+-- Todos veem todas pela listar_sugestoes(); votante e admin editam e apagam só as próprias; dev, todas.
 do $$
 declare
   v_a   uuid := gen_random_uuid();
   v_b   uuid := gen_random_uuid();
   v_adm uuid := gen_random_uuid();
+  v_dev uuid := gen_random_uuid();
   v_ida bigint;
+  v_idc bigint;
   v_idb bigint;
   v_r   jsonb;
   v_n   int;
@@ -490,9 +492,11 @@ begin
     insert into public.contas (email, nome, apelido, role) values
       ('teste-sug2-a@ggc.invalid', 'Teste A', 'A', 'votante'),
       ('teste-sug2-b@ggc.invalid', 'Teste B', 'B', 'votante'),
-      ('teste-sug2-adm@ggc.invalid', 'Teste Adm', 'Adm', 'admin');
+      ('teste-sug2-adm@ggc.invalid', 'Teste Adm', 'Adm', 'admin'),
+      ('teste-sug2-dev@ggc.invalid', 'Teste Dev', 'Dev', 'dev');
     insert into auth.users (id, email) values
-      (v_a, 'teste-sug2-a@ggc.invalid'), (v_b, 'teste-sug2-b@ggc.invalid'), (v_adm, 'teste-sug2-adm@ggc.invalid');
+      (v_a, 'teste-sug2-a@ggc.invalid'), (v_b, 'teste-sug2-b@ggc.invalid'), (v_adm, 'teste-sug2-adm@ggc.invalid'),
+      (v_dev, 'teste-sug2-dev@ggc.invalid');
 
     set local role authenticated;
 
@@ -500,6 +504,7 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
     perform set_config('request.jwt.claim.sub', v_a::text, true);
     v_ida := (public.sugerir_categoria('ideia do a')->>'id')::bigint;
+    v_idc := (public.sugerir_categoria('outra do a')->>'id')::bigint;
     perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
     perform set_config('request.jwt.claim.sub', v_b::text, true);
     v_idb := (public.sugerir_categoria('ideia do b')->>'id')::bigint;
@@ -507,6 +512,8 @@ begin
     -- B vê as duas, com autor, e só a dele marcada como minha
     select count(*) into v_n from public.listar_sugestoes() where id in (v_ida, v_idb);
     assert v_n = 2, format('B deveria ver as 2 sugestões na lista, viu %s', v_n);
+    assert not (select pode_mexer from public.listar_sugestoes() where id = v_ida), 'B não deveria poder mexer na do A';
+    assert (select pode_mexer from public.listar_sugestoes() where id = v_idb), 'B deveria poder mexer na própria';
     assert (select minha from public.listar_sugestoes() where id = v_idb), 'a do B deveria vir como minha';
     assert not (select minha from public.listar_sugestoes() where id = v_ida), 'a do A não deveria vir como minha para o B';
     assert (select nome from public.listar_sugestoes() where id = v_ida) = 'Teste A', 'lista deveria dizer que foi o Teste A';
@@ -531,6 +538,20 @@ begin
     v_ok := false;
     begin perform public.apagar_sugestao(v_ida); exception when others then v_ok := true; end;
     assert v_ok, 'admin apagou a sugestão do A';
+    v_ok := false;
+    begin perform public.editar_sugestao(v_ida, 'hack'); exception when others then v_ok := true; end;
+    assert v_ok, 'admin editou a sugestão do A';
+    assert not (select pode_mexer from public.listar_sugestoes() where id = v_ida), 'admin não deveria poder mexer na do A';
+
+    -- dev mexe em qualquer uma
+    perform set_config('request.jwt.claims', json_build_object('sub', v_dev, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_dev::text, true);
+    assert (select pode_mexer from public.listar_sugestoes() where id = v_ida), 'dev deveria poder mexer na do A';
+    v_r := public.editar_sugestao(v_idc, 'corrigida pelo dev');
+    assert v_r->>'texto' = 'CORRIGIDA PELO DEV', format('dev deveria editar a do A: %s', v_r);
+    assert (select nome from public.listar_sugestoes() where id = v_idc) = 'Teste A', 'edição do dev não muda o autor';
+    perform public.apagar_sugestao(v_idc);
+    assert not exists (select 1 from public.listar_sugestoes() where id = v_idc), 'dev deveria apagar a do A';
 
     -- A apaga a própria
     perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
