@@ -87,16 +87,6 @@
   .enviado[hidden]{display:none}
   .enviado b{font-weight:900;overflow-wrap:anywhere}
 
-  /* minhas sugestões */
-  .minhas{display:flex;flex-direction:column;gap:10px}
-  .minhas[hidden]{display:none}
-  .minhas h2{margin:0;font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-  .minhas ul{margin:0;padding:0 4px 0 0;list-style:none;display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;
-    scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent}
-  .minhas li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;
-    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
-  .minhas li b{font-size:15px;font-weight:900;overflow-wrap:anywhere}
-  .minhas li span{flex:0 0 auto;font-size:12px;font-weight:700;color:rgba(255,255,255,.85)}
 
   @media (max-width:480px){
     .fundo{justify-content:flex-start;padding:76px 14px calc(110px + env(safe-area-inset-bottom))}
@@ -150,10 +140,6 @@
 
     <p class="enviado" id="enviado" role="status" hidden></p>
 
-    <div class="minhas" id="minhas" hidden>
-      <h2 id="minhas-titulo">Você já mandou</h2>
-      <ul id="lista" aria-labelledby="minhas-titulo"></ul>
-    </div>
   </section>
 </main>
 
@@ -163,23 +149,16 @@
    Cada envio vira uma linha em sugestoes_categorias via rpc sugerir_categoria(texto):
    o banco põe em MAIÚSCULAS, junta espaços repetidos, limita a 100 caracteres e guarda quem mandou.
    Aqui o campo só mostra em maiúsculas enquanto digita (o que vale é o banco).
-   Embaixo, a lista das sugestões da própria pessoa (RLS: cada um vê só as suas).
-   O botão "Ver sugestões da galera" leva para admin-sugestoes.html, aberta a todos os membros:
+   Aqui só se manda. Para ver as sugestões (as próprias e as dos outros), o botão
+   "Ver sugestões da galera" leva para admin-sugestoes.html, aberta a todos os membros:
    todas as sugestões, com editar e apagar nas próprias.
    ===================================================================== */
 
 const MAX = 100;
 const $ = (id) => document.getElementById(id);
 const normalizar = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('pt-BR');
-const dataCurta = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 const api = {
-  async minhas(contaId) {
-    const { data, error } = await sb.from('sugestoes_categorias')
-      .select('id, texto, criado_em').eq('conta_id', contaId).order('criado_em', { ascending: false });
-    if (error) throw error;
-    return data || [];
-  },
   async enviar(texto) {
     const { data, error } = await sb.rpc('sugerir_categoria', { p_texto: texto });
     if (error) throw error;
@@ -187,7 +166,7 @@ const api = {
   },
 };
 
-const estado = { minhas: [], ocupado: false };
+const estado = { ocupado: false };
 
 function setErro(msg) {
   $('erro').textContent = msg;
@@ -200,21 +179,6 @@ function atualizarContador() {
   $('contador').classList.toggle('cheio', n >= MAX);
 }
 
-function renderMinhas() {
-  const m = estado.minhas;
-  $('minhas').hidden = !m.length;
-  $('minhas-titulo').textContent = m.length === 1 ? 'Você já mandou 1 sugestão' : `Você já mandou ${m.length} sugestões`;
-  $('lista').replaceChildren(...m.map((s) => {
-    const li = document.createElement('li');
-    const b = document.createElement('b');
-    const d = document.createElement('span');
-    b.textContent = s.texto;
-    d.textContent = dataCurta(s.criado_em);
-    li.append(b, d);
-    return li;
-  }));
-}
-
 async function enviar() {
   if (estado.ocupado) return;
   const texto = normalizar($('campo').value);
@@ -225,8 +189,6 @@ async function enviar() {
   $('btn-enviar').disabled = true;
   try {
     const nova = await api.enviar(texto);
-    estado.minhas.unshift(nova);
-    renderMinhas();
     $('campo').value = '';
     atualizarContador();
     const b = document.createElement('b');
@@ -251,12 +213,6 @@ $('form').addEventListener('submit', (e) => { e.preventDefault(); enviar(); });
   const admin = conta.role === 'admin' || conta.role === 'dev';
   // admin chega pela tela de sugestões do painel; votante, pelo início do Awards
   $('voltar').href = admin ? 'admin-sugestoes.html' : 'inicio.html';
-  try {
-    estado.minhas = await api.minhas(conta.id);
-  } catch (e) {
-    console.error(e);   // a lista é só um extra: enviar continua funcionando
-  }
-  renderMinhas();
   $('campo').focus({ preventScroll: true });
 })();
 </script>
