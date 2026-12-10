@@ -10,7 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
-<script src="js/auth.js?v=2"></script>
+<script src="js/auth.js?v=3"></script>
+<script src="js/topo.js?v=1"></script>
 <style>
   :root{
     --bg:#E7E9E4; --ink:#15180F; --muted:#4F554B; --muted2:#3E423A; --card:#fff; --line:#E3E6DF; --line2:#EEF0EB;
@@ -134,8 +135,6 @@
   @keyframes sobe{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 
   /* participantes (modal herdado de candidatos) */
-  a.sobre.voltar{display:inline-block;text-decoration:none}
-  a.sobre.voltar:hover{color:var(--ink)}
   input.campo{height:46px}
   .info.aviso{background:#FFF4D6;border-color:#E8C766}
   .info[hidden]{display:none}
@@ -217,9 +216,10 @@
 <body>
 <div class="pagina">
   <div class="wrap">
+    <header class="ggc-topo" data-tema="claro" data-voltar="menu.html" data-voltar-texto="Voltar ao menu"></header>
     <header class="topo">
       <div>
-        <a class="sobre voltar" href="menu.html">← Central GGC</a>
+        <span class="sobre">Central GGC · Admin</span>
         <h1>Participantes</h1>
         <span class="resumo" id="resumo"></span>
       </div>

@@ -126,6 +126,6 @@ Depois do primeiro deploy, ajuste **Site URL** e **Redirect URLs** no Supabase (
 ## Estrutura
 
 ```text
-public/    site estático (páginas + js/config.js, supabase.js, auth.js)
+public/    site estático (páginas + js/config.js, supabase.js, auth.js, topo.js)
 supabase/  SQL numerado + 99_checks.sql
 ```

@@ -70,6 +70,9 @@
       return nunca();
     }
     liberarPagina();
+    // o topo único (js/topo.js) precisa estar na tela antes de receber o avatar e a troca de visão
+    if (document.readyState === 'loading') await new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
+    if (window.GGC.topo) window.GGC.topo.preencher(s.conta);
     if (s.conta.roleReal === 'dev') montarTrocaVisao(s.conta);
     return s;
   }
@@ -223,5 +226,5 @@
     });
   }
 
-  window.GGC = { sessaoAtual, exigirSessao, destinoPorRole, sair, liberarPagina, msgErro, preencherAvatar, visaoVotante, LOGIN, MENU };
+  window.GGC = { ...(window.GGC || {}), sessaoAtual, exigirSessao, destinoPorRole, sair, liberarPagina, msgErro, preencherAvatar, visaoVotante, LOGIN, MENU };
 })();

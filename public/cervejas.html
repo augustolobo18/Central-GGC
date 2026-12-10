@@ -10,7 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
-<script src="js/auth.js?v=2"></script>
+<script src="js/auth.js?v=3"></script>
+<script src="js/topo.js?v=1"></script>
 <style>
   :root{
     /* tokens do design system (ambiente Membro) */
@@ -44,16 +45,10 @@
   .pagina{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 
   /* ---------- Topo ---------- */
-  .topo{width:100%;max-width:1120px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;justify-content:space-between;gap:12px}
   .btn-vidro{height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);
     background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer}
   .btn-vidro:hover{background:rgba(255,255,255,.2)}
   .btn-vidro svg{width:18px;height:18px;flex-shrink:0}
-  .chip{height:44px;padding:4px 16px 4px 4px;display:flex;align-items:center;gap:10px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--marinho)}
-  .chip-avatar{width:36px;height:36px;border-radius:50%;background:var(--amarelo);color:var(--marinho);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
-  .chip-nome{font-size:15px;font-weight:700}
-  .chip-nome:empty{display:none}
-  .topo-dir{display:flex;align-items:center;gap:12px;min-width:0}
 
   /* ---------- Card de vidro ---------- */
   .conteudo{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:8px 24px 64px}
@@ -176,11 +171,6 @@
 
   /* ---------- Celular ---------- */
   @media (max-width:600px){
-    .topo{padding:16px}
-    /* no celular, voltar e sair viram só o ícone (o aria-label mantém o nome) */
-    .voltar,.btn-sair{width:44px;padding:0;border-radius:50%}
-    .voltar-texto,.btn-sair-texto{display:none}
-    .chip-nome{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
     .conteudo{padding:4px 16px calc(24px + env(safe-area-inset-bottom))}
     /* 34px de lado: a alça (24px + contorno) cabe dentro do vidro e tudo fica com a mesma largura */
@@ -237,22 +227,7 @@
 </div>
 
 <div class="pagina">
-  <header class="topo">
-    <a class="btn-vidro voltar" href="menu.html" aria-label="Voltar ao menu">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
-      <span class="voltar-texto">Voltar ao menu</span>
-    </a>
-    <div class="topo-dir">
-      <div class="chip">
-        <span class="chip-avatar" id="iniciais" aria-hidden="true">?</span>
-        <span class="chip-nome" id="nome-chip"></span>
-      </div>
-      <button type="button" class="btn-vidro btn-sair" id="btn-sair" aria-label="Sair">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
-        <span class="btn-sair-texto">Sair</span>
-      </button>
-    </div>
-  </header>
+  <header class="ggc-topo ggc-topo-largo" data-voltar="menu.html" data-voltar-texto="Voltar ao menu"></header>
 
   <main class="conteudo">
     <div class="vidro">
@@ -509,7 +484,6 @@ async function enviar() {
 }
 
 /* ---------------- eventos ---------------- */
-$('btn-sair').addEventListener('click', () => GGC.sair());
 $('btn-mais').addEventListener('click', () => { estado.qtd += 1; render(); });
 $('btn-menos').addEventListener('click', () => { estado.qtd -= 1; render(); });
 $('btn-zerar').addEventListener('click', () => { estado.qtd = 0; render(); });
@@ -542,9 +516,6 @@ $('ir-ano-atual').addEventListener('click', () => {
 /* ---------------- início ---------------- */
 (async function iniciar() {
   const { conta } = await GGC.exigirSessao();   // qualquer membro logado
-  const apelido = nomeCurto(conta);
-  $('nome-chip').textContent = apelido;
-  GGC.preencherAvatar($('iniciais'), conta, apelido[0]);
 
   try {
     await carregar();

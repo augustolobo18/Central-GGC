@@ -10,7 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
-<script src="js/auth.js?v=2"></script>
+<script src="js/auth.js?v=3"></script>
+<script src="js/topo.js?v=1"></script>
 <style>
   :root{
     --azul:#0A63AD; --amarelo:#FFC21A; --marinho:#0B2A4A; --marinho-escuro:#06182B; --erro:#A3201B;
@@ -34,21 +35,10 @@
   .campo-linhas .area-cima{left:24%;right:24%;top:-2px;height:120px;border-top:0}
   .campo-linhas .area-baixo{left:24%;right:24%;bottom:-2px;height:120px;border-bottom:0}
 
-  .pagina{position:relative;z-index:1;width:100%;max-width:640px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom));
+  .pagina{position:relative;z-index:1;width:100%;max-width:640px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom));
     display:flex;flex-direction:column;gap:18px}
+  .topo{position:relative;z-index:2}
   .coluna{display:flex;flex-direction:column;gap:18px}
-
-  /* topo */
-  .topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .topo-dir{display:flex;align-items:center;gap:8px;min-width:0}
-  .btn-redondo{flex-shrink:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;
-    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
-  .btn-redondo:hover{background:rgba(255,255,255,.26)}
-  .btn-redondo svg{width:20px;height:20px}
-  .chip{height:44px;padding:4px 14px 4px 4px;display:flex;align-items:center;gap:8px;border-radius:999px;background:#fff;color:var(--marinho);min-width:0}
-  .chip-avatar{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--amarelo);color:var(--marinho);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
-  .chip-nome{font-size:15px;font-weight:800;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .chip-nome:empty{display:none}
 
   .cabeca{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .marca{display:flex;align-items:center;gap:8px}
@@ -190,14 +180,12 @@
   .toast.ok{color:var(--salvo)}
 
   @media (min-width:700px){
-    .pagina{padding-top:24px;gap:20px}
+    .pagina{gap:20px}
     .titulo{font-size:48px}
     .comps{margin:0;padding:2px 0 6px}
   }
   @media (max-width:360px){
     .titulo{font-size:36px}
-    .chip-nome{display:none}
-    .chip{padding-right:4px}
     .palpite-grande{font-size:46px}
   }
 </style>
@@ -205,25 +193,12 @@
 <body>
 <div class="campo-linhas" aria-hidden="true"><i class="meio"></i><i class="circulo"></i><i class="area-cima"></i><i class="area-baixo"></i></div>
 
-<div class="pagina">
-  <header class="topo">
-    <a class="btn-redondo" href="menu.html" aria-label="Voltar ao menu" title="Voltar ao menu">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
-    </a>
-    <div class="topo-dir">
-      <!-- só admin e dev: cadastro das competições (aparece em iniciar()) -->
-      <a class="btn-redondo" id="btn-admin" href="admin-futebol.html" aria-label="Competições" title="Competições" hidden>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg>
-      </a>
-      <div class="chip">
-        <span class="chip-avatar" id="iniciais" aria-hidden="true">?</span>
-        <span class="chip-nome" id="nome-chip"></span>
-      </div>
-      <button type="button" class="btn-redondo" id="btn-sair" aria-label="Sair" title="Sair">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
-      </button>
-    </div>
+  <header class="ggc-topo ggc-topo-largo topo" data-voltar="menu.html" data-voltar-texto="Voltar ao menu">
+    <!-- só admin e dev: cadastro das competições (aparece em iniciar()) -->
+    <a id="btn-admin" href="admin-futebol.html" data-icone="trofeu" hidden>Competições</a>
   </header>
+
+<div class="pagina">
 
   <div class="cabeca">
     <div class="marca">
@@ -814,14 +789,9 @@ window.addEventListener('beforeunload', (e) => {
   if (podePalpitar() && mudancas().length) { e.preventDefault(); e.returnValue = ''; }
 });
 
-$('btn-sair').addEventListener('click', () => GGC.sair());
-
 /* ---------------- início ---------------- */
 (async function iniciar() {
   const { conta } = await GGC.exigirSessao();   // qualquer membro logado
-  const apelido = nomeCurto(conta);
-  $('nome-chip').textContent = apelido;
-  GGC.preencherAvatar($('iniciais'), conta, apelido[0]);
   eAdmin = conta.role === 'admin' || conta.role === 'dev';
   $('btn-admin').hidden = !eAdmin;
   if (location.hash === '#meus') estado.visao = 'meus';

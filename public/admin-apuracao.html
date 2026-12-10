@@ -10,7 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
-<script src="js/auth.js?v=2"></script>
+<script src="js/auth.js?v=3"></script>
+<script src="js/topo.js?v=1"></script>
 <style>
   :root{
     --bg:#E7E9E4; --ink:#15180F; --muted:#4F554B; --muted2:#3E423A; --card:#fff; --line:#E3E6DF; --line2:#EEF0EB;
@@ -38,8 +39,6 @@
   .btn:hover{background:#F2F5F0}
   .btn:focus-visible,.seg:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
   .girando svg{animation:gira .8s linear infinite}
-  a.sobre.voltar{display:inline-block;text-decoration:none}
-  a.sobre.voltar:hover{color:var(--ink)}
   .ao-vivo.final::before{animation:none;background:var(--cinza-barra)}
   .ano-box{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted2)}
   .ano-box[hidden]{display:none}
@@ -182,9 +181,10 @@
 <body>
 <div class="pagina">
   <div class="wrap">
+    <header class="ggc-topo" data-tema="claro" data-voltar="admin-menu.html" data-voltar-texto="Voltar ao Awards"></header>
     <header class="topo">
       <div>
-        <a class="sobre voltar" id="voltar" href="admin-menu.html">← GGC Awards · Admin</a>
+        <span class="sobre" id="sobre">GGC Awards · Admin</span>
         <h1 id="titulo-pagina">Apuração</h1>
       </div>
       <div class="status-topo">
@@ -651,8 +651,8 @@ $('btn-limpar').addEventListener('click', () => {
   const { conta } = await GGC.exigirSessao();
   estado.admin = conta.role === 'admin' || conta.role === 'dev';
   if (!estado.admin) {
-    $('voltar').href = 'inicio.html';
-    $('voltar').textContent = '← GGC Awards';
+    GGC.topo.voltar('inicio.html', 'Voltar ao Awards');
+    $('sobre').textContent = 'GGC Awards';
     document.title = 'Resultados · GGC Awards';
     $('titulo-pagina').textContent = 'Resultados';
   }
