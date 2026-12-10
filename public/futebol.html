@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bolão — Central GGC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/jpeg" href="assets/logo_ggc.jpg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<style>
+  :root{
+    /* tokens do design system (ambiente Membro) */
+    --azul:#0A63AD; --ciano:#2EC4F0; --ciano-claro:#7FE0FF; --amarelo:#FFC21A; --laranja:#FF9F1C;
+    --marinho:#0B2A4A; --erro:#A3201B;
+    /* FORA do design system, de propósito: só o gramado do bolão usa (igual ao card do menu) */
+    --gramado-1:#1E8C3A; --gramado-2:#23A044;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:#fff;background:var(--azul)}
+  a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- Fundo de água (o mesmo do inicio.html), preso na tela ---------- */
+  .fundo-agua{position:fixed;inset:0;overflow:hidden;z-index:0}
+  .agua{position:absolute;inset:0;background-color:var(--azul);
+    background-image:radial-gradient(circle at 20% 20%,rgba(94,214,255,.55) 0,transparent 45%),
+                     radial-gradient(circle at 80% 85%,rgba(31,168,232,.7) 0,transparent 50%);
+    background-size:160% 160%,160% 160%;animation:ondula 18s ease-in-out infinite}
+  .mancha{position:absolute;border-radius:50%}
+  .m1{width:520px;height:520px;left:8%;top:6%;background:var(--ciano);filter:blur(10px);opacity:.9;animation:deriva1 16s ease-in-out infinite}
+  .m2{width:380px;height:380px;right:14%;top:18%;background:var(--amarelo);opacity:.95;animation:deriva2 19s ease-in-out infinite}
+  .m3{width:460px;height:460px;left:34%;bottom:-12%;background:var(--laranja);opacity:.75;animation:deriva3 22s ease-in-out infinite}
+  .m4{width:300px;height:300px;right:4%;bottom:4%;background:var(--ciano-claro);opacity:.7;animation:deriva1 16s ease-in-out infinite}
+  @keyframes deriva1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(80px,-60px) scale(1.15)}}
+  @keyframes deriva2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-90px,70px) scale(.9)}}
+  @keyframes deriva3{0%,100%{transform:translate(0,0)}50%{transform:translate(50px,90px)}}
+  @keyframes ondula{0%,100%{background-position:0% 0%,100% 100%}50%{background-position:100% 50%,0% 50%}}
+
+  .pagina{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+
+  /* ---------- Topo ---------- */
+  .topo{width:100%;max-width:1120px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .btn-vidro{height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
+  .btn-vidro:hover{background:rgba(255,255,255,.2)}
+  .btn-vidro svg{width:18px;height:18px;flex-shrink:0}
+  .chip{height:44px;padding:4px 16px 4px 4px;display:flex;align-items:center;gap:10px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--marinho)}
+  .chip-avatar{width:36px;height:36px;border-radius:50%;background:var(--amarelo);color:var(--marinho);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+  .chip-nome{font-size:15px;font-weight:700}
+  .chip-nome:empty{display:none}
+  .topo-dir{display:flex;align-items:center;gap:12px;min-width:0}
+
+  /* ---------- Card de vidro ---------- */
+  .conteudo{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:8px 24px 64px}
+  .vidro{width:100%;max-width:720px;padding:40px 44px 44px;border-radius:32px;
+    background:rgba(8,44,88,.34);-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);
+    border:1.5px solid rgba(255,255,255,.45);display:flex;flex-direction:column;gap:24px}
+  .cabeca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+  .titulo{margin:0 0 5px;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:56px;line-height:.95;letter-spacing:.01em;
+    color:var(--amarelo);-webkit-text-stroke:3px var(--marinho);paint-order:stroke fill;text-shadow:0 5px 0 var(--marinho)}
+  .seletor{position:relative;display:inline-flex;align-items:center}
+  .seletor select{-webkit-appearance:none;appearance:none;height:44px;padding:0 42px 0 18px;border:0;border-radius:999px;background:rgba(255,255,255,.92);
+    color:var(--marinho);font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
+  .seletor svg{position:absolute;right:14px;width:18px;height:18px;color:var(--marinho);pointer-events:none}
+
+  /* status do bolão (aberto / fechado) */
+  .status{display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:20px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);
+    font-size:15px;font-weight:700;line-height:1.4}
+  .status-bola{flex-shrink:0;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.55)}
+  .status.aberto{background:var(--amarelo);border-color:var(--marinho);color:var(--marinho);box-shadow:0 3px 0 var(--marinho)}
+  .status.aberto .status-bola{background:var(--gramado-1);box-shadow:0 0 0 4px rgba(30,140,58,.25)}
+  .status p{margin:0}
+
+  /* ---------- Switch das duas visões ---------- */
+  .switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.92)}
+  .switch button{min-height:46px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--marinho);
+    font:800 16px Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .switch button svg{width:18px;height:18px;flex-shrink:0}
+  .switch button:hover{background:rgba(11,42,74,.07)}
+  .switch button[aria-selected="true"]{background:var(--marinho);color:var(--amarelo)}
+  .switch button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+
+  /* ---------- Competições (chips roláveis) ---------- */
+  .comps{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:thin;scroll-snap-type:x proximity}
+  .comps button{flex-shrink:0;scroll-snap-align:start;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.12);color:#fff;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .comps button:hover{background:rgba(255,255,255,.22)}
+  .comps button[aria-selected="true"]{background:#fff;color:var(--marinho);border-color:#fff}
+  .comps .ok{width:18px;height:18px;border-radius:50%;background:var(--gramado-1);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+  .comps .ok svg{width:12px;height:12px}
+
+  /* ---------- Palpite grande (gramado) ---------- */
+  .gramado{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 24px 26px;border-radius:24px;
+    border:3px solid var(--marinho);box-shadow:0 5px 0 var(--marinho);text-align:center;
+    background:repeating-linear-gradient(90deg,var(--gramado-1) 0 56px,var(--gramado-2) 56px 112px)}
+  /* linhas do campo: meio-campo e círculo central */
+  .gramado::before{content:"";position:absolute;left:50%;top:-10%;bottom:-10%;width:3px;margin-left:-1.5px;background:rgba(255,255,255,.28)}
+  .gramado::after{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:3px solid rgba(255,255,255,.28)}
+  .gramado > *{position:relative;z-index:1}
+  .gramado-comp{margin:0;font-size:15px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+  .gramado-desc{margin:0;font-size:14px;font-weight:700;opacity:.9}
+  .gramado-rotulo{margin:14px 0 0;padding:4px 12px;border-radius:999px;background:var(--marinho);color:var(--amarelo);font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+  .palpite-grande{margin:6px 0 4px;max-width:100%;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:60px;line-height:1;letter-spacing:.01em;color:#fff;
+    -webkit-text-stroke:3px var(--marinho);paint-order:stroke fill;text-shadow:0 5px 0 var(--marinho);overflow-wrap:anywhere}
+  .palpite-grande.sem-palpite{font-size:34px;color:rgba(255,255,255,.85);-webkit-text-stroke:2px var(--marinho);text-shadow:0 3px 0 var(--marinho)}
+  .gramado-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px;width:100%}
+  .edita{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:10px}
+
+  /* campo de texto e botões no estilo do membro */
+  .campo{width:100%;height:52px;padding:0 16px;border-radius:14px;border:2.5px solid var(--marinho);background:#fff;color:var(--marinho);
+    font:800 18px Nunito,system-ui,sans-serif}
+  .campo::placeholder{color:#6C7F93;font-weight:700}
+  .campo:focus{outline:none;box-shadow:0 0 0 4px rgba(255,194,26,.6)}
+  .btn{min-height:48px;padding:0 20px;border-radius:14px;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn svg{width:18px;height:18px}
+  .btn-sec{border:2px solid var(--marinho);background:#fff;color:var(--marinho)}
+  .btn-sec:hover{background:#EEF4FA}
+  .btn-pri{border:3px solid var(--marinho);background:var(--amarelo);color:var(--marinho);box-shadow:0 3px 0 var(--marinho);
+    font-family:'Lilita One',Nunito,sans-serif;font-size:19px;font-weight:400;letter-spacing:.02em}
+  .btn-pri:hover:not(:disabled){filter:brightness(1.05)}
+  .btn-pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--marinho)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .edita-linha{display:flex;gap:10px}
+  .edita-linha .btn{flex:1}
+
+  /* ---------- Palpites da galera ---------- */
+  .galera{display:flex;flex-direction:column;gap:14px}
+  .galera-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+  .galera h2,.meus h2{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:32px;line-height:1;letter-spacing:.01em;color:#fff;
+    -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
+  .galera-conta{font-size:15px;font-weight:800}
+  .nota{margin:0;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.12);border:1.5px dashed rgba(255,255,255,.55);font-size:14px;font-weight:700;line-height:1.45}
+  /* times mais apostados */
+  .placar{display:flex;flex-wrap:wrap;gap:8px}
+  .placar span{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 6px 0 14px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--marinho);font-size:15px;font-weight:800}
+  .placar b{min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:var(--marinho);color:var(--amarelo);display:inline-flex;align-items:center;justify-content:center;
+    font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:15px}
+  .placar span.meu{box-shadow:0 0 0 3px var(--amarelo)}
+
+  .lista{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .linha{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px 8px 10px;border-radius:18px;background:rgba(255,255,255,.92);color:var(--marinho)}
+  .linha.eu{box-shadow:0 0 0 3px var(--amarelo)}
+  .linha.falta{background:rgba(255,255,255,.55)}
+  .av{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:var(--amarelo);color:var(--marinho);
+    display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;overflow:hidden}
+  .nome{flex:1;min-width:0;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nome small{font-size:13px;font-weight:700;opacity:.75}
+  .aposta{flex-shrink:1;min-width:0;max-width:55%;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:21px;line-height:1.1;text-align:right;overflow-wrap:anywhere}
+  .selo{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:900}
+  .selo svg{width:14px;height:14px}
+  .selo.foi{background:var(--gramado-1);color:#fff}
+  .selo.nao{background:rgba(11,42,74,.1);color:var(--marinho)}
+  .vazio{margin:0;padding:16px 20px;border-radius:20px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);
+    font-size:15px;font-weight:700;line-height:1.5}
+  .vazio a{color:#fff;font-weight:900}
+
+  /* ---------- Meus palpites ---------- */
+  .meus{display:flex;flex-direction:column;gap:14px}
+  .meus-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+  .progresso{height:12px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;border:1.5px solid rgba(255,255,255,.4)}
+  .progresso i{display:block;height:100%;width:0;background:var(--amarelo);transition:width .3s ease}
+  .meu-item{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;border-radius:20px;background:rgba(255,255,255,.92);color:var(--marinho)}
+  .meu-item.mudou{box-shadow:0 0 0 3px var(--amarelo)}
+  .meu-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .meu-nome{margin:0;font-size:17px;font-weight:900;line-height:1.2}
+  .meu-desc{margin:2px 0 0;font-size:13px;font-weight:700;color:#3D5670}
+  .ver-galera{flex-shrink:0;min-height:36px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--azul);font:900 14px Nunito,system-ui,sans-serif;cursor:pointer;
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .ver-galera:hover{background:rgba(10,99,173,.08)}
+  .ver-galera svg{width:16px;height:16px}
+  .ver-galera:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+  .meu-item .campo{height:50px}
+  .meu-item .campo:focus{box-shadow:0 0 0 4px rgba(10,99,173,.3)}
+  .meu-palpite{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:28px;line-height:1.05;overflow-wrap:anywhere}
+  .meu-palpite.sem{font-family:Nunito,system-ui,sans-serif;font-size:16px;font-weight:800;opacity:.6}
+  .barra-salvar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;flex-direction:column;gap:8px}
+  .barra-salvar .btn-pri{width:100%;min-height:58px;font-size:22px;box-shadow:0 5px 0 var(--marinho)}
+  .barra-salvar .desfazer{align-self:center;min-height:36px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
+    text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);
+    padding:12px 18px;border-radius:14px;background:rgba(255,255,255,.96);color:var(--erro);font-size:14px;font-weight:800;
+    box-shadow:0 12px 30px rgba(4,30,64,.35)}
+  .toast.ok{color:#1E6B3A}
+
+  /* ---------- Celular ---------- */
+  @media (max-width:600px){
+    .topo{padding:16px}
+    /* no celular, voltar, competições e sair viram só o ícone (o aria-label mantém o nome) */
+    .voltar,.btn-sair,.btn-admin{width:44px;padding:0;border-radius:50%}
+    .voltar-texto,.btn-sair-texto,.btn-admin-texto{display:none}
+    .topo-dir{gap:8px}
+    .chip-nome{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    .conteudo{padding:4px 12px calc(24px + env(safe-area-inset-bottom))}
+    .vidro{padding:24px 16px 28px;border-radius:26px;gap:20px}
+    .titulo{font-size:44px}
+    .switch button{font-size:15px;padding:0 8px}
+    .gramado{padding:22px 16px 20px}
+    .palpite-grande{font-size:44px}
+    .palpite-grande.sem-palpite{font-size:28px}
+    .galera h2,.meus h2{font-size:28px}
+    .linha{padding:8px 12px 8px 8px;gap:10px}
+    .av{width:36px;height:36px}
+    .aposta{font-size:18px}
+    .meu-palpite{font-size:24px}
+  }
+  @media (max-width:360px){ .titulo{font-size:38px} .switch button svg{display:none} }
+
+  @media (prefers-reduced-motion: reduce){
+    .agua,.mancha{animation:none}
+    .progresso i{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="fundo-agua" aria-hidden="true">
+  <div class="agua"></div>
+  <div class="mancha m1"></div>
+  <div class="mancha m2"></div>
+  <div class="mancha m3"></div>
+  <div class="mancha m4"></div>
+</div>
+
+<div class="pagina">
+  <header class="topo">
+    <a class="btn-vidro voltar" href="menu.html" aria-label="Voltar ao menu">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+      <span class="voltar-texto">Voltar ao menu</span>
+    </a>
+    <div class="topo-dir">
+      <!-- Só admin e dev: cadastro das competições. Aparece em iniciar() -->
+      <a class="btn-vidro btn-admin" id="btn-admin" href="admin-futebol.html" aria-label="Competições" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="btn-admin-texto">Competições</span>
+      </a>
+      <div class="chip">
+        <span class="chip-avatar" id="iniciais" aria-hidden="true">?</span>
+        <span class="chip-nome" id="nome-chip"></span>
+      </div>
+      <button type="button" class="btn-vidro btn-sair" id="btn-sair" aria-label="Sair">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
+        <span class="btn-sair-texto">Sair</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <div class="vidro">
+      <div class="cabeca">
+        <h1 class="titulo">Bolão</h1>
+        <label class="seletor">
+          <span class="sr">Ano</span>
+          <select id="ano"></select>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </label>
+      </div>
+
+      <div class="status" id="status">
+        <span class="status-bola" aria-hidden="true"></span>
+        <p id="status-texto">Carregando…</p>
+      </div>
+
+      <!-- as duas visões: um switch no topo troca a tela inteira (o endereço guarda a escolha: #meus) -->
+      <div class="switch" role="tablist" aria-label="Ver palpites">
+        <button type="button" role="tab" id="aba-comp" aria-controls="visao-comp" aria-selected="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+          Por competição
+        </button>
+        <button type="button" role="tab" id="aba-meus" aria-controls="visao-meus" aria-selected="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          Meus palpites
+        </button>
+      </div>
+
+      <!-- VISÃO 1: por competição -->
+      <section id="visao-comp" role="tabpanel" aria-labelledby="aba-comp">
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="comps" id="comps" role="tablist" aria-label="Competições"></div>
+
+          <div class="gramado" id="gramado" hidden>
+            <p class="gramado-comp" id="g-comp"></p>
+            <p class="gramado-desc" id="g-desc" hidden></p>
+            <span class="gramado-rotulo">Seu palpite</span>
+            <p class="palpite-grande" id="g-palpite" aria-live="polite"></p>
+            <div class="gramado-acoes" id="g-acoes">
+              <button type="button" class="btn btn-pri" id="g-editar"></button>
+            </div>
+            <form class="edita" id="g-form" hidden>
+              <label class="sr" for="g-campo">Seu palpite de campeão</label>
+              <input class="campo" id="g-campo" type="text" maxlength="40" autocomplete="off" placeholder="Quem vai ser campeão?">
+              <div class="edita-linha">
+                <button type="button" class="btn btn-sec" id="g-cancelar">Cancelar</button>
+                <button type="submit" class="btn btn-pri" id="g-salvar">Salvar</button>
+              </div>
+            </form>
+          </div>
+
+          <section class="galera" id="galera" aria-labelledby="galera-titulo" hidden>
+            <div class="galera-topo">
+              <h2 id="galera-titulo">Palpites da galera</h2>
+              <span class="galera-conta" id="galera-conta"></span>
+            </div>
+            <p class="nota" id="galera-nota" hidden></p>
+            <div class="placar" id="placar" aria-label="Times mais apostados"></div>
+            <ul class="lista" id="lista"></ul>
+          </section>
+
+          <p class="vazio" id="vazio-comp" hidden></p>
+        </div>
+      </section>
+
+      <!-- VISÃO 2: meus palpites (todos de uma vez; no bolão aberto vira o formulário) -->
+      <section id="visao-meus" class="meus" role="tabpanel" aria-labelledby="aba-meus" hidden>
+        <div class="meus-topo">
+          <h2>Meus palpites</h2>
+          <span class="galera-conta" id="meus-conta"></span>
+        </div>
+        <div class="progresso" id="progresso" aria-hidden="true"><i id="progresso-i"></i></div>
+        <div class="meus-lista" id="meus-lista" style="display:flex;flex-direction:column;gap:12px"></div>
+        <p class="vazio" id="vazio-meus" hidden></p>
+        <div class="barra-salvar" id="barra-salvar" hidden>
+          <button type="button" class="btn btn-pri" id="btn-salvar-meus"></button>
+          <button type="button" class="desfazer" id="btn-desfazer">Desfazer mudanças</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<p class="toast" id="toast" role="alert" hidden></p>
+
+<script>
+/* =====================================================================
+   BOLÃO DE FUTEBOL — palpites de campeão por competição.
+
+   Fonte: rpc futebol_painel(p_ano) e rpc futebol_salvar_palpites([{competicao_id, campeao}]).
+   - O bolão de cada ano fica aberto em JANEIRO (horário de Brasília). Em fevereiro fecha
+     sozinho e os palpites ficam guardados (o banco decide; a tela só mostra).
+   - Duas visões na mesma página, trocadas pelo switch do topo (o endereço guarda: #meus):
+       Por competição: escolhe a competição, vê o próprio palpite grande e o da galera embaixo.
+       Meus palpites:  todos os palpites da pessoa de uma vez; no bolão aberto é onde se
+                       preenche tudo e salva num botão só.
+   - Com o bolão aberto, o palpite dos outros é secreto: aparece só quem já palpitou.
+   - Campeão vazio apaga o palpite daquela competição.
+   - Admin e dev veem o botão "Competições" (admin-futebol.html), o cadastro das competições.
+   ===================================================================== */
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
+const nomeCurto = (p) => (p.apelido || String(p.nome || '').split(' ')[0] || '').trim();
+const limpar = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+// chave para juntar o mesmo time escrito diferente ("São Paulo", "sao paulo ")
+const chaveTime = (s) => limpar(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const svgOk = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+
+const estado = {
+  painel: null,       // último painel que veio do banco
+  visao: 'comp',      // 'comp' | 'meus'
+  compId: null,       // competição escolhida na visão 1
+  editando: false,    // palpite grande em edição (visão 1)
+  rascunho: {},       // visão 2: { [competicao_id]: texto digitado, ainda não salvo }
+  enviando: false,
+};
+
+/* ---------------- ajudas ---------------- */
+const comps = () => (estado.painel ? estado.painel.competicoes : []);
+const palpitesDe = (compId) => estado.painel.palpites.filter((p) => String(p.competicao_id) === String(compId));
+const meuPalpite = (compId) => palpitesDe(compId).find((p) => p.eu) || null;
+const podePalpitar = () => !!(estado.painel && estado.painel.secreto);   // aberto e no ano atual
+const compAtiva = (c) => c && c.ativa;
+function mudancas() {
+  return Object.keys(estado.rascunho).filter((id) => {
+    const m = meuPalpite(id);
+    return limpar(estado.rascunho[id]) !== (m ? m.campeao : '');
+  });
+}
+
+let timerToast;
+function toast(msg, ok = false) {
+  $('toast').textContent = msg;
+  $('toast').classList.toggle('ok', ok);
+  $('toast').hidden = false;
+  clearTimeout(timerToast);
+  timerToast = setTimeout(() => { $('toast').hidden = true; }, 4500);
+}
+
+function avatar(p) {
+  const av = document.createElement('span');
+  av.className = 'av';
+  av.setAttribute('aria-hidden', 'true');
+  const n = nomeCurto(p);
+  GGC.preencherAvatar(av, p, n[0]);
+  return av;
+}
+
+/* ---------------- tela: geral ---------------- */
+function render() {
+  const p = estado.painel;
+  if (!p) return;
+
+  // seletor de ano
+  const sel = $('ano');
+  const opcoes = p.anos.map(String).join(',');
+  if (sel.dataset.opcoes !== opcoes) {
+    sel.innerHTML = p.anos.map((a) => `<option value="${Number(a)}">${Number(a)}</option>`).join('');
+    sel.dataset.opcoes = opcoes;
+  }
+  sel.value = String(p.ano);
+
+  // status
+  const st = $('status');
+  st.classList.toggle('aberto', podePalpitar());
+  let txt;
+  if (podePalpitar()) {
+    txt = `Bolão de ${p.ano} aberto! Palpite até 31 de janeiro. Os palpites da galera aparecem quando fechar.`;
+  } else if (p.aberto) {
+    txt = `Bolão de ${p.ano} fechado. O de ${p.ano_atual} está aberto até 31 de janeiro.`;
+  } else {
+    const proximo = p.ano_atual + 1;
+    txt = p.ano === p.ano_atual && !p.palpites.length
+      ? `O bolão de ${proximo} abre em 1º de janeiro. Palpites valem só em janeiro.`
+      : `Bolão de ${p.ano} fechado. O de ${proximo} abre em 1º de janeiro.`;
+  }
+  $('status-texto').textContent = txt;
+
+  // escolhe uma competição válida
+  if (!comps().some((c) => String(c.id) === String(estado.compId))) {
+    estado.compId = comps().length ? comps()[0].id : null;
+    estado.editando = false;
+  }
+
+  // switch
+  const meus = estado.visao === 'meus';
+  $('aba-comp').setAttribute('aria-selected', String(!meus));
+  $('aba-meus').setAttribute('aria-selected', String(meus));
+  $('visao-comp').hidden = meus;
+  $('visao-meus').hidden = !meus;
+
+  if (meus) renderMeus(); else renderComp();
+}
+
+/* ---------------- VISÃO 1: por competição ---------------- */
+function renderComp() {
+  const p = estado.painel;
+  const lista = comps();
+
+  // chips das competições (com ✓ nas que a pessoa já palpitou)
+  const box = $('comps');
+  box.textContent = '';
+  for (const c of lista) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(String(c.id) === String(estado.compId)));
+    b.dataset.comp = c.id;
+    b.textContent = c.nome;
+    if (meuPalpite(c.id)) {
+      const ok = document.createElement('span');
+      ok.className = 'ok';
+      ok.innerHTML = svgOk;
+      ok.setAttribute('aria-label', 'você palpitou');
+      b.appendChild(ok);
+    }
+    box.appendChild(b);
+  }
+  box.hidden = lista.length < 1;
+
+  const vazio = $('vazio-comp');
+  if (!lista.length) {
+    $('gramado').hidden = true;
+    $('galera').hidden = true;
+    vazio.hidden = false;
+    if (podePalpitar()) {
+      vazio.textContent = 'Nenhuma competição no bolão ainda.';
+      if (eAdmin) {
+        vazio.append(' ');
+        const a = document.createElement('a');
+        a.href = 'admin-futebol.html';
+        a.textContent = 'Cadastrar competições';
+        vazio.appendChild(a);
+      }
+    } else {
+      vazio.textContent = p.ano === p.ano_atual
+        ? `Ninguém palpitou em ${p.ano}. O próximo bolão abre em 1º de janeiro de ${p.ano_atual + 1}.`
+        : `Ninguém palpitou em ${p.ano}.`;
+    }
+    return;
+  }
+  vazio.hidden = true;
+
+  const c = lista.find((x) => String(x.id) === String(estado.compId));
+  const meu = meuPalpite(c.id);
+  const editavel = podePalpitar() && compAtiva(c);
+
+  // palpite grande
+  $('gramado').hidden = false;
+  $('g-comp').textContent = c.nome;
+  $('g-desc').textContent = c.descricao || '';
+  $('g-desc').hidden = !c.descricao;
+  const gp = $('g-palpite');
+  gp.textContent = meu ? meu.campeao : (editavel ? 'Ainda sem palpite' : 'Você não palpitou');
+  gp.classList.toggle('sem-palpite', !meu);
+  $('g-acoes').hidden = !editavel || estado.editando;
+  $('g-editar').textContent = meu ? 'Trocar palpite' : 'Palpitar';
+  $('g-form').hidden = !editavel || !estado.editando;
+  $('g-salvar').disabled = estado.enviando;
+  $('g-salvar').textContent = estado.enviando ? 'Salvando…' : 'Salvar';
+
+  renderGalera(c);
+}
+
+function renderGalera(c) {
+  const p = estado.painel;
+  const secreto = p.secreto;
+  const pals = palpitesDe(c.id);
+  $('galera').hidden = false;
+
+  // quem aparece: aberto -> todos os membros (palpitou ou falta); fechado -> quem palpitou
+  let linhas;
+  if (secreto) {
+    const porConta = new Map(pals.map((x) => [x.conta_id, x]));
+    linhas = p.membros.map((m) => ({ ...m, palpite: porConta.get(m.conta_id) || null }));
+    // quem já palpitou primeiro; você no topo
+    linhas.sort((a, b) => (b.eu - a.eu) || (!!b.palpite - !!a.palpite) || nomeCurto(a).localeCompare(nomeCurto(b), 'pt-BR'));
+  } else {
+    linhas = pals.map((x) => ({ ...x, palpite: x }));
+    // agrupa por time (mais apostado primeiro), depois por nome
+    const qtd = new Map();
+    pals.forEach((x) => qtd.set(chaveTime(x.campeao), (qtd.get(chaveTime(x.campeao)) || 0) + 1));
+    linhas.sort((a, b) => (qtd.get(chaveTime(b.campeao)) - qtd.get(chaveTime(a.campeao)))
+      || chaveTime(a.campeao).localeCompare(chaveTime(b.campeao), 'pt-BR')
+      || nomeCurto(a).localeCompare(nomeCurto(b), 'pt-BR'));
+  }
+
+  const feitos = secreto ? linhas.filter((l) => l.palpite).length : pals.length;
+  $('galera-conta').textContent = secreto
+    ? `${fmt(feitos)} de ${fmt(linhas.length)} já ${feitos === 1 ? 'palpitou' : 'palpitaram'}`
+    : `${fmt(feitos)} ${feitos === 1 ? 'palpite' : 'palpites'}`;
+
+  const nota = $('galera-nota');
+  nota.hidden = !secreto;
+  nota.textContent = 'Os palpites ficam em segredo até o bolão fechar, em fevereiro. Por enquanto dá para ver só quem já palpitou.';
+
+  // placar: times mais apostados (só com o bolão fechado)
+  const placar = $('placar');
+  placar.textContent = '';
+  if (!secreto && pals.length) {
+    const grupos = new Map();
+    for (const x of pals) {
+      const k = chaveTime(x.campeao);
+      const g = grupos.get(k) || { nome: x.campeao, n: 0, meu: false };
+      g.n += 1;
+      g.meu = g.meu || x.eu;
+      grupos.set(k, g);
+    }
+    [...grupos.values()].sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR')).forEach((g) => {
+      const s = document.createElement('span');
+      if (g.meu) s.className = 'meu';
+      s.textContent = g.nome;
+      const b = document.createElement('b');
+      b.textContent = fmt(g.n);
+      b.setAttribute('aria-label', g.n === 1 ? '1 palpite' : `${fmt(g.n)} palpites`);
+      s.appendChild(b);
+      placar.appendChild(s);
+    });
+  }
+  placar.hidden = !placar.childElementCount;
+
+  const ul = $('lista');
+  ul.textContent = '';
+  if (!linhas.length) {
+    const li = document.createElement('li');
+    li.className = 'vazio';
+    li.textContent = 'Ninguém palpitou nessa competição.';
+    ul.appendChild(li);
+    return;
+  }
+  for (const l of linhas) {
+    const li = document.createElement('li');
+    li.className = 'linha' + (l.eu ? ' eu' : '') + (secreto && !l.palpite ? ' falta' : '');
+    const n = document.createElement('span');
+    n.className = 'nome';
+    n.textContent = nomeCurto(l);
+    if (l.eu) {
+      const s = document.createElement('small');
+      s.textContent = ' (você)';
+      n.appendChild(s);
+    }
+    let dir;
+    if (l.palpite && l.palpite.campeao) {
+      dir = document.createElement('span');
+      dir.className = 'aposta';
+      dir.textContent = l.palpite.campeao;
+    } else {
+      dir = document.createElement('span');
+      dir.className = 'selo ' + (l.palpite ? 'foi' : 'nao');
+      if (l.palpite) dir.innerHTML = svgOk;
+      dir.append(l.palpite ? 'Palpitou' : 'Falta');
+    }
+    li.append(avatar(l), n, dir);
+    ul.appendChild(li);
+  }
+}
+
+/* ---------------- VISÃO 2: meus palpites ---------------- */
+function renderMeus() {
+  const p = estado.painel;
+  const lista = comps();
+  const editar = podePalpitar();
+  const box = $('meus-lista');
+  const focado = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.meu : null;
+  box.textContent = '';
+
+  const feitos = lista.filter((c) => meuPalpite(c.id)).length;
+  $('meus-conta').textContent = lista.length ? `${fmt(feitos)} de ${fmt(lista.length)}` : '';
+  $('progresso').hidden = !lista.length;
+  $('progresso-i').style.width = lista.length ? `${Math.round((feitos / lista.length) * 100)}%` : '0';
+
+  const vazio = $('vazio-meus');
+  vazio.hidden = !!lista.length;
+  if (!lista.length) {
+    vazio.textContent = editar ? 'Nenhuma competição no bolão ainda.'
+      : p.ano === p.ano_atual ? `Ninguém palpitou em ${p.ano}. O próximo bolão abre em 1º de janeiro de ${p.ano_atual + 1}.`
+      : `Ninguém palpitou em ${p.ano}.`;
+  }
+
+  for (const c of lista) {
+    const meu = meuPalpite(c.id);
+    const item = document.createElement('div');
+    item.className = 'meu-item';
+
+    const cab = document.createElement('div');
+    cab.className = 'meu-cab';
+    const tit = document.createElement('div');
+    const h = document.createElement('p');
+    h.className = 'meu-nome';
+    h.textContent = c.nome;
+    tit.appendChild(h);
+    if (c.descricao) {
+      const d = document.createElement('p');
+      d.className = 'meu-desc';
+      d.textContent = c.descricao;
+      tit.appendChild(d);
+    }
+    const ver = document.createElement('button');
+    ver.type = 'button';
+    ver.className = 'ver-galera';
+    ver.dataset.verComp = c.id;
+    ver.innerHTML = 'Ver galera <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+    ver.setAttribute('aria-label', `Ver os palpites da galera em ${c.nome}`);
+    cab.append(tit, ver);
+    item.appendChild(cab);
+
+    if (editar && compAtiva(c)) {
+      const campo = document.createElement('input');
+      campo.className = 'campo';
+      campo.type = 'text';
+      campo.maxLength = 40;
+      campo.autocomplete = 'off';
+      campo.placeholder = 'Quem vai ser campeão?';
+      campo.dataset.meu = c.id;
+      campo.setAttribute('aria-label', `Seu palpite de campeão: ${c.nome}`);
+      campo.value = c.id in estado.rascunho ? estado.rascunho[c.id] : (meu ? meu.campeao : '');
+      if (limpar(campo.value) !== (meu ? meu.campeao : '')) item.classList.add('mudou');
+      item.appendChild(campo);
+    } else {
+      const v = document.createElement('p');
+      v.className = 'meu-palpite' + (meu ? '' : ' sem');
+      v.textContent = meu ? meu.campeao : 'Sem palpite';
+      item.appendChild(v);
+    }
+    box.appendChild(item);
+  }
+  if (focado) {
+    const el = box.querySelector(`[data-meu="${CSS.escape(focado)}"]`);
+    if (el) { const pos = el.value.length; el.focus(); el.setSelectionRange(pos, pos); }
+  }
+  renderBarraSalvar();
+}
+
+function renderBarraSalvar() {
+  const n = mudancas().length;
+  $('barra-salvar').hidden = !podePalpitar() || !n;
+  $('btn-salvar-meus').disabled = estado.enviando;
+  $('btn-salvar-meus').textContent = estado.enviando ? 'Salvando…'
+    : n === 1 ? 'Salvar 1 palpite' : `Salvar ${fmt(n)} palpites`;
+  $('btn-desfazer').hidden = estado.enviando;
+}
+
+/* ---------------- dados ---------------- */
+async function carregar(ano) {
+  const { data, error } = await sb.rpc('futebol_painel', ano ? { p_ano: ano } : {});
+  if (error) throw error;
+  estado.painel = data;
+  render();
+}
+
+// itens: [{ competicao_id, campeao }]; campeão vazio apaga
+async function salvar(itens, msgOk) {
+  if (estado.enviando || !itens.length) return false;
+  estado.enviando = true;
+  render();
+  try {
+    const { data, error } = await sb.rpc('futebol_salvar_palpites', { p_palpites: itens });
+    if (error) throw error;
+    estado.painel = data;
+    itens.forEach((i) => { delete estado.rascunho[i.competicao_id]; });
+    toast(msgOk, true);
+    return true;
+  } catch (e) {
+    console.error(e);
+    toast(GGC.msgErro(e, 'Não deu para salvar. Confira a internet e tente de novo.'));
+    return false;
+  } finally {
+    estado.enviando = false;
+    render();
+  }
+}
+
+/* ---------------- eventos ---------------- */
+let eAdmin = false;
+
+function trocarVisao(v) {
+  estado.visao = v;
+  estado.editando = false;
+  history.replaceState(null, '', v === 'meus' ? '#meus' : location.pathname + location.search);
+  render();
+}
+$('aba-comp').addEventListener('click', () => trocarVisao('comp'));
+$('aba-meus').addEventListener('click', () => trocarVisao('meus'));
+// setas trocam de aba (padrão de tablist)
+document.querySelector('.switch').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const v = estado.visao === 'meus' ? 'comp' : 'meus';
+  trocarVisao(v);
+  $(v === 'meus' ? 'aba-meus' : 'aba-comp').focus();
+});
+
+$('comps').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-comp]');
+  if (!b) return;
+  estado.compId = b.dataset.comp;
+  estado.editando = false;
+  render();
+});
+
+$('g-editar').addEventListener('click', () => {
+  estado.editando = true;
+  render();
+  const meu = meuPalpite(estado.compId);
+  $('g-campo').value = meu ? meu.campeao : '';
+  $('g-campo').focus();
+});
+$('g-cancelar').addEventListener('click', () => { estado.editando = false; render(); $('g-editar').focus(); });
+$('g-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = estado.compId;
+  const valor = limpar($('g-campo').value);
+  const meu = meuPalpite(id);
+  if (valor === (meu ? meu.campeao : '')) { estado.editando = false; render(); return; }
+  const ok = await salvar([{ competicao_id: Number(id), campeao: valor }],
+    valor ? `Palpite salvo: ${valor}.` : 'Palpite apagado.');
+  if (ok) { estado.editando = false; render(); $('g-editar').focus(); }
+});
+
+$('meus-lista').addEventListener('input', (e) => {
+  const id = e.target.dataset && e.target.dataset.meu;
+  if (!id) return;
+  estado.rascunho[id] = e.target.value;
+  const meu = meuPalpite(id);
+  e.target.closest('.meu-item').classList.toggle('mudou', limpar(e.target.value) !== (meu ? meu.campeao : ''));
+  renderBarraSalvar();
+});
+$('meus-lista').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-ver-comp]');
+  if (!b) return;
+  estado.compId = b.dataset.verComp;
+  trocarVisao('comp');
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+$('btn-salvar-meus').addEventListener('click', () => {
+  const ids = mudancas();
+  const itens = ids.map((id) => ({ competicao_id: Number(id), campeao: limpar(estado.rascunho[id]) }));
+  salvar(itens, itens.length === 1 ? 'Palpite salvo.' : `${fmt(itens.length)} palpites salvos.`);
+});
+$('btn-desfazer').addEventListener('click', () => { estado.rascunho = {}; render(); });
+
+$('ano').addEventListener('change', () => {
+  estado.editando = false;
+  carregar(Number($('ano').value)).catch((e) => { console.error(e); toast('Não deu para carregar esse ano.'); });
+});
+
+// palpite digitado e não salvo: avisa antes de sair da página
+window.addEventListener('beforeunload', (e) => {
+  if (podePalpitar() && mudancas().length) { e.preventDefault(); e.returnValue = ''; }
+});
+
+$('btn-sair').addEventListener('click', () => GGC.sair());
+
+/* ---------------- início ---------------- */
+(async function iniciar() {
+  const { conta } = await GGC.exigirSessao();   // qualquer membro logado
+  const apelido = nomeCurto(conta);
+  $('nome-chip').textContent = apelido;
+  GGC.preencherAvatar($('iniciais'), conta, apelido[0]);
+  eAdmin = conta.role === 'admin' || conta.role === 'dev';
+  $('btn-admin').hidden = !eAdmin;
+  if (location.hash === '#meus') estado.visao = 'meus';
+
+  try {
+    await carregar();
+  } catch (e) {
+    console.error(e);
+    $('status-texto').textContent = 'Não deu para carregar o bolão. Recarregue a página.';
+  }
+})();
+</script>
+</body>
+</html>

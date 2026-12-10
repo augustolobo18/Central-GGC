@@ -18,6 +18,8 @@
     --marinho:#0B2A4A;
     /* FORA do design system, de propósito: só a caneca de cerveja usa */
     --cerveja-1:#8f2c06; --cerveja-2:#a83805; --cerveja-3:#c94c04; --cerveja-4:#ec7804; --cerveja-5:#ef8204; --cerveja-6:#f59a10;
+    /* FORA do design system, de propósito: só o gramado do bolão usa */
+    --gramado-1:#1E8C3A; --gramado-2:#23A044;
   }
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:#fff;background:var(--azul)}
@@ -66,7 +68,7 @@
   .destinos{width:100%;display:flex;flex-wrap:wrap;gap:32px;text-align:left}
 
   /* ---------- Card de destino (estilo "ação principal do membro") ---------- */
-  .card{flex:1 1 300px;min-width:0;color:var(--marinho);text-decoration:none;transition:transform .12s ease,filter .12s ease}
+  .card{flex:1 1 260px;min-width:0;color:var(--marinho);text-decoration:none;transition:transform .12s ease,filter .12s ease}
   .card:hover{filter:brightness(1.05)}
   .card:active{transform:translateY(3px)}
   .card-icone{width:56px;height:56px;flex-shrink:0;border-radius:16px;background:var(--marinho);color:var(--amarelo);display:flex;align-items:center;justify-content:center}
@@ -81,6 +83,20 @@
   .card-awards{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:360px;padding:32px 36px 36px;
     border-radius:24px;background:var(--amarelo);border:3px solid var(--marinho);box-shadow:0 5px 0 var(--marinho)}
   .card-awards:active{box-shadow:0 2px 0 var(--marinho)}
+
+  /* ---------- Gramado do bolão: faixas de grama cortada + meio-campo e círculo central ---------- */
+  .card-bolao{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:360px;padding:32px 36px 36px;
+    border-radius:24px;border:3px solid var(--marinho);box-shadow:0 5px 0 var(--marinho);color:#fff;
+    background:repeating-linear-gradient(90deg,var(--gramado-1) 0 48px,var(--gramado-2) 48px 96px)}
+  .card-bolao:active{box-shadow:0 2px 0 var(--marinho)}
+  .card-bolao::before{content:"";position:absolute;left:-3px;right:-3px;top:58%;height:3px;background:rgba(255,255,255,.3)}
+  .card-bolao::after{content:"";position:absolute;left:50%;top:58%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:3px solid rgba(255,255,255,.3)}
+  .card-bolao > *{position:relative;z-index:1}
+  .bolao-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .card-bolao .card-titulo{color:#fff;-webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho);margin-bottom:3px}
+  .card-bolao .card-texto{text-shadow:0 1px 2px rgba(11,42,74,.6)}
+  .selo-bolao{padding:6px 12px;border-radius:999px;background:var(--amarelo);color:var(--marinho);border:2px solid var(--marinho);font-size:13px;font-weight:900;white-space:nowrap}
+  .selo-bolao[hidden]{display:none}
 
   /* ---------- Caneca de cerveja (camadas, de trás pra frente) ---------- */
   .caneca{position:relative;display:flex;margin-right:34px}
@@ -120,7 +136,7 @@
   /* ---------- Cards empilhados (celular e tablet) ----------
      A caneca fica com a mesma largura do card do Awards e a alça sai para fora,
      na folga lateral do vidro (senão o corpo fica mais estreito e parece desalinhado). */
-  @media (max-width:900px){
+  @media (max-width:1099px){
     .destinos{flex-direction:column}
     .card{flex:none}
     .caneca{margin-right:0}
@@ -147,7 +163,8 @@
     .card-acao{font-size:15px}
     .card-acao svg{width:18px;height:18px}
 
-    .card-awards{min-height:0;justify-content:flex-start;gap:16px;padding:20px 22px 22px;border-radius:22px}
+    .card-awards,.card-bolao{min-height:0;justify-content:flex-start;gap:16px;padding:20px 22px 22px;border-radius:22px}
+    .card-bolao::before,.card-bolao::after{top:50%}
 
     .caneca{margin-top:16px}
     .caneca-alca{right:-24px;top:34%;width:48px;height:38%;border-width:10px;border-radius:0 32px 32px 0}
@@ -250,6 +267,24 @@
             </span>
           </div>
         </a>
+
+        <!-- Bolão de futebol: palpites de campeão, abertos em janeiro -->
+        <a class="card card-bolao" href="futebol.html">
+          <div class="bolao-topo">
+            <div class="card-icone">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5h-5.4l-1.6-5z"/><path d="M12 3v4.5M16.3 10.6l4.4-1.4M14.7 15.6l2.7 3.7M9.3 15.6l-2.7 3.7M7.7 10.6L3.3 9.2"/></svg>
+            </div>
+            <!-- janeiro (horário de Brasília): bolão aberto -->
+            <span class="selo-bolao" id="selo-bolao" hidden>Aberto!</span>
+          </div>
+          <div class="card-textos">
+            <h2 class="card-titulo">Bolão</h2>
+            <p class="card-texto">Palpite nos campeões do ano. Os palpites valem em janeiro.</p>
+          </div>
+          <span class="card-acao">Palpitar
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </span>
+        </a>
       </nav>
     </div>
   </main>
@@ -263,6 +298,7 @@
    (sem sessão, exigirSessao manda para o login).
    - GGC Awards    -> awards.html, que escolhe a tela por papel (votante/admin)
    - Cervejas      -> cervejas.html
+   - Bolão         -> futebol.html (palpites de campeão; aberto em janeiro)
    - Participantes -> admin-contas.html, botão na barra do topo (ao lado de Sair), SÓ para admin e dev
      (a página também barra votante, e o RLS de "contas" é quem barra de verdade)
    ===================================================================== */
@@ -289,6 +325,14 @@ async function carregarTotalCervejas() {
   }
 }
 
+/* Selo "Aberto!" e texto do card do bolão: janeiro no horário de Brasília (o banco é quem decide de verdade) */
+function marcarBolao() {
+  const mes = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', month: 'numeric' }).format(new Date()));
+  const aberto = mes === 1;
+  $('selo-bolao').hidden = !aberto;
+  document.querySelector('.card-bolao .card-acao').firstChild.textContent = aberto ? 'Palpitar ' : 'Ver palpites ';
+}
+
 $('btn-sair').addEventListener('click', () => GGC.sair());
 
 (async function iniciar() {
@@ -297,6 +341,7 @@ $('btn-sair').addEventListener('click', () => GGC.sair());
   $('nome-chip').textContent = apelido;
   GGC.preencherAvatar($('iniciais'), conta, apelido[0]);
   carregarTotalCervejas();
+  marcarBolao();
   $('atalho-participantes').hidden = !(conta.role === 'admin' || conta.role === 'dev');
 })();
 </script>

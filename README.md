@@ -4,6 +4,7 @@ Site da galera GGC, com os apps do grupo:
 
 - **GGC Awards**: votação anual com urna estilo brasileira (voto único e secreto), categorias com o grande prêmio **GGC Of The Year**, CRUDs de admin e apuração ao vivo com histórico por ano.
 - **Cervejas**: contador de cervejas do grupo, com total por ano e ranking por membro.
+- **Bolão**: palpites de campeão nas principais competições de futebol, abertos em janeiro de cada ano.
 
 Base técnica:
 
@@ -23,7 +24,7 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `17_sugestoes_visiveis.sql`, na ordem dos números
+1. `01_schema.sql` a `18_futebol.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
 Todos são idempotentes. O `04_seed.sql` cria a conta `dev` com o e-mail placeholder `SEU_EMAIL_AQUI`. Troque pelo seu e-mail real **só no banco** (nunca em arquivo versionado):
@@ -53,7 +54,7 @@ node serve-local.js
 
 Abra `http://localhost:3000`. O servidor escuta só em `127.0.0.1` (nenhuma outra máquina da rede acessa), aceita só GET/HEAD e não sai de `public/`. Não use `npx serve`: ele baixa pacotes do npm a cada execução e por padrão abre a porta para a rede toda.
 
-O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integrity="sha384-..."`): se o arquivo do CDN for alterado, o navegador recusa. Ao trocar de versão, atualize o hash em todas as páginas. O `index.html` redireciona conforme a sessão: sem login vai para `login.html`; logado (qualquer papel) vai para `menu.html`, o Menu Principal da Central GGC. No menu, o card GGC Awards abre `awards.html`, que manda votante para `inicio.html` e admin/dev para `admin-menu.html`. O card Cervejas abre `cervejas.html`, o contador do grupo. Admin e dev veem ainda, na barra do topo ao lado de Sair, um botão **Participantes** (`admin-contas.html`), o cadastro mestre das contas da Central toda; votante não vê o botão e, se abrir a página, volta para o menu.
+O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integrity="sha384-..."`): se o arquivo do CDN for alterado, o navegador recusa. Ao trocar de versão, atualize o hash em todas as páginas. O `index.html` redireciona conforme a sessão: sem login vai para `login.html`; logado (qualquer papel) vai para `menu.html`, o Menu Principal da Central GGC. No menu, o card GGC Awards abre `awards.html`, que manda votante para `inicio.html` e admin/dev para `admin-menu.html`. O card Cervejas abre `cervejas.html`, o contador do grupo. O card Bolão abre `futebol.html`, o bolão de futebol. Admin e dev veem ainda, na barra do topo ao lado de Sair, um botão **Participantes** (`admin-contas.html`), o cadastro mestre das contas da Central toda; votante não vê o botão e, se abrir a página, volta para o menu.
 
 **Ver como votante (só dev):** tocando no avatar do topo (ou na foto no canto de cima das telas sem avatar), o dev abre um popup e troca entre a visão completa e a de votante; a troca sempre leva ao menu e, no modo votante, a foto ganha um anel amarelo. É só a tela (`js/auth.js`, guardado no `localStorage` do aparelho e limpo ao Sair): o banco continua tratando a conta como dev, então votos e sugestões feitos nesse modo valem de verdade.
 
@@ -89,6 +90,21 @@ O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integri
 ```sql
 update public.cervejas_anos set total_externo = 123 where ano = 2026;
 ```
+
+## Bolão de futebol
+
+Votação totalmente à parte do Awards: cada membro (votante, admin ou dev) palpita quem vai ser o campeão de cada competição.
+
+- **Competições** (`admin-futebol.html`, só admin e dev, pelo botão **Competições** no topo do bolão): CRUD no mesmo padrão de Categorias (nome, descrição opcional, ordem com subir/descer e o toggle **Entra no bolão**). Nome repetido é recusado. Competição que já tem palpites guardados não pode ser excluída: desative em vez de excluir, e ela sai do bolão sem apagar os anos anteriores.
+- **Janela**: o bolão de cada ano fica aberto em **janeiro** (horário de Brasília). Deu fevereiro, fecha sozinho e os palpites do ano ficam guardados, sem edição. Quem decide é o banco (`futebol_aberto()`); a tela só mostra.
+- **Palpite**: o nome do time, livre, até 40 caracteres (`futebol_salvar_palpites()` junta espaços repetidos). Pode trocar quantas vezes quiser durante janeiro; apagar o texto apaga o palpite. Um palpite por membro, competição e ano, em `futebol_palpites`, com o **nome de quem palpitou** copiado na hora (como nas cervejas).
+- **Segredo**: com o bolão aberto, ninguém vê o palpite dos outros, só **quem já palpitou** e quem falta. Depois que fecha, todo mundo vê tudo, com o placar dos times mais apostados (o mesmo time escrito com acento ou maiúscula diferente conta junto).
+- **Telas** (`futebol.html`, uma página só com um switch no topo; o endereço guarda a escolha, `#meus`):
+  - **Por competição** (a que abre primeiro): escolhe a competição nos chips de cima, vê o próprio palpite grande no gramado e os palpites de cada membro embaixo.
+  - **Meus palpites**: todos os palpites da pessoa de uma vez. Com o bolão aberto vira o formulário: preenche tudo e salva num botão só. Cada item tem **Ver galera**, que leva à competição na outra visão.
+  - O seletor de ano mostra os bolões anteriores.
+
+Para testar fora de janeiro, só via SQL e dentro de uma transação desfeita no fim (como no `99_checks.sql`, que troca `futebol_aberto()` e dá rollback).
 
 ## Voto secreto: o que o sistema garante e o limite
 

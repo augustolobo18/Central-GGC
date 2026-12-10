@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-16; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-18; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -578,6 +578,156 @@ begin
   assert not has_function_privilege('anon', 'public.editar_sugestao(bigint, text)', 'execute'), 'anon executa editar_sugestao';
   assert not has_function_privilege('anon', 'public.apagar_sugestao(bigint)', 'execute'), 'anon executa apagar_sugestao';
   assert not has_function_privilege('authenticated', 'public.normalizar_sugestao(text)', 'execute'), 'authenticated executa normalizar_sugestao';
+end $$;
+
+-- ------------------------------------------------ 7. bolão de futebol (rollback)
+-- CRUD de competições só para admin, janela de janeiro, palpite secreto enquanto aberto,
+-- tudo visível depois de fechar. A janela é forçada (aberta/fechada) trocando
+-- futebol_aberto() dentro da transação; tudo é desfeito no fim.
+do $$
+declare
+  v_a    uuid := gen_random_uuid();
+  v_b    uuid := gen_random_uuid();
+  v_adm  uuid := gen_random_uuid();
+  v_ano  int  := public.futebol_ano_atual();
+  v_c1   bigint;
+  v_c2   bigint;
+  v_p    jsonb;
+  v_n    int;
+  v_ok   boolean;
+begin
+  begin
+    insert into public.contas (email, nome, apelido, role) values
+      ('teste-fut-a@ggc.invalid', 'Teste A', 'A', 'votante'),
+      ('teste-fut-b@ggc.invalid', 'Teste B', 'B', 'votante'),
+      ('teste-fut-adm@ggc.invalid', 'Teste Adm', 'Adm', 'admin');
+    insert into auth.users (id, email) values
+      (v_a, 'teste-fut-a@ggc.invalid'), (v_b, 'teste-fut-b@ggc.invalid'), (v_adm, 'teste-fut-adm@ggc.invalid');
+    delete from public.futebol_palpites where ano = v_ano;
+
+    -- bolão aberto
+    create or replace function public.futebol_aberto()
+    returns boolean language sql stable set search_path = '' as $f$ select true $f$;
+
+    -- votante não mexe nas competições
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    set local role authenticated;
+    v_ok := false;
+    begin insert into public.futebol_competicoes (nome) values ('Hack'); exception when others then v_ok := true; end;
+    assert v_ok, 'votante criou competição';
+
+    -- admin cria (nome repetido é recusado)
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_adm::text, true);
+    insert into public.futebol_competicoes (ordem, nome) values (901, 'Teste Liga Um') returning id into v_c1;
+    insert into public.futebol_competicoes (ordem, nome) values (902, 'Teste Liga Dois') returning id into v_c2;
+    v_ok := false;
+    begin insert into public.futebol_competicoes (nome) values ('  teste liga um '); exception when others then v_ok := true; end;
+    assert v_ok, 'aceitou competição com nome repetido';
+
+    -- A palpita; B vê que A palpitou, mas não em quem
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    v_ok := false;
+    begin insert into public.futebol_palpites (ano, competicao_id, conta_id, nome, campeao)
+          values (v_ano, v_c1, public.minha_conta(), 'x', 'x');
+    exception when others then v_ok := true; end;
+    assert v_ok, 'authenticated inseriu palpite direto na tabela';
+    v_p := public.futebol_salvar_palpites(jsonb_build_array(
+      jsonb_build_object('competicao_id', v_c1, 'campeao', '  Time   do A '),
+      jsonb_build_object('competicao_id', v_c2, 'campeao', 'Outro')));
+    assert (v_p->>'secreto')::boolean and (v_p->>'ano')::int = v_ano, format('painel aberto inesperado: %s', v_p);
+    assert (select campeao from public.futebol_palpites where competicao_id = v_c1 and conta_id = public.minha_conta()) = 'Time do A',
+      'campeão deveria ter os espaços normalizados';
+    assert (select nome from public.futebol_palpites where competicao_id = v_c1 and conta_id = public.minha_conta()) = 'Teste A',
+      'palpite deveria guardar quem palpitou';
+    -- campeão vazio apaga
+    perform public.futebol_salvar_palpites(jsonb_build_array(jsonb_build_object('competicao_id', v_c2, 'campeao', ' ')));
+    assert not exists (select 1 from public.futebol_palpites where competicao_id = v_c2), 'campeão vazio deveria apagar o palpite';
+    v_ok := false;
+    begin perform public.futebol_salvar_palpites(jsonb_build_array(jsonb_build_object('competicao_id', v_c1, 'campeao', repeat('x', 41))));
+    exception when others then v_ok := true; end;
+    assert v_ok, 'aceitou campeão com mais de 40 caracteres';
+    v_ok := false;
+    begin perform public.futebol_salvar_palpites(jsonb_build_array(jsonb_build_object('competicao_id', -1, 'campeao', 'x')));
+    exception when others then v_ok := true; end;
+    assert v_ok, 'aceitou competição inexistente';
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_b::text, true);
+    v_p := public.futebol_painel();
+    select count(*) into v_n from jsonb_array_elements(v_p->'palpites') e
+     where (e->>'competicao_id')::bigint = v_c1 and e->>'nome' = 'Teste A';
+    assert v_n = 1, 'B deveria ver que A palpitou';
+    assert not exists (select 1 from jsonb_array_elements(v_p->'palpites') e
+                        where (e->>'competicao_id')::bigint = v_c1 and e->>'campeao' is not null),
+      'B viu o palpite do A com o bolão aberto';
+    assert not exists (select 1 from public.futebol_palpites where competicao_id = v_c1), 'B leu palpite do A direto na tabela';
+    assert exists (select 1 from jsonb_array_elements(v_p->'membros') e where e->>'nome' = 'Teste B' and (e->>'eu')::boolean),
+      'com o bolão aberto, todos os membros aparecem (inclusive quem não palpitou)';
+    perform public.futebol_salvar_palpites(jsonb_build_array(jsonb_build_object('competicao_id', v_c1, 'campeao', 'Time do B')));
+
+    -- competição com palpite não se apaga; desativada sai do bolão aberto
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_adm::text, true);
+    v_ok := false;
+    begin delete from public.futebol_competicoes where id = v_c1; exception when others then v_ok := true; end;
+    assert v_ok, 'apagou competição que já tem palpites';
+    delete from public.futebol_competicoes where id = v_c2;
+    assert not exists (select 1 from public.futebol_competicoes where id = v_c2), 'competição sem palpites deveria ser apagada';
+    insert into public.futebol_competicoes (ordem, nome, ativa) values (903, 'Teste Liga Off', false) returning id into v_c2;
+    v_p := public.futebol_painel();
+    assert not exists (select 1 from jsonb_array_elements(v_p->'competicoes') e where (e->>'id')::bigint = v_c2),
+      'competição desativada não deveria aparecer no bolão aberto';
+    v_ok := false;
+    begin perform public.futebol_salvar_palpites(jsonb_build_array(jsonb_build_object('competicao_id', v_c2, 'campeao', 'x')));
+    exception when others then v_ok := true; end;
+    assert v_ok, 'aceitou palpite em competição desativada';
+
+    -- bolão fechado: ninguém palpita, todo mundo vê tudo
+    reset role;
+    create or replace function public.futebol_aberto()
+    returns boolean language sql stable set search_path = '' as $f$ select false $f$;
+    perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_b::text, true);
+    set local role authenticated;
+    v_ok := false;
+    begin perform public.futebol_salvar_palpites(jsonb_build_array(jsonb_build_object('competicao_id', v_c1, 'campeao', 'Outro')));
+    exception when others then v_ok := true; end;
+    assert v_ok, 'aceitou palpite com o bolão fechado';
+    v_p := public.futebol_painel(v_ano);
+    assert not (v_p->>'secreto')::boolean, 'bolão fechado não deveria ser secreto';
+    assert exists (select 1 from jsonb_array_elements(v_p->'palpites') e
+                    where (e->>'competicao_id')::bigint = v_c1 and e->>'campeao' = 'Time do A'),
+      'com o bolão fechado, B deveria ver o palpite do A';
+    assert exists (select 1 from jsonb_array_elements(v_p->'competicoes') e where (e->>'id')::bigint = v_c1),
+      'competição com palpites deveria aparecer no ano fechado';
+    assert not exists (select 1 from jsonb_array_elements(v_p->'membros') e where e->>'nome' = 'Teste Adm'),
+      'no ano fechado, só quem palpitou aparece';
+    assert v_p->'anos' @> to_jsonb(v_ano), 'ano atual deveria estar na lista de anos';
+
+    raise exception '__ggc_rollback__';
+  exception
+    when raise_exception then
+      if sqlerrm <> '__ggc_rollback__' then
+        raise;
+      end if;
+  end;
+
+  reset role;
+  raise notice 'checks do bolão de futebol OK (nada persistiu)';
+end $$;
+
+do $$
+begin
+  assert not has_function_privilege('anon', 'public.futebol_painel(int)', 'execute'), 'anon executa futebol_painel';
+  assert not has_function_privilege('anon', 'public.futebol_salvar_palpites(jsonb)', 'execute'), 'anon executa futebol_salvar_palpites';
+  assert not has_function_privilege('authenticated', 'public.futebol_aberto()', 'execute'), 'authenticated executa futebol_aberto';
+  assert not has_table_privilege('anon', 'public.futebol_palpites', 'select'), 'anon le futebol_palpites';
+  assert not has_table_privilege('authenticated', 'public.futebol_palpites', 'insert'), 'authenticated insere em futebol_palpites';
+  -- a troca de futebol_aberto() dos checks foi desfeita
+  assert public.futebol_aberto() = (extract(month from now() at time zone 'America/Sao_Paulo')::int = 1), 'futebol_aberto() ficou alterada';
 end $$;
 
 -- confirma que nada vazou
