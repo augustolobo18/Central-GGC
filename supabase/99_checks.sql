@@ -78,7 +78,9 @@ begin
     assert not exists (select 1 from public.contas where numero in ('91','92')),
       'numeros 91/92 ja usados; o teste precisa deles livres';
 
-    update public.eleicao set status = 'fechada' where id = 1;
+    -- ano de teste livre: o ano real da eleição pode já estar encerrado (edicoes) no banco
+    assert not exists (select 1 from public.edicoes where ano = 2099), 'ano 2099 já tem edição; o teste precisa dele livre';
+    update public.eleicao set status = 'fechada', ano = 2099 where id = 1;
     insert into public.contas (email, nome, apelido, numero, role) values
       ('teste-a@ggc.invalid',   'Teste A',   'A',   '91', 'votante'),
       ('teste-b@ggc.invalid',   'Teste B',   'B',   '92', 'votante'),
