@@ -3,3 +3,8 @@
 ## Textos da interface
 
 - Não usar "galera" nos textos das telas (ex.: "palpites da galera", "Ver galera"). Prefira termos neutros e diretos: "outros palpites", "os outros membros", "todo mundo".
+
+## Git
+
+- Alterações pequenas (ajuste de texto, correção pontual) vão direto na `main`, sem branch.
+- Quando usar um branch, depois do merge na `main` apague o branch (local e no GitHub).
