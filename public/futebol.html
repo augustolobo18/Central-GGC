@@ -317,7 +317,7 @@
                        preenche tudo e salva num botão só.
    - Com o bolão aberto, o palpite dos outros é secreto: aparece só quem já palpitou.
    - Campeão vazio apaga o palpite daquela competição.
-   - Cada membro aparece com uma camisa e o número dele; sem número, a inicial.
+   - Cada membro aparece com uma camisa e o número da urna (rpc candidatos_urna); sem número, a inicial.
    - Admin e dev veem a engrenagem (admin-futebol.html), o cadastro das competições.
    ===================================================================== */
 
@@ -342,6 +342,7 @@ const estado = {
   enviando: false,
 };
 let eAdmin = false;
+const numeros = new Map();   // conta_id -> número da urna (rpc candidatos_urna + o da própria conta)
 
 /* ---------------- ajudas ---------------- */
 const comps = () => (estado.painel ? estado.painel.competicoes : []);
@@ -375,12 +376,12 @@ function toast(msg, ok = false) {
   timerToast = setTimeout(() => { $('toast').hidden = true; }, 4500);
 }
 
-// camisa amarela com o número da pessoa; sem número, a inicial
+// camisa amarela com o número da urna; sem número, a inicial
 function camisa(p) {
   const c = el('span', 'camisa');
   c.setAttribute('aria-hidden', 'true');
   c.innerHTML = SVG_CAMISA;
-  c.appendChild(el('b', '', p.numero != null && p.numero !== '' ? String(p.numero) : (nomeCurto(p)[0] || '?').toUpperCase()));
+  c.appendChild(el('b', '', numeros.get(p.conta_id) || (nomeCurto(p)[0] || '?').toUpperCase()));
   return c;
 }
 
@@ -822,9 +823,15 @@ $('btn-sair').addEventListener('click', () => GGC.sair());
   eAdmin = conta.role === 'admin' || conta.role === 'dev';
   $('btn-admin').hidden = !eAdmin;
   if (location.hash === '#meus') estado.visao = 'meus';
+  if (conta.numero) numeros.set(conta.id, conta.numero);
+  // números da urna (a função não devolve a própria conta; essa vem da sessão). Se falhar, a camisa mostra a inicial.
+  const numerosUrna = sb.rpc('candidatos_urna').then(({ data }) => {
+    (data || []).forEach((c) => { if (c.numero) numeros.set(c.id, c.numero); });
+  }).catch((e) => console.error(e));
 
   try {
-    await carregar();
+    await Promise.all([carregar(), numerosUrna]);
+    render();
   } catch (e) {
     console.error(e);
     $('faixa-titulo').textContent = 'Não deu para carregar o bolão.';
