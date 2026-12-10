@@ -1,6 +1,6 @@
 # Central GGC
 
-Site da galera GGC, com os apps do grupo:
+Site do GGC, com os apps do grupo:
 
 - **GGC Awards**: votação anual com urna estilo brasileira (voto único e secreto), categorias com o grande prêmio **GGC Of The Year**, CRUDs de admin e apuração ao vivo com histórico por ano.
 - **Cervejas**: contador de cervejas do grupo, com total por ano e ranking por membro.

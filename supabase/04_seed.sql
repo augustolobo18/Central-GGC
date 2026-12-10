@@ -17,6 +17,6 @@ select v.ordem, v.titulo, v.descricao, v.principal
   from (values
     (1, 'Mais palestrinha',   'Quem mais marcou presença com a resenha do ano', false),
     (2, 'Melhor no volante',  'Quem dirige (ou joga) melhor do grupo',           false),
-    (3, 'GGC Of The Year',    'O grande prêmio da galera',                       true)
+    (3, 'GGC Of The Year',    'O grande prêmio do ano',                          true)
   ) as v (ordem, titulo, descricao, principal)
  where not exists (select 1 from public.categorias);
