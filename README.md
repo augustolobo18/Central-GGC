@@ -24,7 +24,7 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `18_futebol.sql`, na ordem dos números
+1. `01_schema.sql` a `19_futebol_numero.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
 Todos são idempotentes. O `04_seed.sql` cria a conta `dev` com o e-mail placeholder `SEU_EMAIL_AQUI`. Troque pelo seu e-mail real **só no banco** (nunca em arquivo versionado):
