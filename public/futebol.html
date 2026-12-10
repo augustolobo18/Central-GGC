@@ -129,12 +129,12 @@
   .edita-linha{display:flex;gap:10px}
   .edita-linha .btn{flex:1}
 
-  /* ---------- Palpites da galera ---------- */
-  .galera{display:flex;flex-direction:column;gap:14px}
-  .galera-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
-  .galera h2,.meus h2{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:32px;line-height:1;letter-spacing:.01em;color:#fff;
+  /* ---------- Outros palpites ---------- */
+  .outros{display:flex;flex-direction:column;gap:14px}
+  .outros-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+  .outros h2,.meus h2{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:32px;line-height:1;letter-spacing:.01em;color:#fff;
     -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
-  .galera-conta{font-size:15px;font-weight:800}
+  .outros-conta{font-size:15px;font-weight:800}
   .nota{margin:0;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.12);border:1.5px dashed rgba(255,255,255,.55);font-size:14px;font-weight:700;line-height:1.45}
   /* times mais apostados */
   .placar{display:flex;flex-wrap:wrap;gap:8px}
@@ -170,11 +170,11 @@
   .meu-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .meu-nome{margin:0;font-size:17px;font-weight:900;line-height:1.2}
   .meu-desc{margin:2px 0 0;font-size:13px;font-weight:700;color:#3D5670}
-  .ver-galera{flex-shrink:0;min-height:36px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--azul);font:900 14px Nunito,system-ui,sans-serif;cursor:pointer;
+  .ver-outros{flex-shrink:0;min-height:36px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--azul);font:900 14px Nunito,system-ui,sans-serif;cursor:pointer;
     display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-  .ver-galera:hover{background:rgba(10,99,173,.08)}
-  .ver-galera svg{width:16px;height:16px}
-  .ver-galera:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+  .ver-outros:hover{background:rgba(10,99,173,.08)}
+  .ver-outros svg{width:16px;height:16px}
+  .ver-outros:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
   .meu-item .campo{height:50px}
   .meu-item .campo:focus{box-shadow:0 0 0 4px rgba(10,99,173,.3)}
   .meu-palpite{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:28px;line-height:1.05;overflow-wrap:anywhere}
@@ -205,7 +205,7 @@
     .gramado{padding:22px 16px 20px}
     .palpite-grande{font-size:44px}
     .palpite-grande.sem-palpite{font-size:28px}
-    .galera h2,.meus h2{font-size:28px}
+    .outros h2,.meus h2{font-size:28px}
     .linha{padding:8px 12px 8px 8px;gap:10px}
     .av{width:36px;height:36px}
     .aposta{font-size:18px}
@@ -302,12 +302,12 @@
             </form>
           </div>
 
-          <section class="galera" id="galera" aria-labelledby="galera-titulo" hidden>
-            <div class="galera-topo">
-              <h2 id="galera-titulo">Palpites da galera</h2>
-              <span class="galera-conta" id="galera-conta"></span>
+          <section class="outros" id="outros" aria-labelledby="outros-titulo" hidden>
+            <div class="outros-topo">
+              <h2 id="outros-titulo">Outros palpites</h2>
+              <span class="outros-conta" id="outros-conta"></span>
             </div>
-            <p class="nota" id="galera-nota" hidden></p>
+            <p class="nota" id="outros-nota" hidden></p>
             <div class="placar" id="placar" aria-label="Times mais apostados"></div>
             <ul class="lista" id="lista"></ul>
           </section>
@@ -320,7 +320,7 @@
       <section id="visao-meus" class="meus" role="tabpanel" aria-labelledby="aba-meus" hidden>
         <div class="meus-topo">
           <h2>Meus palpites</h2>
-          <span class="galera-conta" id="meus-conta"></span>
+          <span class="outros-conta" id="meus-conta"></span>
         </div>
         <div class="progresso" id="progresso" aria-hidden="true"><i id="progresso-i"></i></div>
         <div class="meus-lista" id="meus-lista" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -344,7 +344,7 @@
    - O bolão de cada ano fica aberto em JANEIRO (horário de Brasília). Em fevereiro fecha
      sozinho e os palpites ficam guardados (o banco decide; a tela só mostra).
    - Duas visões na mesma página, trocadas pelo switch do topo (o endereço guarda: #meus):
-       Por competição: escolhe a competição, vê o próprio palpite grande e o da galera embaixo.
+       Por competição: escolhe a competição, vê o próprio palpite grande e os outros embaixo.
        Meus palpites:  todos os palpites da pessoa de uma vez; no bolão aberto é onde se
                        preenche tudo e salva num botão só.
    - Com o bolão aberto, o palpite dos outros é secreto: aparece só quem já palpitou.
@@ -419,7 +419,7 @@ function render() {
   st.classList.toggle('aberto', podePalpitar());
   let txt;
   if (podePalpitar()) {
-    txt = `Bolão de ${p.ano} aberto! Palpite até 31 de janeiro. Os palpites da galera aparecem quando fechar.`;
+    txt = `Bolão de ${p.ano} aberto! Palpite até 31 de janeiro. Os outros palpites aparecem quando fechar.`;
   } else if (p.aberto) {
     txt = `Bolão de ${p.ano} fechado. O de ${p.ano_atual} está aberto até 31 de janeiro.`;
   } else {
@@ -475,7 +475,7 @@ function renderComp() {
   const vazio = $('vazio-comp');
   if (!lista.length) {
     $('gramado').hidden = true;
-    $('galera').hidden = true;
+    $('outros').hidden = true;
     vazio.hidden = false;
     if (podePalpitar()) {
       vazio.textContent = 'Nenhuma competição no bolão ainda.';
@@ -513,14 +513,14 @@ function renderComp() {
   $('g-salvar').disabled = estado.enviando;
   $('g-salvar').textContent = estado.enviando ? 'Salvando…' : 'Salvar';
 
-  renderGalera(c);
+  renderOutros(c);
 }
 
-function renderGalera(c) {
+function renderOutros(c) {
   const p = estado.painel;
   const secreto = p.secreto;
   const pals = palpitesDe(c.id);
-  $('galera').hidden = false;
+  $('outros').hidden = false;
 
   // quem aparece: aberto -> todos os membros (palpitou ou falta); fechado -> quem palpitou
   let linhas;
@@ -540,11 +540,11 @@ function renderGalera(c) {
   }
 
   const feitos = secreto ? linhas.filter((l) => l.palpite).length : pals.length;
-  $('galera-conta').textContent = secreto
+  $('outros-conta').textContent = secreto
     ? `${fmt(feitos)} de ${fmt(linhas.length)} já ${feitos === 1 ? 'palpitou' : 'palpitaram'}`
     : `${fmt(feitos)} ${feitos === 1 ? 'palpite' : 'palpites'}`;
 
-  const nota = $('galera-nota');
+  const nota = $('outros-nota');
   nota.hidden = !secreto;
   nota.textContent = 'Os palpites ficam em segredo até o bolão fechar, em fevereiro. Por enquanto dá para ver só quem já palpitou.';
 
@@ -651,10 +651,10 @@ function renderMeus() {
     }
     const ver = document.createElement('button');
     ver.type = 'button';
-    ver.className = 'ver-galera';
+    ver.className = 'ver-outros';
     ver.dataset.verComp = c.id;
-    ver.innerHTML = 'Ver galera <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
-    ver.setAttribute('aria-label', `Ver os palpites da galera em ${c.nome}`);
+    ver.innerHTML = 'Ver outros <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+    ver.setAttribute('aria-label', `Ver os outros palpites em ${c.nome}`);
     cab.append(tit, ver);
     item.appendChild(cab);
 

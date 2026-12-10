@@ -101,7 +101,7 @@ Votação totalmente à parte do Awards: cada membro (votante, admin ou dev) pal
 - **Segredo**: com o bolão aberto, ninguém vê o palpite dos outros, só **quem já palpitou** e quem falta. Depois que fecha, todo mundo vê tudo, com o placar dos times mais apostados (o mesmo time escrito com acento ou maiúscula diferente conta junto).
 - **Telas** (`futebol.html`, uma página só com um switch no topo; o endereço guarda a escolha, `#meus`):
   - **Por competição** (a que abre primeiro): escolhe a competição nos chips de cima, vê o próprio palpite grande no gramado e os palpites de cada membro embaixo.
-  - **Meus palpites**: todos os palpites da pessoa de uma vez. Com o bolão aberto vira o formulário: preenche tudo e salva num botão só. Cada item tem **Ver galera**, que leva à competição na outra visão.
+  - **Meus palpites**: todos os palpites da pessoa de uma vez. Com o bolão aberto vira o formulário: preenche tudo e salva num botão só. Cada item tem **Ver outros**, que leva à competição na outra visão.
   - O seletor de ano mostra os bolões anteriores.
 
 Para testar fora de janeiro, só via SQL e dentro de uma transação desfeita no fim (como no `99_checks.sql`, que troca `futebol_aberto()` e dá rollback).
