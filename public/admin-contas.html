@@ -10,70 +10,32 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
+<script src="js/util.js?v=1"></script>
 <script src="js/auth.js?v=3"></script>
 <script src="js/topo.js?v=1"></script>
+<script src="js/aviso.js?v=1"></script>
+<link rel="stylesheet" href="css/admin.css?v=1">
 <style>
-  :root{
-    --bg:#E7E9E4; --ink:#15180F; --muted:#4F554B; --muted2:#3E423A; --card:#fff; --line:#E3E6DF; --line2:#EEF0EB;
-    --borda:#C9CEC3; --campo:#FAFBF8; --foco:#1F5FBF; --ok:#35A55A; --ok-sombra:#1B6332; --perigo:#B42318;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
-  button,input,textarea{font-family:inherit}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
-  .pagina{min-height:100vh;padding:32px 24px 64px}
-  .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
-
-  .topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
-  .topo .sobre{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  h1{margin:4px 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;line-height:1.1}
-  .resumo{font-size:15px;color:var(--muted)}
-
   .info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#fff;border:1.5px solid #D5DACF;font-size:14px;line-height:1.5;color:var(--muted2)}
-  .info svg{flex:0 0 auto;margin-top:1px}
-  .info strong{color:var(--ink)}
 
-  .btn{min-height:46px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;
-    transition:background .15s,transform .06s}
-  .btn:active{transform:translateY(1px)}
-  .btn:focus-visible,.icone:focus-visible,.seg:focus-visible,.desfazer:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
-  .btn-escuro{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--ink);color:#fff}
-  .btn-escuro:hover{background:#2A2E24}
-  .btn-claro{border:1.5px solid var(--borda);background:#fff;color:var(--ink)}
-  .btn-claro:hover{background:#F2F5F0}
-  .btn-ok{border:0;padding:0 22px;background:var(--ok);color:#0B1A0F;font-weight:700;box-shadow:0 3px 0 var(--ok-sombra)}
-  .btn-ok:hover{background:#2F9550}
-  .btn-ok:disabled{opacity:.7;cursor:wait}
-  .btn-perigo{border:0;background:var(--perigo);color:#fff;font-weight:700}
-  .btn-perigo:hover{background:#951B12}
+  .btn:focus-visible,.icone:focus-visible,.seg:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 
   /* card da lista */
-  .card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(30,35,25,.10);overflow:hidden}
-  .barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
   .busca-box{flex:1 1 280px;max-width:420px;position:relative;display:flex}
-  .busca-box svg{position:absolute;left:14px;top:13px}
   .campo{width:100%;padding:0 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:15px;color:var(--ink);background:var(--campo)}
-  .campo:focus{outline:none;border-color:var(--foco);box-shadow:0 0 0 3px rgba(31,95,191,.18)}
-  .campo.invalido{border-color:var(--perigo)}
   .busca-box .campo{height:44px;padding-left:40px}
   textarea.campo{padding:12px 14px;line-height:1.5;resize:vertical}
-  .filtro{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--muted2)}
 
   /* segmentado (filtros, papéis) */
   .segmentos{display:inline-flex;flex-wrap:wrap;padding:4px;border-radius:12px;background:var(--line2);gap:4px}
   .seg{min-height:36px;padding:0 12px;border:0;border-radius:9px;font-size:14px;font-weight:600;background:transparent;color:var(--muted);cursor:pointer;
     display:inline-flex;align-items:center;justify-content:center;gap:6px}
-  .seg .qtd{font-size:12px;font-weight:700;color:var(--muted)}
-  .seg[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(21,24,15,.15)}
   .seg.admin[aria-pressed="true"]{background:var(--ink);color:#fff}
-  .seg:disabled{cursor:not-allowed;color:#9AA094}
   .papeis{padding:3px;border-radius:10px;gap:3px}
   .papeis .seg{min-height:34px;min-width:76px;font-size:13px;border-radius:8px}
   .papeis-novo .seg{min-height:40px;min-width:100px;padding:0 16px}
 
   .linha{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 20px;border-bottom:1px solid var(--line2);transition:background .15s}
-  .linha:hover{background:#F7F9F5}
   .pessoa{flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:14px}
   .avatar{width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;background:#2F5D8A}
   .avatar.admin{background:var(--ink)}
@@ -89,32 +51,9 @@
   .status.pendente{background:#FFF4D6;color:#6E4A00}
   .status.pendente::before{background:#C98A00}
   .acoes{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px}
-  .icone{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
-  .icone:hover{background:#EEF1EB}
-  .icone.perigo{color:var(--perigo)}
-  .icone.perigo:hover{background:#FDECEA;color:#951B12}
-  .icone:disabled{cursor:not-allowed;opacity:.35}
-  .icone:disabled:hover{background:transparent}
-  .vazio{padding:48px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--muted);font-size:14px}
-  .vazio b{font-size:16px;font-weight:600;color:var(--ink)}
 
   /* modais */
-  .fundo-modal{position:fixed;inset:0;z-index:20;background:rgba(21,24,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
-  .fundo-modal[hidden]{display:none}
-  .modal{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 30px 70px rgba(21,24,15,.3);
-    display:flex;flex-direction:column;animation:surge .2s cubic-bezier(.2,.8,.2,1) both}
   .modal.pequeno{max-width:440px;padding:24px;gap:16px}
-  @keyframes surge{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
-  .modal-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
-  .modal h2{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px}
-  .modal-corpo{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
-  .modal-rodape{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
-  .modal.pequeno .modal-rodape{padding:0;border:0}
-  .modal.pequeno p{margin:0;font-size:15px;line-height:1.5;color:var(--muted2)}
-  .modal.pequeno strong{color:var(--ink)}
-  .grupo{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600}
-  .ajuda{font-size:13px;font-weight:400;color:var(--muted)}
-  .ajuda.erro{color:var(--perigo);font-weight:500}
   .previa-titulo{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid}
@@ -124,15 +63,6 @@
   .chip.invalido{background:#FDECEA;color:#A3201B;border-color:#F4C7C2}
 
   /* aviso */
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);padding:8px 8px 8px 18px;border-radius:12px;
-    background:var(--ink);color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(21,24,15,.3);animation:sobe .2s ease both}
-  .toast[hidden]{display:none}
-  .toast svg{flex:0 0 auto}
-  .toast.erro svg{stroke:#FF8A80}
-  .desfazer{min-height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#FFD23F;font-size:14px;font-weight:700;cursor:pointer}
-  .desfazer:hover{background:rgba(255,255,255,.14)}
-  .desfazer[hidden]{display:none}
-  @keyframes sobe{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 
   /* participantes (modal herdado de candidatos) */
   input.campo{height:46px}
@@ -143,34 +73,11 @@
   .selo-dev{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:700}
   .num{flex:0 0 auto;min-width:44px;height:34px;padding:0 8px;border-radius:8px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:700 18px Arial,sans-serif;letter-spacing:.04em}
   .sem-num{flex:0 0 auto;font-size:13px;color:var(--muted)}
-  .opcional{font-weight:400;color:var(--muted)}
-  .numero-linha{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  .caixas{position:relative;display:inline-flex;gap:6px}
-  .caixa{width:48px;height:60px;border:2px solid var(--borda);display:inline-flex;align-items:center;justify-content:center;font:700 36px Arial,sans-serif;background:#F7F8F3}
-  .caixas.invalido .caixa{border-color:var(--perigo)}
   .caixas.travado{opacity:.55}
-  .caixas:focus-within{outline:3px solid rgba(31,95,191,.35);outline-offset:4px;border-radius:6px}
-  .caixas:focus-within .caixa.atual{animation:cursor .9s steps(1) infinite;border-color:#111}
-  @keyframes cursor{0%,49%{border-color:#111}50%,100%{border-color:var(--borda)}}
-  .caixas input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:text}
-  .foto-linha{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  .foto-grande{width:72px;height:72px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;object-fit:cover}
-  img.foto-grande{border:2px solid var(--line)}
-  .seletor{position:relative;min-height:46px;padding:0 16px;border:1.5px solid var(--borda);border-radius:10px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;
-    display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:background .15s}
-  .seletor:hover{background:#F2F5F0}
-  .seletor:focus-within{outline:3px solid var(--foco);outline-offset:2px}
-  .seletor input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;left:0;top:0}
-  .btn-texto-perigo{border:0;background:transparent;color:var(--perigo);padding:0 14px}
-  .btn-texto-perigo:hover{background:#FDECEA}
   .previa{display:flex;align-items:center;gap:14px;padding:10px 12px;border:1.5px solid #2E8A4C;border-radius:12px;background:#E6F4EA}
   .avatar-previa{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;object-fit:cover}
   .nome-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .nome-txt b,.nome-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .nome-txt b{font-size:15px;font-weight:600}
-  .nome-txt span{font-size:13px;color:var(--muted)}
   #grupo-papel[hidden]{display:none}
-  .seg:disabled{cursor:not-allowed;color:#9AA094}
   #bloco-foto-ajuda{margin:0}
 
   /* modal de participante: formulário à esquerda, prévia da urna à direita */
@@ -207,8 +114,6 @@
   .u-instrucoes div+div{padding-left:14px}
 
   @media (max-width:560px){
-    .pagina{padding:24px 16px 48px}
-    h1{font-size:30px}
     .linha{padding:12px}
   }
 </style>
@@ -353,11 +258,6 @@
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" hidden>
-  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4CD07D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
-  <span id="toast-texto"></span>
-  <button class="desfazer" type="button" id="btn-desfazer" hidden>Desfazer</button>
-</div>
 
 <script>
 /* =====================================================================
@@ -421,7 +321,6 @@ const PAPEIS = [['votante', 'Votante'], ['admin', 'Admin']];
 const FILTROS = [['todas', 'Todas'], ['admin', 'Admins'], ['votante', 'Votantes'], ['pendente', 'Aguardando'], ['semnumero', 'Sem número']];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FOTO_MAX_MB = 5;
-const CORES_AVATAR = ['#2F5D8A','#7A3E8E','#A0442C','#2E7D5B','#8A6A1F','#3B4A9C','#9C2F5A','#256C78','#5E6B21','#6B3FA0'];
 const AJUDA_NUMERO = 'Dois dígitos, como na urna. Sem número, a pessoa só vota e não aparece como candidata.';
 const AJUDA_FOTO = 'No celular abre a galeria ou a câmera. JPG, PNG ou WEBP de até 5 MB.';
 
@@ -438,45 +337,23 @@ const estado = {
 };
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const esc = GGC.esc;
 const ativo = (c) => !!c.user_id;
 const aberta = () => estado.status === 'aberta';
 const ehAdmin = (c) => c.role === 'admin' || c.role === 'dev';
 const nomeDe = (c) => c.nome || c.email;
-const cor = (numero) => { const n = parseInt(numero, 10); return CORES_AVATAR[(isNaN(n) ? 0 : n) % CORES_AVATAR.length]; };
-const iniciaisDe = (texto) => {
-  const p = String(texto || '').trim().split(/[\s._-]+/).filter(Boolean);
-  return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-};
+const iniciaisDe = GGC.iniciais;
 
 function avatarLinha(c) {
   if (c.foto_url) return `<img class="avatar" src="${esc(c.foto_url)}" alt="">`;
   const classe = !ativo(c) ? 'pendente' : ehAdmin(c) ? 'admin' : '';
   return `<span class="avatar ${classe}" aria-hidden="true">${esc(iniciaisDe(c.nome || c.email.split('@')[0]))}</span>`;
 }
-const avatarModal = (foto, nome, numero, classe) => foto
-  ? `<img class="${classe}" src="${esc(foto)}" alt="">`
-  : `<span class="${classe}" aria-hidden="true" style="background:${cor(numero)}">${esc(iniciaisDe(nome))}</span>`;
+const avatarModal = (foto, nome, numero, classe) => GGC.avatarHtml({ foto_url: foto, nome, numero }, classe);
 
 let ultimoFoco = null;
-let timerToast;
-let acaoDesfazer = null;
 
 /* ---------------- aviso ---------------- */
-function avisar(msg, { erro = false, desfazer = null } = {}) {
-  clearTimeout(timerToast);
-  acaoDesfazer = desfazer;
-  $('toast-texto').textContent = msg;
-  $('toast').classList.toggle('erro', erro);
-  $('btn-desfazer').hidden = !desfazer;
-  $('toast').hidden = false;
-  timerToast = setTimeout(esconderAviso, desfazer ? 5000 : erro ? 4500 : 2800);
-}
-function esconderAviso() {
-  clearTimeout(timerToast);
-  acaoDesfazer = null;
-  $('toast').hidden = true;
-}
 
 /* ---------------- regras (espelham o trigger proteger_contas) ---------------- */
 function travaDe(c) {
@@ -578,13 +455,13 @@ async function trocarPapel(id, role, { silencioso = false } = {}) {
     Object.assign(c, nova);
     render();
     if (!silencioso) {
-      avisar(`${nomeDe(c)} agora é ${role === 'admin' ? 'admin' : 'votante'}.`, {
+      GGC.avisar(`${nomeDe(c)} agora é ${role === 'admin' ? 'admin' : 'votante'}.`, {
         desfazer: () => trocarPapel(id, antes, { silencioso: true }),
       });
     }
   } catch (e) {
     console.error(e);
-    avisar(GGC.msgErro(e, 'Não deu para mudar o papel. Tente de novo.'), { erro: true });
+    GGC.avisar(GGC.msgErro(e, 'Não deu para mudar o papel. Tente de novo.'), { erro: true });
   }
 }
 
@@ -773,14 +650,14 @@ async function salvar() {
     if (f.modo === 'novo') {
       salvo = await api.criar({ ...base, id, email: f.email, role: f.role });
       estado.contas.push(salvo);
-      avisar(`${nomeDe(salvo)} foi cadastrado${salvo.numero ? ' e já é candidato' : ''}.`);
+      GGC.avisar(`${nomeDe(salvo)} foi cadastrado${salvo.numero ? ' e já é candidato' : ''}.`);
     } else {
       const reg = { ...base };
       if (f.role !== f.roleOriginal && !f.dev) reg.role = f.role;
       if (!f.ativo) reg.email = f.email;
       salvo = await api.atualizar(f.id, reg);
       estado.contas = estado.contas.map((c) => c.id === f.id ? salvo : c);
-      avisar('Alterações salvas.');
+      GGC.avisar('Alterações salvas.');
     }
     // foto antiga some do Storage quando foi trocada ou removida
     if (f.foto_url && f.foto_url !== salvo.foto_url) api.apagarFoto(f.foto_url);
@@ -790,7 +667,7 @@ async function salvar() {
   } catch (e) {
     console.error(e);
     if (enviada) api.apagarFoto(enviada.url);
-    avisar(GGC.msgErro(e, 'Não deu para salvar. Tente de novo.'), { erro: true });
+    GGC.avisar(GGC.msgErro(e, 'Não deu para salvar. Tente de novo.'), { erro: true });
   } finally {
     estado.ocupado = false;
     $('btn-salvar').disabled = false;
@@ -821,10 +698,10 @@ async function confirmarRemocao() {
     ultimoFoco = $('btn-adicionar');
     fecharModais();
     render();
-    avisar(`${nomeDe(alvo)} foi removido.`);
+    GGC.avisar(`${nomeDe(alvo)} foi removido.`);
   } catch (e) {
     console.error(e);
-    avisar(GGC.msgErro(e, 'Não deu para remover. Tente de novo.'), { erro: true });
+    GGC.avisar(GGC.msgErro(e, 'Não deu para remover. Tente de novo.'), { erro: true });
   } finally {
     estado.ocupado = false;
   }
@@ -835,7 +712,6 @@ $('btn-adicionar').addEventListener('click', () => abrirForm(null));
 $('busca').addEventListener('input', (e) => { estado.busca = e.target.value; render(); });
 $('form').addEventListener('submit', (e) => { e.preventDefault(); salvar(); });
 $('btn-confirmar-remocao').addEventListener('click', confirmarRemocao);
-$('btn-desfazer').addEventListener('click', () => { const fn = acaoDesfazer; esconderAviso(); if (fn) fn(); });
 
 $('campo-email').addEventListener('input', (e) => { estado.form.email = e.target.value.trim().toLowerCase(); setErroEmail(''); });
 $('campo-numero').addEventListener('input', (e) => {
@@ -884,7 +760,7 @@ document.addEventListener('keydown', (e) => {
     estado.contas = contas;
   } catch (e) {
     console.error(e);
-    avisar('Não deu para carregar os participantes.', { erro: true });
+    GGC.avisar('Não deu para carregar os participantes.', { erro: true });
   }
   render();})();
 </script>

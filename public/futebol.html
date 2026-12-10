@@ -12,6 +12,7 @@
 <script src="js/supabase.js"></script>
 <script src="js/auth.js?v=3"></script>
 <script src="js/topo.js?v=1"></script>
+<script src="js/aviso.js?v=1"></script>
 <style>
   :root{
     --azul:#0A63AD; --amarelo:#FFC21A; --marinho:#0B2A4A; --marinho-escuro:#06182B; --erro:#A3201B;
@@ -175,9 +176,6 @@
   .desfazer{align-self:center;min-height:36px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
     text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
-  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);margin:0;
-    padding:12px 18px;border-radius:14px;background:#fff;color:var(--erro);font-size:14px;font-weight:800;box-shadow:0 12px 30px rgba(4,30,64,.35)}
-  .toast.ok{color:var(--salvo)}
 
   @media (min-width:700px){
     .pagina{gap:20px}
@@ -278,8 +276,6 @@
   </section>
 </div>
 
-<p class="toast" id="toast" role="alert" hidden></p>
-
 <script>
 /* =====================================================================
    BOLÃO DE FUTEBOL — palpites de campeão por competição.
@@ -344,14 +340,6 @@ function hojeBrasilia() {
   return { mes: Number(f.find((x) => x.type === 'month').value), dia: Number(f.find((x) => x.type === 'day').value) };
 }
 
-let timerToast;
-function toast(msg, ok = false) {
-  $('toast').textContent = msg;
-  $('toast').classList.toggle('ok', ok);
-  $('toast').hidden = false;
-  clearTimeout(timerToast);
-  timerToast = setTimeout(() => { $('toast').hidden = true; }, 4500);
-}
 
 // camisa amarela com o número da urna; sem número, a inicial
 function camisa(p) {
@@ -699,11 +687,11 @@ async function salvar(itens, msgOk) {
     if (error) throw error;
     estado.painel = data;
     itens.forEach((i) => { delete estado.rascunho[i.competicao_id]; });
-    toast(msgOk, true);
+    GGC.avisar(msgOk);
     return true;
   } catch (e) {
     console.error(e);
-    toast(GGC.msgErro(e, 'Não deu para salvar. Confira a internet e tente de novo.'));
+    GGC.avisar(GGC.msgErro(e, 'Não deu para salvar. Confira a internet e tente de novo.'), { erro: true });
     return false;
   } finally {
     estado.enviando = false;
@@ -781,7 +769,7 @@ $('btn-desfazer').addEventListener('click', () => { estado.rascunho = {}; render
 
 $('ano').addEventListener('change', () => {
   estado.editando = false;
-  carregar(Number($('ano').value)).catch((e) => { console.error(e); toast('Não deu para carregar esse ano.'); });
+  carregar(Number($('ano').value)).catch((e) => { console.error(e); GGC.avisar('Não deu para carregar esse ano.', { erro: true }); });
 });
 
 // palpite digitado e não salvo: avisa antes de sair da página

@@ -10,55 +10,24 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
+<script src="js/util.js?v=1"></script>
 <script src="js/auth.js?v=3"></script>
 <script src="js/topo.js?v=1"></script>
+<script src="js/aviso.js?v=1"></script>
+<link rel="stylesheet" href="css/admin.css?v=1">
 <style>
-  :root{
-    --bg:#E7E9E4; --ink:#15180F; --muted:#4F554B; --muted2:#3E423A; --card:#fff; --line:#E3E6DF; --line2:#EEF0EB;
-    --borda:#C9CEC3; --campo:#FAFBF8; --foco:#1F5FBF; --ok:#35A55A; --ok-sombra:#1B6332; --perigo:#B42318;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
-  button,input{font-family:inherit}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
-  .pagina{min-height:100vh;padding:32px 24px 64px}
-  .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
-
-  .topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
-  .topo-acoes{display:flex;flex-wrap:wrap;gap:10px}
-  .sobre{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  h1{margin:4px 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;line-height:1.1}
-  .resumo{font-size:15px;color:var(--muted)}
-
   .btn{min-height:46px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;
     text-decoration:none;transition:background .15s,transform .06s}
-  .btn:active{transform:translateY(1px)}
   .btn:focus-visible,.seg:focus-visible,.icone:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
-  .btn-claro{border:1.5px solid var(--borda);background:#fff;color:var(--ink)}
-  .btn-claro:hover{background:#F2F5F0}
-  .btn-ok{border:0;padding:0 22px;background:var(--ok);color:#0B1A0F;font-weight:700;box-shadow:0 3px 0 var(--ok-sombra)}
-  .btn-ok:hover{background:#2F9550}
   .btn-ok:disabled,.btn-perigo:disabled{opacity:.7;cursor:wait}
-  .btn-perigo{border:0;background:var(--perigo);color:#fff;font-weight:700}
-  .btn-perigo:hover{background:#951B12}
 
-  .card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(30,35,25,.10);overflow:hidden}
-  .barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
   .busca-box{flex:1 1 280px;max-width:420px;position:relative;display:flex}
-  .busca-box svg{position:absolute;left:14px;top:13px}
   .campo{height:44px;width:100%;padding:0 14px 0 40px;border:1.5px solid var(--borda);border-radius:10px;font-size:15px;color:var(--ink);background:var(--campo)}
-  .campo:focus{outline:none;border-color:var(--foco);box-shadow:0 0 0 3px rgba(31,95,191,.18)}
-  .ordem{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--muted2)}
-  .segmentos{display:inline-flex;padding:4px;border-radius:12px;background:var(--line2);gap:4px}
-  .seg{min-height:36px;padding:0 14px;border:0;border-radius:9px;font-size:14px;font-weight:600;background:transparent;color:var(--muted);cursor:pointer}
-  .seg[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(21,24,15,.15)}
 
   /* linhas: sugestão | quem mandou | quando | ações */
   .cabecalho,.linha{display:grid;grid-template-columns:minmax(0,1fr) 260px 110px 96px;align-items:center;gap:16px;padding:10px 20px}
   .cabecalho{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
   .linha{min-height:64px;border-bottom:1px solid var(--line2);transition:background .15s}
-  .linha:hover{background:#F7F9F5}
   .texto{font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
   .quem{display:flex;align-items:center;gap:10px;min-width:0}
   .quem-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -68,34 +37,12 @@
   .avatar{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;background:#2F5D8A;object-fit:cover}
   img.avatar{background:#fff;border:1.5px solid var(--line)}
   .quando{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
-  .vazio{padding:48px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--muted);font-size:14px}
-  .vazio b{font-size:16px;font-weight:600;color:var(--ink)}
 
   .col-acoes{display:inline-flex;justify-content:flex-end;gap:4px}
-  .icone{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
-  .icone:hover{background:#EEF1EB}
-  .icone.perigo{color:var(--perigo)}
-  .icone.perigo:hover{background:#FDECEA;color:#951B12}
   .selo-sua{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:#FFC21A;color:#0B2A4A;font-size:12px;font-weight:800;letter-spacing:.03em;vertical-align:middle}
   .editada{display:block;font-size:12px;font-weight:500;color:var(--muted)}
 
   /* modais (mesmo padrão de Categorias e Participantes) */
-  .fundo-modal{position:fixed;inset:0;z-index:20;background:rgba(21,24,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
-  .fundo-modal[hidden]{display:none}
-  .modal{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 30px 70px rgba(21,24,15,.3);
-    display:flex;flex-direction:column;animation:surge .2s cubic-bezier(.2,.8,.2,1) both}
-  .modal.pequeno{max-width:420px;padding:24px;gap:16px}
-  @keyframes surge{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
-  .modal-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
-  .modal h2{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px}
-  .modal-corpo{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
-  .modal-rodape{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
-  .modal.pequeno .modal-rodape{padding:0;border:0}
-  .modal.pequeno p{margin:0;font-size:15px;line-height:1.5;color:var(--muted2)}
-  .modal.pequeno strong{color:var(--ink)}
-  .grupo{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600}
-  .ajuda{font-size:13px;font-weight:400;color:var(--muted)}
-  .ajuda.erro{color:var(--perigo);font-weight:500}
   .linha-ajuda{display:flex;justify-content:space-between;gap:12px}
   .contador{margin-left:auto;font-variant-numeric:tabular-nums}
   .campo-form{height:46px;width:100%;padding:0 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:15px;font-weight:600;color:var(--ink);
@@ -104,10 +51,6 @@
   .campo-form:focus{outline:none;border-color:var(--foco);box-shadow:0 0 0 3px rgba(31,95,191,.18)}
   .campo-form.invalido{border-color:var(--perigo)}
 
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;
-    font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(21,24,15,.3)}
-  .toast[hidden]{display:none}
-  .toast.erro svg{stroke:#FF8A80}
 
   @media (max-width:720px){
     .pagina{padding:24px 16px 48px}
@@ -203,10 +146,6 @@
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" hidden>
-  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4CD07D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
-  <span id="toast-texto"></span>
-</div>
 
 <script>
 /* =====================================================================
@@ -221,7 +160,6 @@
    Os membros mandam em sugestoes.html (rpc sugerir_categoria).
    ===================================================================== */
 
-const CORES_AVATAR = ['#2F5D8A','#7A3E8E','#A0442C','#2E7D5B','#8A6A1F','#3B4A9C','#9C2F5A','#256C78','#5E6B21','#6B3FA0'];
 
 const api = {
   async listar() {
@@ -247,13 +185,8 @@ const estado = { sugestoes: [], busca: '', ordem: 'recentes', erro: false, ocupa
 let ultimoFoco = null;
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const esc = GGC.esc;
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const cor = (numero) => { const n = parseInt(numero, 10); return CORES_AVATAR[(isNaN(n) ? 0 : n) % CORES_AVATAR.length]; };
-const iniciaisDe = (texto) => {
-  const p = String(texto || '').trim().split(/\s+/).filter(Boolean);
-  return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-};
 const quando = (iso) => {
   const d = new Date(iso);
   return {
@@ -270,19 +203,8 @@ function autor(s) {
 const MAX = 100;
 const normalizar = (t) => String(t || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('pt-BR');
 
-function avatar(a) {
-  if (a.foto) return `<img class="avatar" src="${esc(a.foto)}" alt="">`;
-  return `<span class="avatar" aria-hidden="true" style="background:${cor(a.numero)}">${esc(iniciaisDe(a.nome))}</span>`;
-}
+const avatar = (a) => GGC.avatarHtml(a, 'avatar');
 
-let timerToast;
-function avisar(msg, erro = false) {
-  clearTimeout(timerToast);
-  $('toast-texto').textContent = msg;
-  $('toast').classList.toggle('erro', erro);
-  $('toast').hidden = false;
-  timerToast = setTimeout(() => { $('toast').hidden = true; }, erro ? 4500 : 2800);
-}
 
 function render() {
   const todas = estado.sugestoes;
@@ -386,10 +308,10 @@ async function salvar() {
     s.editado_em = r.editado_em;
     fecharModais();
     render();
-    avisar('Alterações salvas.');
+    GGC.avisar('Alterações salvas.');
   } catch (e) {
     console.error(e);
-    avisar(GGC.msgErro(e, 'Não deu para salvar. Tente de novo.'), true);
+    GGC.avisar(GGC.msgErro(e, 'Não deu para salvar. Tente de novo.'), true);
   } finally {
     estado.ocupado = false;
     $('btn-salvar').disabled = false;
@@ -415,10 +337,10 @@ async function confirmarExclusao() {
     ultimoFoco = $('busca');
     fecharModais();
     render();
-    avisar('Sugestão excluída.');
+    GGC.avisar('Sugestão excluída.');
   } catch (e) {
     console.error(e);
-    avisar(GGC.msgErro(e, 'Não deu para excluir. Tente de novo.'), true);
+    GGC.avisar(GGC.msgErro(e, 'Não deu para excluir. Tente de novo.'), true);
   } finally {
     estado.ocupado = false;
     $('btn-confirmar-exclusao').disabled = false;
@@ -462,7 +384,7 @@ document.querySelectorAll('[data-ordem]').forEach((b) => b.addEventListener('cli
   } catch (e) {
     console.error(e);
     estado.erro = true;
-    avisar('Não deu para carregar as sugestões. Recarregue a página.', true);
+    GGC.avisar('Não deu para carregar as sugestões. Recarregue a página.', true);
   }
   render();
 })();

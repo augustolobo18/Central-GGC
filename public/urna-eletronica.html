@@ -10,6 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
+<script src="js/util.js?v=1"></script>
 <script src="js/auth.js?v=3"></script>
 <style>
   :root{
@@ -311,7 +312,6 @@ async function enviarVotos(votos) {
 
 /* ===================================================================== */
 
-const CORES_AVATAR = ['#2F5D8A','#7A3E8E','#A0442C','#2E7D5B','#8A6A1F','#3B4A9C','#9C2F5A','#256C78','#5E6B21','#6B3FA0'];
 
 const estado = {
   carregando: true,
@@ -329,12 +329,7 @@ const estado = {
 };
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const cor = (numero) => CORES_AVATAR[parseInt(numero, 10) % CORES_AVATAR.length];
-const iniciais = (nome) => {
-  const p = String(nome || '').trim().split(/\s+/);
-  return (((p[0] || '')[0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-};
+const esc = GGC.esc;
 // No GGC Of The Year (principal) não concorrem o admin do ano e quem venceu nos 3 anos anteriores
 // (vencedor só volta 4 anos depois): somem da lista e o número é recusado (o banco aplica a mesma
 // regra em votar()). Nas outras categorias todo mundo concorre.
@@ -557,11 +552,7 @@ function esperarAbertura() {
 }
 
 /* ---------------- render ---------------- */
-function avatarHTML(c, classe) {
-  return c.foto_url
-    ? `<img class="${classe}" src="${esc(c.foto_url)}" alt="">`
-    : `<span class="${classe}" aria-hidden="true" style="background:${cor(c.numero)}">${esc(iniciais(c.nome))}</span>`;
-}
+const avatarHTML = (c, classe) => GGC.avatarHtml(c, classe);
 
 function renderTela() {
   const tela = $('tela');

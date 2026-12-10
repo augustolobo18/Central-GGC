@@ -10,26 +10,21 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
+<script src="js/util.js?v=1"></script>
 <script src="js/auth.js?v=3"></script>
 <script src="js/topo.js?v=1"></script>
+<link rel="stylesheet" href="css/admin.css?v=1">
 <style>
   :root{
     --bg:#E7E9E4; --ink:#15180F; --muted:#4F554B; --muted2:#3E423A; --card:#fff; --line:#E3E6DF; --line2:#EEF0EB;
     --borda:#C9CEC3; --campo:#FAFBF8; --foco:#1F5FBF; --verde:#35A55A; --cinza-barra:#9AA094;
     --marinho:#0B2A4A; --amarelo:#FFC21A; --ciano:#5EC8F0; --texto-claro:#CFE6F7;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
-  button,input{font-family:inherit}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-  .pagina{min-height:100vh;padding:32px 24px 64px}
   .wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
 
   /* cabeçalho */
-  .topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
-  .topo .sobre{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  h1{margin:4px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;line-height:1.1}
+  h1{margin:4px 0 0}
   .status-topo{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
   .ao-vivo{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted2)}
   .ao-vivo::before{content:"";width:9px;height:9px;border-radius:50%;background:#2E8A4C;animation:pulsa 1.6s ease-in-out infinite}
@@ -106,14 +101,9 @@
   .barra-filtro{position:sticky;top:0;z-index:5;margin:-8px -8px 0;padding:8px;background:var(--bg)}
   .barra-filtro-card{background:#fff;border-radius:16px;box-shadow:0 6px 20px rgba(30,35,25,.08);padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
   .busca-box{flex:1 1 300px;max-width:460px;position:relative;display:flex}
-  .busca-box svg{position:absolute;left:14px;top:13px}
   .campo{width:100%;height:44px;padding:0 14px 0 40px;border:1.5px solid var(--borda);border-radius:10px;font-size:15px;color:var(--ink);background:var(--campo)}
-  .campo:focus{outline:none;border-color:var(--foco);box-shadow:0 0 0 3px rgba(31,95,191,.18)}
-  .filtro{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--muted2)}
   .segmentos{display:inline-flex;flex-wrap:wrap;padding:4px;border-radius:12px;background:var(--line2);gap:4px}
   .seg{min-height:36px;padding:0 12px;border:0;border-radius:9px;font-size:14px;font-weight:600;background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-  .seg .qtd{font-size:12px;font-weight:700;color:var(--muted)}
-  .seg[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(21,24,15,.15)}
   .mostrando{margin-left:auto;font-size:13px;color:var(--muted)}
 
   /* min(…,100%) e min-width:0: nome comprido não alarga o card além da tela */
@@ -160,8 +150,6 @@
   #resultado{display:flex;flex-direction:column;gap:24px}
 
   @media (max-width:560px){
-    .pagina{padding:24px 16px 48px}
-    h1{font-size:30px}
     .principal{padding:28px 20px 24px;border-radius:22px}
     .principal h2{font-size:38px}
     .lider-foto .foto{width:136px;height:136px;font-size:44px}
@@ -339,7 +327,6 @@ const api = {
 /* ===================================================================== */
 
 const ATUALIZAR_A_CADA_S = 15;
-const CORES_AVATAR = ['#2F5D8A','#7A3E8E','#A0442C','#2E7D5B','#8A6A1F','#3B4A9C','#9C2F5A','#256C78','#5E6B21','#6B3FA0'];
 const FILTROS = [['todas', 'Todas'], ['empate', 'Empates'], ['definida', 'Com líder'], ['sem', 'Sem votos']];
 // resultado final (não ao vivo): empate é vitória dividida
 const FILTROS_FINAL = { empate: 'Divididas', definida: 'Um vencedor' };
@@ -353,21 +340,14 @@ const REGRAS = {
 const estado = { admin: false, dados: null, anos: [], anoAtual: null, statusAtual: null, anoSel: 'atual', busca: '', filtro: 'todas', carregando: false, pendente: false };
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const esc = GGC.esc;
 const votosTexto = (n) => `${n} ${n === 1 ? 'voto' : 'votos'}`;
 // "A", "A e B", "A, B e C"
 const listaNomes = (rs) => {
   const n = rs.map((r) => r.apelido || r.nome);
   return n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}` : (n[0] || '');
 };
-const cor = (numero) => CORES_AVATAR[(parseInt(numero, 10) || 0) % CORES_AVATAR.length];
-const iniciais = (nome) => {
-  const p = String(nome || '').trim().split(/\s+/).filter(Boolean);
-  return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-};
-const foto = (c, classe) => c.foto_url
-  ? `<img class="${classe}" src="${esc(c.foto_url)}" alt="">`
-  : `<span class="${classe}" aria-hidden="true" style="background:${cor(c.numero)}">${esc(iniciais(c.nome))}</span>`;
+const foto = (c, classe) => GGC.avatarHtml(c, classe);
 
 /* ---------------- cálculo ---------------- */
 function apurar(cat, d) {
