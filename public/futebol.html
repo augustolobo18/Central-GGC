@@ -77,9 +77,9 @@
   .switch button:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
 
   /* chips das competições */
-  .comps{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:16px}
+  .comps{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
   .comps::-webkit-scrollbar{display:none}
-  .comps button{flex-shrink:0;scroll-snap-align:start;min-height:40px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.5);
+  .comps button{flex-shrink:0;min-height:40px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.5);
     background:transparent;color:#fff;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
   .comps button:hover{background:rgba(255,255,255,.12)}
   .comps button[aria-selected="true"]{background:#fff;border-color:#fff;color:var(--marinho);font-weight:900;padding-left:12px}
@@ -190,7 +190,7 @@
   @media (min-width:700px){
     .pagina{padding-top:24px;gap:20px}
     .titulo{font-size:48px}
-    .comps{margin:0;padding:2px 0 6px;scroll-padding-inline:0}
+    .comps{margin:0;padding:2px 0 6px}
   }
   @media (max-width:360px){
     .titulo{font-size:36px}
