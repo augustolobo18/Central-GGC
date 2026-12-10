@@ -24,7 +24,9 @@
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
   /* linhas do campo, de leve, atrás de tudo (presas na tela) */
-  .campo-linhas{position:fixed;top:14px;bottom:14px;left:50%;width:min(calc(100% - 28px),760px);transform:translateX(-50%);
+  /* altura fixa pela tela "grande" (lvh): quando a barra do navegador do celular some/volta, o campo não muda de tamanho */
+  .campo-linhas{position:fixed;top:14px;height:calc(100vh - 28px);height:calc(100lvh - 28px);left:50%;width:min(calc(100% - 28px),760px);
+    transform:translate3d(-50%,0,0);will-change:transform;backface-visibility:hidden;
     border:2px solid rgba(255,255,255,.14);border-radius:6px;pointer-events:none;z-index:0}
   .campo-linhas i{position:absolute;display:block;border:2px solid rgba(255,255,255,.14)}
   .campo-linhas .meio{left:0;right:0;top:50%;height:0;border-width:2px 0 0}
