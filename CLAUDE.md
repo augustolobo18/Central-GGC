@@ -9,6 +9,12 @@
 - Alterações pequenas (ajuste de texto, correção pontual) vão direto na `main`, sem branch.
 - Quando usar um branch, depois do merge na `main` apague o branch (local e no GitHub).
 
+## Visual sempre claro
+
+- O site fica sempre no visual claro, mesmo com o celular em modo escuro. Toda página nova leva no `<head>`, logo após o viewport:
+  `<meta name="color-scheme" content="only light">` e `<style>:root{color-scheme:only light}</style>`.
+- Não usar `@media (prefers-color-scheme: dark)` por enquanto. Um modo escuro próprio, se vier, será decidido à parte.
+
 ## Topo das páginas
 
 - O cabeçalho (Voltar · ações · avatar · Sair) é um componente único: `public/js/topo.js`. Toda página com usuário logado usa `<header class="ggc-topo" data-voltar="..." data-voltar-texto="...">` em vez de montar o próprio. Telas azuis usam também a classe `ggc-topo-largo`; telas de admin usam `data-tema="claro"`.
