@@ -12,8 +12,9 @@
 ## Visual sempre claro
 
 - O site fica sempre no visual claro, mesmo com o celular em modo escuro. Toda página nova leva no `<head>`, logo após o viewport:
-  `<meta name="color-scheme" content="only light">` e `<style>:root{color-scheme:only light}</style>`.
-- Não usar `@media (prefers-color-scheme: dark)` por enquanto. Um modo escuro próprio, se vier, será decidido à parte.
+  `<meta name="color-scheme" content="light dark">` e
+  `<style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>`.
+- O meta "light dark" e o bloco `prefers-color-scheme:dark` existem só para o Samsung Internet achar que o site já tem tema escuro e não escurecer por conta própria; o CSS mantém tudo claro. Não colocar outras regras de modo escuro por enquanto. Um modo escuro próprio, se vier, será decidido à parte (as cores entrariam nesse bloco).
 
 ## Topo das páginas
 
