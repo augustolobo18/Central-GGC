@@ -14,3 +14,11 @@ body{margin:0;background:var(--m-fundo);font-family:Nunito,system-ui,sans-serif;
 .vidro-flutua{position:relative;z-index:1;box-shadow:0 30px 60px rgba(4,30,64,.35),inset 0 1px 0 var(--m-vidro-brilho);
   animation:ggc-entra .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ggc-entra{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Título da marca: amarelo com contorno e sombra azul-marinho. A página define tamanho e margem. */
+.titulo-marca{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;line-height:.95;letter-spacing:.01em;color:var(--amarelo);
+  -webkit-text-stroke:3px var(--marinho);paint-order:stroke fill;text-shadow:0 5px 0 var(--marinho)}
+
+/* Botão amarelo principal. A página define tamanho, cantos, fonte e o efeito de apertar. */
+.btn-amarelo{border:3px solid var(--marinho);background:var(--amarelo);color:var(--marinho);box-shadow:0 5px 0 var(--marinho)}
+.btn-amarelo:hover:not(:disabled){filter:brightness(1.05);color:var(--marinho)}

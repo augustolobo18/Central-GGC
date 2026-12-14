@@ -31,7 +31,7 @@
 Antes de copiar CSS ou JS de outra página, use a peça pronta:
 
 - `css/tema.css` e `js/tema.js`: cores dos dois temas e a escolha do tema (ver acima).
-- `css/membro.css`: base das telas azuis (body e card de vidro: `class="vidro"`, mais `vidro-forte` e/ou `vidro-flutua`). Carregar logo depois do `tema.css`; a página só define largura, padding e gap do card.
+- `css/membro.css`: base das telas azuis (body; card de vidro `class="vidro"`, mais `vidro-forte` e/ou `vidro-flutua`; título amarelo `titulo-marca`; botão amarelo `btn-amarelo`). Carregar logo depois do `tema.css`; a página só define tamanhos, margens e espaçamentos.
 - `js/fundo.js`: fundo de água azul das telas azuis (só carregar no `<head>`, não precisa de HTML).
 - `js/aviso.js`: aviso flutuante (toast). `GGC.avisar('Salvo.')`, `GGC.avisar('Erro…', { erro: true })` ou com `{ desfazer: fn }`.
 - `js/util.js`: `GGC.esc`, `GGC.iniciais`, `GGC.corAvatar` e `GGC.avatarHtml` (foto ou iniciais coloridas pelo número).

@@ -39,8 +39,7 @@
   .conteudo{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:8px 24px 64px}
   .vidro{max-width:640px;padding:44px 48px 48px;gap:28px}
   .cabeca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
-  .titulo{margin:0 0 5px;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:56px;line-height:.95;letter-spacing:.01em;
-    color:var(--amarelo);-webkit-text-stroke:3px var(--marinho);paint-order:stroke fill;text-shadow:0 5px 0 var(--marinho)}
+  .titulo{margin:0 0 5px;font-size:56px}
   .seletor{position:relative;display:inline-flex;align-items:center}
   .seletor select{-webkit-appearance:none;appearance:none;height:44px;padding:0 42px 0 18px;border:0;border-radius:999px;background:var(--m-sup-92);
     color:var(--m-sup-texto);font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
@@ -95,10 +94,7 @@
   .btn-menos svg,.btn-mais svg{width:28px;height:28px}
   .btn-menos:disabled,.btn-mais:disabled{opacity:.4;cursor:not-allowed}
   .meu-linha{margin:0;text-align:center;font-size:15px;font-weight:700;line-height:1.4}
-  .btn-confirmar{width:100%;min-height:58px;border:3px solid var(--marinho);border-radius:18px;background:var(--amarelo);color:var(--marinho);
-    font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.02em;box-shadow:0 5px 0 var(--marinho);cursor:pointer;
-    transition:transform .1s ease,box-shadow .1s ease,filter .15s ease}
-  .btn-confirmar:hover:not(:disabled){filter:brightness(1.05)}
+  .btn-confirmar{width:100%;min-height:58px;border-radius:18px;font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.02em;cursor:pointer;transition:transform .1s ease,box-shadow .1s ease,filter .15s ease}
   .btn-confirmar:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--marinho)}
   .btn-confirmar:disabled{opacity:.5;cursor:not-allowed}
   .btn-zerar{align-self:center;min-height:40px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
@@ -204,7 +200,7 @@
   <main class="conteudo">
     <div class="vidro">
       <div class="cabeca">
-        <h1 class="titulo">Cervejômetro</h1>
+        <h1 class="titulo titulo-marca">Cervejômetro</h1>
         <label class="seletor">
           <span class="sr">Ano</span>
           <select id="ano"></select>
@@ -246,7 +242,7 @@
           </button>
         </div>
         <p class="meu-linha" id="meu-linha"></p>
-        <button type="button" class="btn-confirmar" id="btn-confirmar" disabled>Confirmar</button>
+        <button type="button" class="btn-confirmar btn-amarelo" id="btn-confirmar" disabled>Confirmar</button>
         <button type="button" class="btn-zerar oculto" id="btn-zerar">Zerar</button>
       </section>
       <div class="aviso-ano" id="aviso-ano" hidden>

@@ -40,9 +40,7 @@
 
   .acao{width:100%;min-height:64px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:12px;
     font-family:'Lilita One',Nunito,sans-serif;letter-spacing:.02em;text-decoration:none;cursor:pointer}
-  .btn-seguir{border:3px solid var(--marinho);background:var(--amarelo);color:var(--marinho);font-size:24px;box-shadow:0 5px 0 var(--marinho);
-    transition:transform .1s,filter .15s}
-  .btn-seguir:hover{filter:brightness(1.05)}
+  .btn-seguir{font-size:24px;transition:transform .1s,filter .15s}
   .btn-seguir:active{transform:translateY(3px)}
   .btn-seguir:focus-visible,.voltar:focus-visible{outline:3px solid #fff;outline-offset:3px}
   .voltar{align-self:center;color:#fff;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
@@ -66,7 +64,7 @@
     <span class="marca" id="marca">GGC Awards</span>
     <h1 id="titulo"></h1>
     <div class="texto" id="texto"></div>
-    <a class="acao btn-seguir" id="seguir" href="urna-eletronica.html">
+    <a class="acao btn-seguir btn-amarelo" id="seguir" href="urna-eletronica.html">
       Continuar para a urna
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
     </a>

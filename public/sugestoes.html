@@ -51,10 +51,7 @@
   .contador{margin-left:auto;font-variant-numeric:tabular-nums}
   .contador.cheio{color:var(--amarelo)}
 
-  .btn-enviar{width:100%;min-height:62px;border:3px solid var(--marinho);border-radius:20px;background:var(--amarelo);color:var(--marinho);
-    font-family:'Lilita One',Nunito,sans-serif;font-size:24px;letter-spacing:.02em;box-shadow:0 5px 0 var(--marinho);cursor:pointer;
-    display:inline-flex;align-items:center;justify-content:center;gap:12px;transition:transform .1s,filter .15s}
-  .btn-enviar:hover{filter:brightness(1.05)}
+  .btn-enviar{width:100%;min-height:62px;border-radius:20px;font-family:'Lilita One',Nunito,sans-serif;font-size:24px;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:12px;transition:transform .1s,filter .15s}
   .btn-enviar:active{transform:translateY(3px)}
   .btn-enviar:disabled{opacity:.7;cursor:wait;transform:none}
   .btn-enviar:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -99,7 +96,7 @@
         <span class="erro" id="erro" role="alert"></span>
         <span class="contador" id="contador">0/100</span>
       </div>
-      <button class="btn-enviar" id="btn-enviar" type="submit">
+      <button class="btn-enviar btn-amarelo" id="btn-enviar" type="submit">
         Enviar sugestão
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
       </button>

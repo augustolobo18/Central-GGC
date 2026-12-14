@@ -29,8 +29,7 @@
   /* card */
   .vidro{max-width:500px;padding:44px 36px 32px;align-items:center;gap:24px;text-align:center}
   .ola{margin:0;font-size:20px;font-weight:800}
-  h1{margin:10px 0 0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:68px;line-height:.95;color:var(--amarelo);letter-spacing:.01em;
-    -webkit-text-stroke:3px var(--marinho);paint-order:stroke fill;text-shadow:0 5px 0 var(--marinho)}
+  h1{margin:10px 0 0;font-size:68px}
 
   .selo{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--m-sup-92);color:var(--m-sup-texto);
     font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
@@ -64,9 +63,7 @@
   .acao{width:100%;min-height:64px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:12px;
     font-family:'Lilita One',Nunito,sans-serif;letter-spacing:.02em;text-decoration:none}
   .acao[hidden]{display:none}
-  .btn-votar{border:3px solid var(--marinho);background:var(--amarelo);color:var(--marinho);font-size:26px;box-shadow:0 5px 0 var(--marinho);
-    transition:transform .1s,filter .15s;animation:brilho 2.2s ease-in-out infinite}
-  .btn-votar:hover{filter:brightness(1.05);color:var(--marinho)}
+  .btn-votar{font-size:26px;transition:transform .1s,filter .15s;animation:brilho 2.2s ease-in-out infinite}
   .btn-votar:active{transform:translateY(3px)}
   @keyframes brilho{0%,100%{box-shadow:0 5px 0 var(--marinho),0 0 0 0 rgba(255,194,26,.55)}50%{box-shadow:0 5px 0 var(--marinho),0 0 0 10px rgba(255,194,26,0)}}
   .btn-bloqueado{border:2px dashed rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff;font-size:22px;cursor:not-allowed}
@@ -99,7 +96,7 @@
   <section class="vidro vidro-flutua" aria-labelledby="titulo">
     <div>
       <p class="ola" id="ola">E aí!</p>
-      <h1 id="titulo">GGC<br>Awards</h1>
+      <h1 class="titulo-marca" id="titulo">GGC<br>Awards</h1>
       <span class="ano" id="ano"></span>
     </div>
 
@@ -112,12 +109,12 @@
       <li><b id="qtd-participantes">–</b><span>participantes</span></li>
     </ul>
 
-    <a class="acao btn-votar" id="btn-ver-resultados" href="admin-apuracao.html" hidden>
+    <a class="acao btn-votar btn-amarelo" id="btn-ver-resultados" href="admin-apuracao.html" hidden>
       Ver resultados
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
     </a>
 
-    <a class="acao btn-votar" id="btn-votar" href="boas-vindas.html" hidden>
+    <a class="acao btn-votar btn-amarelo" id="btn-votar" href="boas-vindas.html" hidden>
       Começar a votar
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
     </a>
