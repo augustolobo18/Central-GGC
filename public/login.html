@@ -7,6 +7,7 @@
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
 <link rel="stylesheet" href="css/tema.css?v=1">
 <link rel="stylesheet" href="css/membro.css?v=1">
+<link rel="stylesheet" href="css/acesso.css?v=1">
 <script src="js/tema.js?v=1"></script>
 <title>Entrar — Central GGC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,61 +19,8 @@
 <script src="js/supabase.js"></script>
 <script src="js/auth.js?v=4"></script>
 <style>
-  a{color:#FFD23F}a:hover{color:#FFE689}
-
-  .fundo{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:48px 16px}
-
-
-  /* card de vidro */
-  .vidro{max-width:440px;padding:40px 36px 32px;gap:24px}
-
-  .cabeca{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-  h1{margin:0;font-size:58px}
-  .cabeca p{margin:6px 0 0;font-size:16px;line-height:1.45;font-weight:600;max-width:320px}
-
-  form{display:flex;flex-direction:column;gap:16px}
-  .rotulo{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:800}
-  .campo{height:52px;width:100%;padding:0 18px;border-radius:16px;border:2px solid var(--m-campo-borda);background:var(--m-campo);
-    color:var(--m-campo-texto);font:700 16px Nunito,sans-serif;transition:border-color .15s,box-shadow .15s}
-  .campo:focus{outline:none;border-color:#FFD23F;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
-  .senha-box{position:relative;display:flex}
-  .senha-box .campo{padding-right:56px}
-  .olho{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--m-campo-texto);
-    display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-  .olho .ico-fechado{display:none}
-  .olho[aria-pressed="true"] .ico-aberto{display:none}
-  .olho[aria-pressed="true"] .ico-fechado{display:block}
-
-  .extras{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:700}
-  .lembrar{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
-  .lembrar input{width:18px;height:18px;accent-color:var(--amarelo);margin:0}
-  .extras a{font-weight:800}
-
-  .erro{margin:0;padding:12px 14px;border-radius:14px;background:var(--m-erro-fundo);color:var(--erro);font-size:14px;font-weight:800;
-    display:flex;gap:8px;align-items:center}
-  .erro[hidden]{display:none}
-  .erro.ok{color:var(--m-ok)}
   .rotulo[hidden]{display:none}
   .extras a[hidden]{display:none}
-
-  .btn-entrar{height:58px;margin-top:4px;width:100%;border-radius:18px;font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;text-decoration:none;transition:transform .1s,box-shadow .1s,filter .15s}
-  .btn-entrar:active{transform:translateY(3px);box-shadow:0 2px 0 var(--marinho)}
-  .btn-entrar:disabled{cursor:wait}
-  .btn-entrar:focus-visible,.olho:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .spinner{animation:gira .8s linear infinite}
-  @keyframes gira{to{transform:rotate(360deg)}}
-
-  .sucesso{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:8px 0}
-  .sucesso[hidden]{display:none}
-  .selo{width:72px;height:72px;border-radius:50%;background:var(--amarelo);border:3px solid var(--marinho);color:var(--marinho);
-    display:inline-flex;align-items:center;justify-content:center}
-  .sucesso p{margin:0}
-  .sucesso .grande{font-size:20px;font-weight:900}
-  .sucesso .peq{font-size:15px;font-weight:600}
-
-  .rodape{margin:0;text-align:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.92)}
-
-  @media (max-width:420px){ .vidro{padding:32px 22px 26px;border-radius:26px} h1{font-size:48px} }
 </style>
 </head>
 <body>
@@ -120,6 +68,7 @@
   </section>
 </main>
 
+<script src="js/acesso.js?v=1"></script>
 <script>
 /* LOGIN — entrar, criar conta (só e-mails convidados) e esqueci a senha.
    Quem barra e-mail fora da lista é o hook Before User Created no banco. */
@@ -130,11 +79,7 @@ const SENHA_MIN = 6;
 const MSG_FORA = 'Esse e-mail não está cadastrado. Peça para o admin te adicionar.';
 let modo = 'entrar';   // 'entrar' | 'criar'
 
-function mostrarErro(msg, ok = false) {
-  $('erro-texto').textContent = msg;
-  $('erro').classList.toggle('ok', ok);
-  $('erro').hidden = !msg;
-}
+const mostrarErro = GGC.acesso.erro;
 
 function rotuloBotao() { return modo === 'entrar' ? 'Entrar' : 'Criar conta'; }
 
@@ -159,13 +104,6 @@ function aplicarModo() {
   mostrarErro('');
 }
 
-$('olho').addEventListener('click', () => {
-  const mostrar = $('olho').getAttribute('aria-pressed') !== 'true';
-  $('olho').setAttribute('aria-pressed', String(mostrar));
-  $('olho').setAttribute('aria-label', mostrar ? 'Esconder senha' : 'Mostrar senha');
-  $('senha').type = mostrar ? 'text' : 'password';
-  $('confirmar').type = mostrar ? 'text' : 'password';
-});
 
 ['email', 'senha', 'confirmar'].forEach((id) => $(id).addEventListener('input', () => mostrarErro('')));
 
