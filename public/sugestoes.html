@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
 <link rel="stylesheet" href="css/tema.css?v=1">
+<link rel="stylesheet" href="css/membro.css?v=1">
 <script src="js/tema.js?v=1"></script>
 <title>Sugerir categoria — GGC Awards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,8 +22,6 @@
   :root{
     --erro-suave:#FFB4AB;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--m-fundo);font-family:Nunito,system-ui,sans-serif;color:var(--m-texto)}
   button,input{font-family:inherit}
 
   .fundo{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:88px 16px calc(48px + env(safe-area-inset-bottom))}
@@ -31,11 +30,7 @@
   .topo{position:absolute;top:0;left:0;right:0;z-index:2}
 
   /* card */
-  .vidro{position:relative;z-index:1;width:100%;max-width:540px;padding:40px 36px 32px;border-radius:32px;background:var(--m-vidro-forte);
-    -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);border:1.5px solid var(--m-vidro-borda);
-    box-shadow:0 30px 60px rgba(4,30,64,.35),inset 0 1px 0 var(--m-vidro-brilho);display:flex;flex-direction:column;gap:22px;
-    animation:entra .6s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes entra{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+  .vidro{max-width:540px;padding:40px 36px 32px;gap:22px}
   .cabeca{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
   .marca{font-family:'Lilita One',Nunito,sans-serif;font-size:20px;letter-spacing:.06em;color:var(--amarelo);
     -webkit-text-stroke:1.5px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
@@ -70,7 +65,7 @@
   .btn-ver:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
   .enviado{margin:0;padding:12px 14px;border-radius:14px;background:var(--m-sup-92);color:var(--m-sup-texto);
-    font-size:15px;line-height:1.45;font-weight:800;animation:entra .3s ease both}
+    font-size:15px;line-height:1.45;font-weight:800;animation:ggc-entra .3s ease both}
   .enviado[hidden]{display:none}
   .enviado b{font-weight:900;overflow-wrap:anywhere}
 
@@ -89,7 +84,7 @@
 
   <header class="ggc-topo ggc-topo-largo topo" data-voltar="inicio.html" data-voltar-texto="Voltar ao Awards"></header>
 
-  <section class="vidro" aria-labelledby="titulo">
+  <section class="vidro vidro-forte vidro-flutua" aria-labelledby="titulo">
     <div class="cabeca">
       <span class="marca">GGC Awards</span>
       <h1 id="titulo">Sugerir categoria</h1>

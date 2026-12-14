@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
 <link rel="stylesheet" href="css/tema.css?v=1">
+<link rel="stylesheet" href="css/membro.css?v=1">
 <script src="js/tema.js?v=1"></script>
 <title>Boas-vindas — GGC Awards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,16 +19,10 @@
 <script src="js/auth.js?v=4"></script>
 <script src="js/texto.js"></script>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--m-fundo);font-family:Nunito,system-ui,sans-serif;color:var(--m-texto)}
 
   .fundo{position:relative;min-height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 16px}
 
-  .vidro{position:relative;z-index:1;width:100%;max-width:640px;padding:40px 36px 32px;border-radius:32px;background:var(--m-vidro-forte);
-    -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);border:1.5px solid var(--m-vidro-borda);
-    box-shadow:0 30px 60px rgba(4,30,64,.35),inset 0 1px 0 var(--m-vidro-brilho);display:flex;flex-direction:column;gap:22px;
-    animation:entra .6s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes entra{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+  .vidro{max-width:640px;padding:40px 36px 32px;gap:22px}
 
   .marca{font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.06em;color:var(--amarelo);text-align:center;
     -webkit-text-stroke:1.5px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
@@ -66,7 +61,7 @@
 <body>
 <main class="fundo">
 
-  <section class="vidro" aria-labelledby="titulo">
+  <section class="vidro vidro-forte vidro-flutua" aria-labelledby="titulo">
     <span class="aviso-previa" id="aviso-previa" hidden>Prévia do admin</span>
     <span class="marca" id="marca">GGC Awards</span>
     <h1 id="titulo"></h1>
