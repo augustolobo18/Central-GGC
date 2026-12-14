@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
+<link rel="stylesheet" href="css/tema.css?v=1">
+<script src="js/tema.js?v=1"></script>
 <title>Categorias — GGC Awards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -13,10 +15,10 @@
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/util.js?v=1"></script>
-<script src="js/auth.js?v=3"></script>
-<script src="js/topo.js?v=1"></script>
-<script src="js/aviso.js?v=1"></script>
-<link rel="stylesheet" href="css/admin.css?v=1">
+<script src="js/auth.js?v=4"></script>
+<script src="js/topo.js?v=2"></script>
+<script src="js/aviso.js?v=2"></script>
+<link rel="stylesheet" href="css/admin.css?v=2">
 <style>
   /* card da lista */
   .busca-box{flex:1 1 280px;max-width:420px;position:relative;display:flex}
@@ -26,7 +28,7 @@
 
   .linha{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line2);transition:background .15s}
   .avatar{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;object-fit:cover}
-  .num{flex:0 0 auto;min-width:52px;height:40px;padding:0 8px;border-radius:8px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;
+  .num{flex:0 0 auto;min-width:52px;height:40px;padding:0 8px;border-radius:8px;background:var(--btn-escuro);color:var(--btn-escuro-texto);display:inline-flex;align-items:center;justify-content:center;
     font:700 22px Arial,sans-serif;letter-spacing:.04em}
 
   /* prévia */
@@ -35,12 +37,11 @@
 
 
   /* categorias */
-  .info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#FFF4D6;border:1.5px solid #E8C766;font-size:14px;line-height:1.5;color:var(--muted2)}
   .info[hidden]{display:none}
   .num{min-width:44px;height:34px;font-size:18px}
   .selo-principal{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:#FFC21A;color:#0B2A4A;font-size:12px;font-weight:800;letter-spacing:.03em;vertical-align:middle}
   textarea.campo{height:auto}
-  .previa-urna{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:2px solid #2B2D29;border-radius:6px;background:#EEF0E8;color:#111;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif}
+  .previa-urna{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:2px solid var(--moldura);border-radius:6px;background:var(--tela);color:#111;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif}
   .previa-urna .seu{font-size:13px;font-weight:700}
   .previa-urna .tit{font-size:22px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
   .previa-urna .desc{font-size:13px;color:#3E423A;overflow-wrap:anywhere}
@@ -54,7 +55,7 @@
 <body>
 <div class="pagina">
   <div class="wrap">
-    <header class="ggc-topo" data-tema="claro" data-voltar="admin-menu.html" data-voltar-texto="Voltar ao Awards"></header>
+    <header class="ggc-topo" data-ambiente="admin" data-voltar="admin-menu.html" data-voltar-texto="Voltar ao Awards"></header>
     <header class="topo">
       <div>
         <span class="sobre">GGC Awards · Admin</span>
@@ -79,7 +80,7 @@
     </header>
 
     <div class="info" id="aviso-aberta" hidden>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6E4A00" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke:var(--st-rascunho-texto)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>
       <span><strong>Votação aberta.</strong> As categorias ficam travadas até o encerramento.</span>
     </div>
 
@@ -87,7 +88,7 @@
       <div class="barra">
         <label class="busca-box">
           <span class="sr">Buscar categoria</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4F554B" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" style="stroke:var(--muted)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <input class="campo" id="busca" type="search" placeholder="Buscar por título ou descrição" autocomplete="off">
         </label>
       </div>

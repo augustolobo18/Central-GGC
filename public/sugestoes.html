@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
+<link rel="stylesheet" href="css/tema.css?v=1">
+<script src="js/tema.js?v=1"></script>
 <title>Sugerir categoria — GGC Awards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/jpeg" href="assets/logo_ggc.jpg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
-<script src="js/fundo.js?v=1"></script>
+<script src="js/fundo.js?v=2"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
-<script src="js/auth.js?v=3"></script>
-<script src="js/topo.js?v=1"></script>
+<script src="js/auth.js?v=4"></script>
+<script src="js/topo.js?v=2"></script>
 <style>
   :root{
-    --azul:#0A63AD; --ciano:#2EC4F0; --ciano-claro:#7FE0FF; --amarelo:#FFC21A; --laranja:#FF9F1C;
-    --marinho:#0B2A4A; --perigo:#FFB4AB;
+    --erro-suave:#FFB4AB;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--azul);font-family:Nunito,system-ui,sans-serif;color:#fff}
+  body{margin:0;background:var(--m-fundo);font-family:Nunito,system-ui,sans-serif;color:var(--m-texto)}
   button,input{font-family:inherit}
 
   .fundo{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:88px 16px calc(48px + env(safe-area-inset-bottom))}
@@ -30,9 +31,9 @@
   .topo{position:absolute;top:0;left:0;right:0;z-index:2}
 
   /* card */
-  .vidro{position:relative;z-index:1;width:100%;max-width:540px;padding:40px 36px 32px;border-radius:32px;background:rgba(8,44,88,.42);
-    -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);border:1.5px solid rgba(255,255,255,.45);
-    box-shadow:0 30px 60px rgba(4,30,64,.35),inset 0 1px 0 rgba(255,255,255,.5);display:flex;flex-direction:column;gap:22px;
+  .vidro{position:relative;z-index:1;width:100%;max-width:540px;padding:40px 36px 32px;border-radius:32px;background:var(--m-vidro-forte);
+    -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);border:1.5px solid var(--m-vidro-borda);
+    box-shadow:0 30px 60px rgba(4,30,64,.35),inset 0 1px 0 var(--m-vidro-brilho);display:flex;flex-direction:column;gap:22px;
     animation:entra .6s cubic-bezier(.2,.8,.2,1) both}
   @keyframes entra{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
   .cabeca{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
@@ -44,13 +45,13 @@
   /* formulário */
   form{display:flex;flex-direction:column;gap:12px}
   .rotulo{font-size:14px;font-weight:800;letter-spacing:.04em}
-  .campo{width:100%;min-height:58px;padding:0 18px;border:3px solid var(--marinho);border-radius:16px;background:#fff;color:var(--marinho);
+  .campo{width:100%;min-height:58px;padding:0 18px;border:3px solid var(--marinho);border-radius:16px;background:var(--m-sup);color:var(--m-sup-texto);
     font:800 19px Nunito,sans-serif;letter-spacing:.02em;text-transform:uppercase}
-  .campo::placeholder{color:#7A8794;text-transform:none;font-weight:700;letter-spacing:0}
+  .campo::placeholder{color:var(--m-placeholder);text-transform:none;font-weight:700;letter-spacing:0}
   .campo:focus{outline:none;box-shadow:0 0 0 4px rgba(255,194,26,.75)}
   .campo.invalido{border-color:#B42318;box-shadow:0 0 0 4px rgba(255,180,171,.6)}
   .linha-info{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:700;color:rgba(255,255,255,.9)}
-  .erro{color:var(--perigo)}
+  .erro{color:var(--erro-suave)}
   .erro:empty{display:none}
   .contador{margin-left:auto;font-variant-numeric:tabular-nums}
   .contador.cheio{color:var(--amarelo)}
@@ -68,7 +69,7 @@
   .btn-ver:hover{background:rgba(255,255,255,.26)}
   .btn-ver:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-  .enviado{margin:0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.92);color:var(--marinho);
+  .enviado{margin:0;padding:12px 14px;border-radius:14px;background:var(--m-sup-92);color:var(--m-sup-texto);
     font-size:15px;line-height:1.45;font-weight:800;animation:entra .3s ease both}
   .enviado[hidden]{display:none}
   .enviado b{font-weight:900;overflow-wrap:anywhere}

@@ -73,7 +73,7 @@
     // o topo único (js/topo.js) precisa estar na tela antes de receber o avatar e a troca de visão
     if (document.readyState === 'loading') await new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
     if (window.GGC.topo) window.GGC.topo.preencher(s.conta);
-    if (s.conta.roleReal === 'dev') montarTrocaVisao(s.conta);
+    montarMenuConta(s.conta);
     return s;
   }
 
@@ -110,10 +110,12 @@
     img.src = conta.foto_url;
   }
 
-  // ---------------------------------------------------------------- troca de visão (só dev)
-  // Clique no avatar do topo abre um popup com "Dev" e "Votante". Em tela sem avatar no topo,
-  // aparece um botão redondo no canto de cima, à direita. Trocar sempre leva pro menu principal.
-  const CSS_TROCA = `
+  // ---------------------------------------------------------------- menu da conta
+  // Clique no avatar do topo abre um popup com o tema (todo mundo) e, para o dev, a troca de visão
+  // ("Dev" ou "Votante"). Em tela sem avatar no topo, o dev ganha um botão redondo no canto de cima,
+  // à direita. Trocar de visão sempre leva pro menu principal; trocar o tema vale na hora.
+  // Cores em css/tema.css; o tema em si, em js/tema.js.
+  const CSS_MENU = `
     .ggc-tv-gatilho{cursor:pointer;-webkit-tap-highlight-color:transparent}
     .ggc-tv-gatilho:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
     .ggc-tv-anel{box-shadow:0 0 0 2.5px #15180F,0 0 0 5px #F2B705}
@@ -123,30 +125,40 @@
       box-shadow:0 6px 18px rgba(0,0,0,.28)}
     .ggc-tv-flutuante.ggc-tv-anel{box-shadow:0 0 0 2.5px #15180F,0 0 0 5px #F2B705,0 6px 18px rgba(0,0,0,.28)}
     .ggc-tv-fundo{position:fixed;inset:0;z-index:9999;background:rgba(10,12,8,.25)}
-    .ggc-tv-pop{position:fixed;z-index:10000;width:min(300px,calc(100vw - 24px));background:#fff;color:#15180F;border-radius:16px;
+    .ggc-tv-pop{position:fixed;z-index:10000;width:min(300px,calc(100vw - 24px));background:var(--modal);color:var(--ink);border-radius:16px;
       box-shadow:0 18px 48px rgba(0,0,0,.3);padding:14px;font:400 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
-    .ggc-tv-pop h2{margin:2px 4px 2px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#15180F}
-    .ggc-tv-pop p{margin:0 4px 10px;font-size:12.5px;color:#5E6458}
+    .ggc-tv-pop h2{margin:2px 4px 2px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--ink)}
+    .ggc-tv-pop p{margin:0 4px 10px;font-size:12.5px;color:var(--pop-suave)}
+    .ggc-tv-secao + .ggc-tv-secao{margin-top:14px;padding-top:12px;border-top:1px solid var(--pop-borda)}
     .ggc-tv-op{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 6px;padding:11px 12px;border-radius:12px;
-      border:1.5px solid #E2E6DC;background:#fff;color:#15180F;font:inherit;text-align:left;cursor:pointer}
+      border:1.5px solid var(--pop-borda);background:var(--modal);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
     .ggc-tv-op:last-of-type{margin-bottom:0}
-    .ggc-tv-op:hover{background:#F6F7F3}
-    .ggc-tv-op[aria-checked="true"]{border-color:#15180F;background:#F6F7F3;cursor:default}
+    .ggc-tv-op:hover{background:var(--pop-hover)}
+    .ggc-tv-op[aria-checked="true"]{border-color:var(--ink);background:var(--pop-hover);cursor:default}
     .ggc-tv-op b{display:block;font-size:14.5px;font-weight:800}
-    .ggc-tv-op small{display:block;font-size:12.5px;color:#5E6458;margin-top:1px}
-    .ggc-tv-marca{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid #B9BFB1;display:flex;align-items:center;justify-content:center}
-    .ggc-tv-op[aria-checked="true"] .ggc-tv-marca{border-color:#15180F;background:#15180F}
-    .ggc-tv-op[aria-checked="true"] .ggc-tv-marca::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}`;
+    .ggc-tv-op small{display:block;font-size:12.5px;color:var(--pop-suave);margin-top:1px}
+    .ggc-tv-marca{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--pop-marca);display:flex;align-items:center;justify-content:center}
+    .ggc-tv-op[aria-checked="true"] .ggc-tv-marca{border-color:var(--ink);background:var(--ink)}
+    .ggc-tv-op[aria-checked="true"] .ggc-tv-marca::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--modal)}
+    .ggc-tv-temas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--line2)}
+    .ggc-tv-tema{min-height:40px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--pop-suave);font:inherit;font-weight:700;cursor:pointer}
+    .ggc-tv-tema[aria-checked="true"]{background:var(--seg-ativo);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+    .ggc-tv-tema:focus-visible,.ggc-tv-op:focus-visible{outline:3px solid var(--foco);outline-offset:2px}`;
 
-  function montarTrocaVisao(conta) {
+  const TEMAS = [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Celular']];
+
+  function montarMenuConta(conta) {
     if (document.getElementById('ggc-tv-css')) return;
-    const css = document.createElement('style');
-    css.id = 'ggc-tv-css';
-    css.textContent = CSS_TROCA;
-    document.head.appendChild(css);
-
+    const dev = conta.roleReal === 'dev';
     const votante = visaoAtiva;
     const avatar = document.getElementById('iniciais');
+    if (!avatar && !dev) return;   // sem avatar no topo, só o dev ganha o botão redondo
+
+    const css = document.createElement('style');
+    css.id = 'ggc-tv-css';
+    css.textContent = CSS_MENU;
+    document.head.appendChild(css);
+
     let gatilho;
     const extras = [];
     if (avatar) {
@@ -168,8 +180,8 @@
     gatilho.setAttribute('tabindex', '0');
     gatilho.removeAttribute('aria-hidden');
     gatilho.setAttribute('aria-haspopup', 'dialog');
-    gatilho.setAttribute('aria-label', votante ? 'Vendo como votante. Trocar visão' : 'Trocar visão (dev ou votante)');
-    gatilho.title = votante ? 'Vendo como votante' : 'Trocar visão';
+    gatilho.setAttribute('aria-label', votante ? 'Vendo como votante. Abrir menu da conta' : 'Abrir menu da conta');
+    gatilho.title = votante ? 'Vendo como votante' : 'Menu da conta';
 
     let fundo = null, pop = null;
     function fechar() {
@@ -179,10 +191,14 @@
       gatilho.focus();
     }
     function teclaEsc(e) { if (e.key === 'Escape') fechar(); }
-    function escolher(paraVotante) {
+    function escolherVisao(paraVotante) {
       if (paraVotante === votante) { fechar(); return; }
       gravarVisao(paraVotante ? conta.id : null);
       location.href = MENU;
+    }
+    function escolherTema(valor) {
+      window.GGC.tema.escolher(valor);
+      pop.querySelectorAll('.ggc-tv-tema').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.tema === valor)));
     }
     function abrir() {
       if (pop) return;
@@ -193,19 +209,32 @@
       pop.className = 'ggc-tv-pop';
       pop.setAttribute('role', 'dialog');
       pop.setAttribute('aria-modal', 'true');
-      pop.setAttribute('aria-label', 'Ver o sistema como');
-      pop.innerHTML = `
-        <h2>Ver o sistema como</h2>
-        <p>Só você, como dev, tem essa troca. Ao trocar, você volta pro menu.</p>
-        <button type="button" class="ggc-tv-op" role="menuitemradio" aria-checked="${!votante}" data-votante="0">
-          <span class="ggc-tv-marca" aria-hidden="true"></span>
-          <span><b>Dev</b><small>Visão completa, todas as telas</small></span>
-        </button>
-        <button type="button" class="ggc-tv-op" role="menuitemradio" aria-checked="${votante}" data-votante="1">
-          <span class="ggc-tv-marca" aria-hidden="true"></span>
-          <span><b>Votante</b><small>Telas como um votante vê. O que fizer vale de verdade.</small></span>
-        </button>`;
-      pop.querySelectorAll('.ggc-tv-op').forEach((b) => b.addEventListener('click', () => escolher(b.dataset.votante === '1')));
+      pop.setAttribute('aria-label', 'Menu da conta');
+      const escolhido = window.GGC.tema ? window.GGC.tema.escolha() : 'claro';
+      const secaoTema = window.GGC.tema ? `
+        <div class="ggc-tv-secao">
+          <h2 id="ggc-tv-tema-t">Tema</h2>
+          <p>Celular: segue o modo claro ou escuro do aparelho.</p>
+          <div class="ggc-tv-temas" role="radiogroup" aria-labelledby="ggc-tv-tema-t">
+            ${TEMAS.map(([v, r]) => `<button type="button" class="ggc-tv-tema" role="radio" data-tema="${v}" aria-checked="${v === escolhido}">${r}</button>`).join('')}
+          </div>
+        </div>` : '';
+      const secaoVisao = dev ? `
+        <div class="ggc-tv-secao">
+          <h2>Ver o sistema como</h2>
+          <p>Só você, como dev, tem essa troca. Ao trocar, você volta pro menu.</p>
+          <button type="button" class="ggc-tv-op" role="menuitemradio" aria-checked="${!votante}" data-votante="0">
+            <span class="ggc-tv-marca" aria-hidden="true"></span>
+            <span><b>Dev</b><small>Visão completa, todas as telas</small></span>
+          </button>
+          <button type="button" class="ggc-tv-op" role="menuitemradio" aria-checked="${votante}" data-votante="1">
+            <span class="ggc-tv-marca" aria-hidden="true"></span>
+            <span><b>Votante</b><small>Telas como um votante vê. O que fizer vale de verdade.</small></span>
+          </button>
+        </div>` : '';
+      pop.innerHTML = secaoTema + secaoVisao;
+      pop.querySelectorAll('.ggc-tv-tema').forEach((b) => b.addEventListener('click', () => escolherTema(b.dataset.tema)));
+      pop.querySelectorAll('.ggc-tv-op').forEach((b) => b.addEventListener('click', () => escolherVisao(b.dataset.votante === '1')));
       document.body.append(fundo, pop);
 
       // abaixo do gatilho, alinhado à direita dele quando couber; senão, acima (botão flutuante)
@@ -217,8 +246,8 @@
       pop.style.left = left + 'px';
       pop.style.top = top + 'px';
       document.addEventListener('keydown', teclaEsc);
-      const marcado = pop.querySelector('[aria-checked="false"]');
-      if (marcado) marcado.focus();
+      const foco = pop.querySelector('.ggc-tv-tema[aria-checked="true"], .ggc-tv-op[aria-checked="false"]');
+      if (foco) foco.focus();
     }
     [gatilho, ...extras].forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); abrir(); }));
     gatilho.addEventListener('keydown', (e) => {

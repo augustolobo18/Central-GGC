@@ -9,22 +9,28 @@
 - Alterações pequenas (ajuste de texto, correção pontual) vão direto na `main`, sem branch.
 - Quando usar um branch, depois do merge na `main` apague o branch (local e no GitHub).
 
-## Visual sempre claro
+## Tema claro e escuro
 
-- O site fica sempre no visual claro, mesmo com o celular em modo escuro. Toda página nova leva no `<head>`, logo após o viewport:
-  `<meta name="color-scheme" content="light dark">` e
-  `<style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>`.
-- O meta "light dark" e o bloco `prefers-color-scheme:dark` existem só para o Samsung Internet achar que o site já tem tema escuro e não escurecer por conta própria; o CSS mantém tudo claro. Não colocar outras regras de modo escuro por enquanto. Um modo escuro próprio, se vier, será decidido à parte (as cores entrariam nesse bloco).
+- O site tem tema claro (padrão) e escuro. O membro escolhe no menu do avatar: Claro, Escuro ou Celular (segue o aparelho). Fica em `localStorage 'ggc-tema'`.
+- Todas as cores ficam em `public/css/tema.css`: valores do claro em `:root` e do escuro em `html[data-tema="escuro"]`. `public/js/tema.js` põe o `data-tema` no `<html>` antes de pintar.
+- Cor que muda com o tema não fica solta na página: use `var(--...)` de `tema.css` (cor fixa nos dois temas, como branco sobre o card azul, pode ficar). Cor nova entra lá nos dois blocos. No SVG, use `style="stroke:var(--ink)"` ou `currentColor`.
+- Mudar o escuro não pode mexer no claro: os valores de `:root` são os do visual claro original.
+- Toda página nova leva no `<head>`, logo após o viewport:
+  `<meta name="color-scheme" content="light dark">`,
+  `<style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>`,
+  `<link rel="stylesheet" href="css/tema.css?v=N">` e `<script src="js/tema.js?v=N"></script>`.
+  O meta e o `only light` impedem o Samsung Internet de escurecer o site por conta própria; o escuro de verdade vem só do `tema.css`.
 
 ## Topo das páginas
 
-- O cabeçalho (Voltar · ações · avatar · Sair) é um componente único: `public/js/topo.js`. Toda página com usuário logado usa `<header class="ggc-topo" data-voltar="..." data-voltar-texto="...">` em vez de montar o próprio. Telas azuis usam também a classe `ggc-topo-largo`; telas de admin usam `data-tema="claro"`.
+- O cabeçalho (Voltar · ações · avatar · Sair) é um componente único: `public/js/topo.js`. Toda página com usuário logado usa `<header class="ggc-topo" data-voltar="..." data-voltar-texto="...">` em vez de montar o próprio. Telas azuis usam também a classe `ggc-topo-largo`; telas de admin usam `data-ambiente="admin"`.
 - Mudou `js/auth.js` ou `js/topo.js`? Suba o `?v=` em todas as páginas que carregam o arquivo.
 
 ## Peças compartilhadas
 
 Antes de copiar CSS ou JS de outra página, use a peça pronta:
 
+- `css/tema.css` e `js/tema.js`: cores dos dois temas e a escolha do tema (ver acima).
 - `js/fundo.js`: fundo de água azul das telas azuis (só carregar no `<head>`, não precisa de HTML).
 - `js/aviso.js`: aviso flutuante (toast). `GGC.avisar('Salvo.')`, `GGC.avisar('Erro…', { erro: true })` ou com `{ desfazer: fn }`.
 - `js/util.js`: `GGC.esc`, `GGC.iniciais`, `GGC.corAvatar` e `GGC.avatarHtml` (foto ou iniciais coloridas pelo número).
