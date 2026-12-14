@@ -1,0 +1,110 @@
+/* Cores da Central GGC, num lugar só: o tema claro (padrão) e o escuro.
+     <link rel="stylesheet" href="css/tema.css?v=1">   (no <head>, antes do <style> da página)
+     <script src="js/tema.js?v=1"></script>             (logo depois: aplica o tema escolhido antes de pintar)
+
+   As páginas não escrevem cor fixa para nada que muda no escuro: usam estas variáveis.
+   O claro é exatamente o visual de sempre. O escuro só troca os valores, em html[data-tema="escuro"].
+   Três ambientes: Membro (telas azuis), Admin (painel cinza) e Urna. */
+
+:root{
+  /* ---------- marca (iguais nos dois temas) ---------- */
+  --azul:#0A63AD; --ciano:#2EC4F0; --ciano-claro:#7FE0FF; --amarelo:#FFC21A; --laranja:#FF9F1C;
+  --marinho:#0B2A4A;          /* tinta da marca: contorno e sombra dura, bordas dos botões, texto sobre o amarelo */
+  --destaque:#0B2A4A;         /* fundo dos cards de destaque do admin (Apuração, GGC Of The Year) */
+  --marinho-escuro:#06182B; --texto-claro:#CFE6F7; --ciano-apuracao:#5EC8F0;
+
+  /* ---------- Membro (telas azuis) ---------- */
+  --m-fundo:#0A63AD;                     /* água atrás de tudo (js/fundo.js pinta as manchas por cima) */
+  --m-texto:#fff;
+  --m-vidro:rgba(8,44,88,.34);  --m-vidro-forte:rgba(8,44,88,.42);  --m-vidro-borda:rgba(255,255,255,.45);  --m-vidro-brilho:rgba(255,255,255,.5);
+  --m-sup:#fff;                          /* superfícies brancas: cards, linhas de lista, popups */
+  --m-sup-92:rgba(255,255,255,.92);      /* superfície quase branca (selo, seletor, ranking) */
+  --m-sup-texto:#0B2A4A;  --m-sup-suave:#3D5670;  --m-sup-hover:#EEF4FA;  --m-sup-borda:#C9D6E3;  --m-sup-2:#F5F9FC;
+  --m-nao-salvo:#8A5A00;  --m-placeholder:#7A8794;  --m-sup-suave-2:#33475d;  --m-pos-fundo:rgba(11,42,74,.08);  --m-acento:#0A63AD;  --m-palpite:#0A63AD;
+  --m-pilula:#E8F1FA;  --m-pilula-2:#E3EAF2;  --m-sup-dica:#6C8199;  --m-sup-borda-forte:#7F97B0;  --m-sup-75:rgba(255,255,255,.75);  --m-sup-85:rgba(255,255,255,.85);
+  --m-campo:rgba(255,255,255,.94);  --m-campo-borda:rgba(255,255,255,.55);  --m-campo-texto:#0B2A4A;
+  --m-erro-fundo:rgba(255,255,255,.94);  --m-ok:#1E6B3A;
+  --m-veu:rgba(4,30,64,.6);              /* fundo atrás de popup */
+  /* manchas do fundo de água */
+  --agua-base:#0A63AD; --agua-1:rgba(94,214,255,.55); --agua-2:rgba(31,168,232,.7);
+  --mancha-1:#2EC4F0; --mancha-2:#FFC21A; --mancha-3:#FF9F1C; --mancha-4:#7FE0FF;
+  --mancha-o1:.9; --mancha-o2:.95; --mancha-o3:.75; --mancha-o4:.7;
+  /* caneca do Cervejômetro (fora do design system de propósito) */
+  --cerveja-1:#8f2c06; --cerveja-2:#a83805; --cerveja-3:#c94c04; --cerveja-4:#ec7804; --cerveja-5:#ef8204; --cerveja-6:#f59a10;
+  --cerveja-luz:rgba(255,200,80,.55); --cerveja-borda:rgba(190,110,0,.3); --cerveja-brilho:rgba(240,130,20,.5);
+  --cerveja-texto:#0B2A4A;               /* texto sobre a cerveja */
+  --litros-fundo:#0B2A4A; --litros-texto:#fff;
+  /* gramado do Bolão */
+  --gramado-1:#1E8C3A; --gramado-2:#23A044;
+  /* prévia da tela do votante dentro do admin */
+  --previa-luz-1:rgba(94,214,255,.6); --previa-luz-2:rgba(255,194,26,.55); --previa-vidro:rgba(8,44,88,.45);
+
+  /* ---------- Admin (painel) ---------- */
+  --bg:#E7E9E4; --ink:#15180F; --muted:#4F554B; --muted2:#3E423A;
+  --card:#fff; --card-hover:#F7F9F5; --modal:#fff;
+  --line:#E3E6DF; --line2:#EEF0EB; --borda:#C9CEC3; --campo:#FAFBF8; --foco:#1F5FBF;
+  --ok:#35A55A; --ok-hover:#2F9550; --ok-sombra:#1B6332; --verde:#35A55A; --cinza-barra:#9AA094;
+  --perigo:#B42318; --perigo-hover:#951B12; --perigo-texto:#B42318; --perigo-texto-hover:#951B12; --perigo-fundo:#FDECEA;
+  --sel:#E6F4EA; --sel-borda:#2E8A4C; --sel-texto:#1E6B3A;
+  --btn-escuro:#15180F; --btn-escuro-hover:#2A2E24; --btn-escuro-texto:#fff;   /* botão escuro: vira claro no escuro */
+  --btn-claro-hover:#F2F5F0; --topo-hover:#F4F5F1; --caixa:#F7F8F3; --cursor:#111; --caixa-suave:#F4F6F1; --borda-suave:#D5DACF; --caixa-suave-2:#F6F7F4; --sel-borda-suave:#BFE3CB; --perigo-borda-suave:#F4C7C2; --empate-texto:#8A5A00; --passo-borda:#B9BEB4; --passo-feito:#1E3A2B; --aviso-texto-urna:#6B4E00;
+  --pop-suave:#5E6458; --pop-borda:#E2E6DC; --pop-hover:#F6F7F3; --pop-marca:#B9BFB1;   /* menu da conta */ --icone-hover:#EEF1EB; --seg-ativo:#fff;
+  --veu:rgba(21,24,15,.45); --sombra-card:rgba(30,35,25,.10); --sombra-modal:rgba(21,24,15,.3);
+  /* status em pílula */
+  --st-rascunho-fundo:#FFF4D6; --st-rascunho-texto:#6E4A00; --st-rascunho-ponto:#C98A00; --st-aviso-borda:#E8C766;
+  --st-publicada-fundo:#E3EEFB; --st-publicada-texto:#1F4E8C;
+  --ed-aviso-texto:#5A3D00; --ed-ok-texto:#1E4D2E;
+  --erro:#A3201B;
+
+  /* ---------- Urna ---------- */
+  --urna:#D8D3C6; --tela:#EEF0E8; --moldura:#2B2D29; --tecla:#121311; --painel:#2A2B28;
+  --corrige:#E8762C; --confirma:#35A55A; --urna-texto:#3A3D35;
+
+}
+
+html[data-tema="escuro"]{
+  color-scheme:dark;
+  --marinho:#020A14; --marinho-escuro:#000000;   /* o contorno da marca fica quase preto para aparecer no fundo escuro */
+
+  /* Membro: água à noite */
+  --m-fundo:#061A30;
+  --m-texto:#EEF5FC;
+  --m-vidro:rgba(2,12,26,.55);  --m-vidro-forte:rgba(2,12,26,.62);  --m-vidro-borda:rgba(255,255,255,.16);  --m-vidro-brilho:rgba(255,255,255,.08);
+  --m-sup:#0E2A47;  --m-sup-92:#0E2A47;
+  --m-sup-texto:#EEF5FC;  --m-sup-suave:#A9C1D8;  --m-sup-hover:#133559;  --m-sup-borda:rgba(255,255,255,.14);  --m-sup-2:#0B2440;
+  --m-nao-salvo:#F5C451;  --m-placeholder:#8FA9C2;  --m-sup-suave-2:#A9C1D8;  --m-pos-fundo:rgba(255,255,255,.08);  --m-acento:#7FE0FF;  --m-palpite:#FFC21A;
+  --m-pilula:rgba(255,255,255,.08);  --m-pilula-2:rgba(255,255,255,.1);  --m-sup-dica:#8FA9C2;  --m-sup-borda-forte:rgba(255,255,255,.35);  --m-sup-75:rgba(14,42,71,.75);  --m-sup-85:rgba(14,42,71,.85);
+  --m-campo:#0E2A47;  --m-campo-borda:rgba(255,255,255,.18);  --m-campo-texto:#EEF5FC;
+  --m-erro-fundo:rgba(255,100,90,.12);  --m-ok:#8BE0A8;
+  --m-veu:rgba(0,6,14,.7);
+  --agua-base:#061A30; --agua-1:rgba(30,127,176,.28); --agua-2:rgba(30,127,176,.3);
+  --mancha-1:#1E7FB0; --mancha-2:#FFC21A; --mancha-3:#FF9F1C; --mancha-4:#7FE0FF;
+  --mancha-o1:.35; --mancha-o2:.14; --mancha-o3:.12; --mancha-o4:.1;
+  /* no escuro a caneca vira chope preto (stout) */
+  --cerveja-1:#4A2A16; --cerveja-2:#3B2112; --cerveja-3:#2A170C; --cerveja-4:#1F1109; --cerveja-5:#170C06; --cerveja-6:#120904;
+  --cerveja-luz:rgba(150,40,18,.55); --cerveja-borda:rgba(90,30,10,.35); --cerveja-brilho:rgba(200,110,50,.35);
+  --cerveja-texto:#F6EBD3;
+  --litros-fundo:#F6EBD3; --litros-texto:#2A170C;
+  --gramado-1:#145E28; --gramado-2:#18702F;
+  --previa-luz-1:rgba(30,127,176,.35); --previa-luz-2:rgba(255,194,26,.12); --previa-vidro:rgba(2,12,26,.55);
+
+  /* Admin: grafite */
+  --bg:#111310; --ink:#E7EAE2; --muted:#A4AA9D; --muted2:#C3C8BC;
+  --card:#1A1D17; --card-hover:#20241C; --modal:#22261F;
+  --line:#2A2E26; --line2:#24281F; --borda:#666D5E; --campo:#151812; --foco:#7AA7F5;
+  --ok:#3FBF67; --ok-hover:#37A95B; --verde:#3FBF67; --cinza-barra:#6B7263;
+  --perigo:#C2362B; --perigo-hover:#A82E25; --perigo-texto:#FF8A80; --perigo-texto-hover:#FFB4AB; --perigo-fundo:#3A1714;
+  --sel:#15301F; --sel-borda:#3FBF67; --sel-texto:#8BE0A8;
+  --btn-escuro:#E7EAE2; --btn-escuro-hover:#CFD3C8; --btn-escuro-texto:#111310;
+  --btn-claro-hover:#24281F; --topo-hover:#24281F; --caixa:#151812; --cursor:#E7EAE2; --caixa-suave:#22261F; --borda-suave:#3A3F35; --caixa-suave-2:#151812; --sel-borda-suave:#25563A; --perigo-borda-suave:#6B2A24; --empate-texto:#F5C451; --passo-borda:#4A5043; --passo-feito:#25563A; --aviso-texto-urna:#F5C451;
+  --pop-suave:#A4AA9D; --pop-borda:#33382E; --pop-hover:#2A2E26; --pop-marca:#666D5E; --icone-hover:#2A2E26; --seg-ativo:#2E3329;
+  --veu:rgba(0,0,0,.6); --sombra-card:rgba(0,0,0,.35); --sombra-modal:rgba(0,0,0,.6);
+  --st-rascunho-fundo:#3A2E0E; --st-rascunho-texto:#F5C451; --st-rascunho-ponto:#F5C451; --st-aviso-borda:#6B5418;
+  --st-publicada-fundo:#14284A; --st-publicada-texto:#9EC2FF;
+  --ed-aviso-texto:#F5C451; --ed-ok-texto:#8BE0A8;
+  --erro:#FF8A80;
+
+  /* Urna: corpo escuro, tela continua clara (só menos brilhante) */
+  --urna:#3A3832; --tela:#D3D6CB; --moldura:#1A1B18; --urna-texto:#C9C4B6;
+
+}

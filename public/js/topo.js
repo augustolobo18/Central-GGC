@@ -8,7 +8,7 @@
 
    - Sem data-voltar, não tem botão de voltar (ex.: o menu principal).
    - class="ggc-topo ggc-topo-largo": faixa larga padrão das telas azuis (até 1120px, folga 24/32px; 16px no celular).
-   - data-tema="claro" para as telas de admin (fundo claro); sem isso, o visual de vidro das telas azuis.
+   - data-ambiente="admin" para as telas de admin (fundo cinza); sem isso, o visual de vidro das telas azuis.
    - No celular os botões viram só o ícone (o nome fica no aria-label).
    - O avatar (#iniciais) e o nome (#nome-chip) são preenchidos sozinhos pelo GGC.exigirSessao().
      O dev usa o avatar para trocar a visão (auth.js). O botão Sair (#btn-sair) já chama GGC.sair().
@@ -34,7 +34,7 @@
     .ggc-topo-btn[hidden]{display:none}
     .ggc-topo-btn svg{width:18px;height:18px;flex-shrink:0}
     .ggc-topo-chip{box-sizing:border-box;height:44px;padding:4px 16px 4px 4px;display:flex;align-items:center;gap:10px;min-width:0;
-      border-radius:999px;background:rgba(255,255,255,.92);color:#0B2A4A}
+      border-radius:999px;background:var(--m-sup-92);color:var(--m-sup-texto)}
     .ggc-topo-avatar{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:#FFC21A;color:#0B2A4A;
       display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;overflow:hidden}
     .ggc-topo-nome{font-size:15px;font-weight:700;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -45,12 +45,12 @@
     .ggc-topo.ggc-topo-largo{box-sizing:border-box;width:100%;max-width:1120px;margin:0 auto;padding:24px 32px}
 
     /* telas de admin (fundo claro) */
-    .ggc-topo[data-tema="claro"] .ggc-topo-btn{border-color:#C9CEC3;background:#fff;color:#15180F;font-weight:700}
-    .ggc-topo[data-tema="claro"] .ggc-topo-btn:hover{background:#F4F5F1}
-    .ggc-topo[data-tema="claro"] .ggc-topo-btn:focus-visible{outline-color:#1F5FBF}
-    .ggc-topo[data-tema="claro"] .ggc-topo-chip{background:#fff;border:1.5px solid #C9CEC3;color:#15180F}
-    .ggc-topo[data-tema="claro"] .ggc-topo-avatar{width:34px;height:34px;background:#15180F;color:#fff}
-    .ggc-topo[data-tema="claro"] .ggc-topo-nome{font-weight:600}
+    .ggc-topo[data-ambiente="admin"] .ggc-topo-btn{border-color:var(--borda);background:var(--card);color:var(--ink);font-weight:700}
+    .ggc-topo[data-ambiente="admin"] .ggc-topo-btn:hover{background:var(--topo-hover)}
+    .ggc-topo[data-ambiente="admin"] .ggc-topo-btn:focus-visible{outline-color:var(--foco)}
+    .ggc-topo[data-ambiente="admin"] .ggc-topo-chip{background:var(--card);border:1.5px solid var(--borda);color:var(--ink)}
+    .ggc-topo[data-ambiente="admin"] .ggc-topo-avatar{width:34px;height:34px;background:var(--btn-escuro);color:var(--btn-escuro-texto)}
+    .ggc-topo[data-ambiente="admin"] .ggc-topo-nome{font-weight:600}
 
     /* celular: os botões viram só o ícone */
     @media (max-width:600px){

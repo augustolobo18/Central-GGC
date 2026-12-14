@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
+<link rel="stylesheet" href="css/tema.css?v=1">
+<script src="js/tema.js?v=1"></script>
 <title>Boas-vindas — GGC Awards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -12,17 +14,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
-<script src="js/auth.js?v=3"></script>
-<script src="js/topo.js?v=1"></script>
-<script src="js/aviso.js?v=1"></script>
+<script src="js/auth.js?v=4"></script>
+<script src="js/topo.js?v=2"></script>
+<script src="js/aviso.js?v=2"></script>
 <script src="js/texto.js"></script>
-<link rel="stylesheet" href="css/admin.css?v=1">
+<link rel="stylesheet" href="css/admin.css?v=2">
 <style>
-  :root{
-    --bg:#E7E9E4; --ink:#15180F; --muted:#4F554B; --muted2:#3E423A; --card:#fff; --line:#E3E6DF;
-    --borda:#C9CEC3; --campo:#FAFBF8; --foco:#1F5FBF; --ok:#35A55A; --ok-sombra:#1B6332; --perigo:#B42318;
-    --azul:#0A63AD; --amarelo:#FFC21A; --marinho:#0B2A4A;
-  }
 
   .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
 
@@ -42,14 +39,14 @@
   .campo{width:100%;padding:12px 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:15px;color:var(--ink);background:var(--campo)}
   textarea.campo{min-height:380px;resize:vertical;line-height:1.55;font-size:15px}
   .contador{align-self:flex-end;font-size:12px;font-weight:500;color:var(--muted)}
-  .dicas{margin:0;padding:12px 14px;border-radius:12px;background:#F4F6F1;font-size:13px;line-height:1.6;color:var(--muted2)}
-  .dicas code{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+  .dicas{margin:0;padding:12px 14px;border-radius:12px;background:var(--caixa-suave);font-size:13px;line-height:1.6;color:var(--muted2)}
+  .dicas code{font-family:ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px}
 
   /* prévia no visual da tela do votante */
-  .previa{border-radius:22px;padding:28px 24px;background:var(--azul);
-    background-image:radial-gradient(circle at 15% 15%,rgba(94,214,255,.6) 0,transparent 45%),radial-gradient(circle at 85% 90%,rgba(255,194,26,.55) 0,transparent 45%);
+  .previa{border-radius:22px;padding:28px 24px;background:var(--m-fundo);
+    background-image:radial-gradient(circle at 15% 15%,var(--previa-luz-1) 0,transparent 45%),radial-gradient(circle at 85% 90%,var(--previa-luz-2) 0,transparent 45%);
     font-family:Nunito,system-ui,sans-serif;color:#fff}
-  .previa-vidro{border-radius:22px;padding:24px 20px;background:rgba(8,44,88,.45);border:1.5px solid rgba(255,255,255,.45);display:flex;flex-direction:column;gap:14px}
+  .previa-vidro{border-radius:22px;padding:24px 20px;background:var(--previa-vidro);border:1.5px solid var(--m-vidro-borda);display:flex;flex-direction:column;gap:14px}
   .previa-marca{font-family:'Lilita One',Nunito,sans-serif;font-size:17px;letter-spacing:.06em;color:var(--amarelo);text-align:center}
   .previa-titulo{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:26px;line-height:1.1;text-align:center;text-shadow:0 2px 0 var(--marinho)}
   .previa-titulo:empty{display:none}
@@ -61,7 +58,6 @@
     display:flex;align-items:center;justify-content:center;font-family:'Lilita One',Nunito,sans-serif;font-size:19px;box-shadow:0 4px 0 var(--marinho)}
   .vazio-previa{opacity:.85;font-style:italic}
 
-  .info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#FFF4D6;border:1.5px solid #E8C766;font-size:14px;line-height:1.5;color:var(--muted2)}
 
 
   @media (max-width:900px){ .colunas{grid-template-columns:1fr} textarea.campo{min-height:280px} }
@@ -70,7 +66,7 @@
 <body>
 <div class="pagina">
   <div class="wrap">
-    <header class="ggc-topo" data-tema="claro" data-voltar="admin-menu.html" data-voltar-texto="Voltar ao Awards"></header>
+    <header class="ggc-topo" data-ambiente="admin" data-voltar="admin-menu.html" data-voltar-texto="Voltar ao Awards"></header>
     <header class="topo">
       <div>
         <span class="sobre">GGC Awards · Admin</span>

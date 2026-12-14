@@ -5,8 +5,8 @@
    GGC.avisar('Conta removida.', { desfazer: () => {...} })  -> com botão "Desfazer" (some em 5s)
    GGC.esconderAviso()
 
-   O visual acompanha a página: nas telas de admin (com [data-tema="claro"], ex.: o topo) é o
-   tom escuro do admin; nas telas azuis, o marinho. */
+   O visual acompanha a página: nas telas de admin (com [data-ambiente="admin"], ex.: o topo) é o
+   tom do botão escuro do admin; nas telas azuis, o marinho. */
 (function () {
   const CSS = `
     .ggc-aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9990;
@@ -14,7 +14,8 @@
       display:inline-flex;align-items:center;gap:10px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.35;
       box-shadow:0 12px 30px rgba(4,20,40,.3)}
     .ggc-aviso[hidden]{display:none}
-    .ggc-aviso.tema-claro{background:#15180F;font-weight:600}
+    .ggc-aviso.tema-admin{background:var(--btn-escuro);color:var(--btn-escuro-texto);font-weight:600}
+    html[data-tema="escuro"] .ggc-aviso.tema-admin .ggc-aviso-desfazer{background:rgba(0,0,0,.08);color:inherit}
     .ggc-aviso.com-acao{padding:8px 8px 8px 18px}
     .ggc-aviso svg{flex:0 0 auto;width:18px;height:18px}
     .ggc-aviso-desfazer{flex:0 0 auto;min-height:36px;padding:0 14px;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;
@@ -62,7 +63,7 @@
     montar();
     clearTimeout(timer);
     acao = desfazer;
-    caixa.classList.toggle('tema-claro', !!document.querySelector('[data-tema="claro"]'));
+    caixa.classList.toggle('tema-admin', !!document.querySelector('[data-ambiente="admin"]'));
     caixa.classList.toggle('com-acao', !!desfazer);
     caixa.setAttribute('role', erro ? 'alert' : 'status');
     icone.innerHTML = erro ? ERRO : OK;

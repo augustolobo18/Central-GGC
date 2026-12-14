@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
+<link rel="stylesheet" href="css/tema.css?v=1">
+<script src="js/tema.js?v=1"></script>
 <title>Sugestões de categorias — GGC Awards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -13,10 +15,10 @@
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/util.js?v=1"></script>
-<script src="js/auth.js?v=3"></script>
-<script src="js/topo.js?v=1"></script>
-<script src="js/aviso.js?v=1"></script>
-<link rel="stylesheet" href="css/admin.css?v=1">
+<script src="js/auth.js?v=4"></script>
+<script src="js/topo.js?v=2"></script>
+<script src="js/aviso.js?v=2"></script>
+<link rel="stylesheet" href="css/admin.css?v=2">
 <style>
   .btn{min-height:46px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;
     text-decoration:none;transition:background .15s,transform .06s}
@@ -37,7 +39,7 @@
   .quem-txt b{font-size:14px;font-weight:600}
   .quem-txt span{font-size:13px;color:var(--muted)}
   .avatar{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;background:#2F5D8A;object-fit:cover}
-  img.avatar{background:#fff;border:1.5px solid var(--line)}
+  img.avatar{background:var(--card);border:1.5px solid var(--line)}
   .quando{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 
   .col-acoes{display:inline-flex;justify-content:flex-end;gap:4px}
@@ -69,7 +71,7 @@
 <body>
 <div class="pagina">
   <div class="wrap">
-    <header class="ggc-topo" data-tema="claro" data-voltar="admin-categorias.html" data-voltar-texto="Voltar às categorias"></header>
+    <header class="ggc-topo" data-ambiente="admin" data-voltar="admin-categorias.html" data-voltar-texto="Voltar às categorias"></header>
     <header class="topo">
       <div>
         <span class="sobre" id="sobre">GGC Awards · Admin</span>
@@ -88,7 +90,7 @@
       <div class="barra">
         <label class="busca-box">
           <span class="sr">Buscar sugestão</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4F554B" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" style="stroke:var(--muted)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <input class="campo" id="busca" type="search" placeholder="Buscar por sugestão ou por quem mandou" autocomplete="off">
         </label>
         <div class="ordem">

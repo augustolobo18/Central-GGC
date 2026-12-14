@@ -1,20 +1,20 @@
-/* Fundo de água das telas azuis (o azul com as manchas de cor que se mexem). Carregar no <head>:
-     <script src="js/fundo.js?v=1"></script>
+/* Fundo de água das telas azuis (o azul com as manchas de cor que se mexem). Cores em css/tema.css. Carregar no <head>:
+     <script src="js/fundo.js?v=2"></script>
    Não precisa de HTML na página: o fundo entra sozinho como primeiro elemento do <body>, preso na
    tela (não rola junto com a página) e atrás de todo o conteúdo. Com "reduzir movimento" ligado no
    aparelho, as manchas ficam paradas. */
 (function () {
   const CSS = `
-    .ggc-fundo{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;background:#0A63AD}
-    .ggc-fundo .agua{position:absolute;inset:0;background-color:#0A63AD;
-      background-image:radial-gradient(circle at 20% 20%,rgba(94,214,255,.55) 0,transparent 45%),
-                       radial-gradient(circle at 80% 85%,rgba(31,168,232,.7) 0,transparent 50%);
+    .ggc-fundo{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;background:var(--agua-base)}
+    .ggc-fundo .agua{position:absolute;inset:0;background-color:var(--agua-base);
+      background-image:radial-gradient(circle at 20% 20%,var(--agua-1) 0,transparent 45%),
+                       radial-gradient(circle at 80% 85%,var(--agua-2) 0,transparent 50%);
       background-size:160% 160%,160% 160%;animation:ggc-ondula 18s ease-in-out infinite}
     .ggc-fundo .mancha{position:absolute;border-radius:50%}
-    .ggc-fundo .m1{width:520px;height:520px;left:8%;top:6%;background:#2EC4F0;filter:blur(10px);opacity:.9;animation:ggc-deriva1 16s ease-in-out infinite}
-    .ggc-fundo .m2{width:380px;height:380px;right:14%;top:18%;background:#FFC21A;opacity:.95;animation:ggc-deriva2 19s ease-in-out infinite}
-    .ggc-fundo .m3{width:460px;height:460px;left:34%;bottom:-12%;background:#FF9F1C;opacity:.75;animation:ggc-deriva3 22s ease-in-out infinite}
-    .ggc-fundo .m4{width:300px;height:300px;right:4%;bottom:4%;background:#7FE0FF;opacity:.7;animation:ggc-deriva1 16s ease-in-out infinite}
+    .ggc-fundo .m1{width:520px;height:520px;left:8%;top:6%;background:var(--mancha-1);filter:blur(10px);opacity:var(--mancha-o1);animation:ggc-deriva1 16s ease-in-out infinite}
+    .ggc-fundo .m2{width:380px;height:380px;right:14%;top:18%;background:var(--mancha-2);opacity:var(--mancha-o2);animation:ggc-deriva2 19s ease-in-out infinite}
+    .ggc-fundo .m3{width:460px;height:460px;left:34%;bottom:-12%;background:var(--mancha-3);opacity:var(--mancha-o3);animation:ggc-deriva3 22s ease-in-out infinite}
+    .ggc-fundo .m4{width:300px;height:300px;right:4%;bottom:4%;background:var(--mancha-4);opacity:var(--mancha-o4);animation:ggc-deriva1 16s ease-in-out infinite}
     @keyframes ggc-deriva1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(80px,-60px) scale(1.15)}}
     @keyframes ggc-deriva2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-90px,70px) scale(.9)}}
     @keyframes ggc-deriva3{0%,100%{transform:translate(0,0)}50%{transform:translate(50px,90px)}}
