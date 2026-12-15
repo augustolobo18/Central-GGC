@@ -26,6 +26,11 @@
 - O cabeçalho (Voltar · ações · avatar · Sair) é um componente único: `public/js/topo.js`. Toda página com usuário logado usa `<header class="ggc-topo" data-voltar="..." data-voltar-texto="...">` em vez de montar o próprio. Telas azuis usam também a classe `ggc-topo-largo`; telas de admin usam `data-ambiente="admin"`.
 - Mudou `js/auth.js` ou `js/topo.js`? Suba o `?v=` em todas as páginas que carregam o arquivo.
 
+## Cache e arquivos
+
+- O `vercel.json` põe cache de 1 ano em `js/`, `css/` e `assets/`. O navegador só busca de novo quando o endereço muda, por isso todo arquivo de `js/` e `css/` é carregado com `?v=N`. Mudou o arquivo e esqueceu de subir o `?v=` em todas as páginas que o carregam? Quem já abriu o site continua com a versão velha.
+- Arquivo de `assets/` que mudar ganha nome novo (ou `?v=` em quem o usa).
+
 ## Peças compartilhadas
 
 Antes de copiar CSS ou JS de outra página, use a peça pronta:
@@ -37,4 +42,4 @@ Antes de copiar CSS ou JS de outra página, use a peça pronta:
 - `js/aviso.js`: aviso flutuante (toast). `GGC.avisar('Salvo.')`, `GGC.avisar('Erro…', { erro: true })` ou com `{ desfazer: fn }`.
 - `js/util.js`: `GGC.esc`, `GGC.iniciais`, `GGC.corAvatar` e `GGC.avatarHtml` (foto ou iniciais coloridas pelo número).
 - `css/admin.css`: base das telas de admin (cores, cards, botões, campos, listas, modais). A página só traz no `<style>` o que é dela.
-- Mudou algum desses arquivos? Suba o `?v=` em todas as páginas que o carregam.
+- Mudou algum desses arquivos? Suba o `?v=` em todas as páginas que o carregam (ver "Cache e arquivos").
