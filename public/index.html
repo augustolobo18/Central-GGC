@@ -9,22 +9,21 @@
 <script src="js/tema.js?v=1"></script>
 <title>Central GGC</title>
 <link rel="icon" type="image/jpeg" href="assets/logo_ggc.jpg">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="js/config.js?v=1"></script>
-<script src="js/supabase.js?v=1"></script>
-<script src="js/auth.js?v=5"></script>
 </head>
 <body>
 <noscript><a href="login.html">Entrar na Central GGC</a></noscript>
 <script>
-(async function () {
+/* Entrada do site: decide na hora, sem carregar o supabase-js nem consultar o banco.
+   Com sessão guardada no aparelho (a chave que o supabase-js usa: sb-<projeto>-auth-token)
+   vai para o menu, que confere a sessão e a conta de verdade (exigirSessao); sem sessão, login. */
+(function () {
+  let temSessao = false;
   try {
-    const s = await GGC.sessaoAtual();
-    location.replace(s && s.conta ? GGC.MENU : GGC.LOGIN);
-  } catch (e) {
-    console.error(e);
-    location.replace(GGC.LOGIN);
-  }
+    const projeto = new URL(window.GGC_CONFIG.SUPABASE_URL).hostname.split('.')[0];
+    temSessao = !!localStorage.getItem(`sb-${projeto}-auth-token`);
+  } catch (e) { /* sem localStorage ou sem config: segue para o login */ }
+  location.replace(temSessao ? 'menu.html' : 'login.html');
 })();
 </script>
 </body>
