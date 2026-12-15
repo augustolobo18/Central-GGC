@@ -167,7 +167,7 @@
 
 
       <nav class="destinos" aria-label="Menu principal">
-        <!-- GGC Awards: awards.html manda cada papel para a tela dele (as restrições ficam dentro do Awards) -->
+        <!-- GGC Awards: iniciar() troca o link pela tela do papel (inicio ou admin-menu); awards.html fica de reserva -->
         <a class="card card-awards" href="awards.html">
           <div class="card-icone">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg>
@@ -278,6 +278,8 @@ function marcarBolao() {
 
 (async function iniciar() {
   const { conta } = await GGC.exigirSessao();   // qualquer membro logado, seja qual for o papel
+  // o papel já é conhecido aqui: o card vai direto para a tela do Awards, sem passar pelo awards.html
+  document.querySelector('.card-awards').href = GGC.destinoPorRole(conta.role);
   carregarTotalCervejas();
   marcarBolao();
   $('atalho-participantes').hidden = !(conta.role === 'admin' || conta.role === 'dev');
