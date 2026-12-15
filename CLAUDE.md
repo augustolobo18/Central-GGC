@@ -8,6 +8,7 @@
 
 - Alterações pequenas (ajuste de texto, correção pontual) vão direto na `main`, sem branch.
 - Quando usar um branch, depois do merge na `main` apague o branch (local e no GitHub).
+- Toda mensagem de commit começa com um prefixo: `fix:`, `feat:`, `perf:`, `refactor:`, `docs:`, `test:` ou `chore:` (ex.: `fix: foto dos Resultados vem do cadastro`).
 
 ## Tema claro e escuro
 
@@ -32,6 +33,7 @@
 - O `public/vercel.json` põe cache de 1 ano em `js/`, `css/` e `assets/` (fica em `public/` porque é o Root Directory da Vercel; na raiz do repositório seria ignorado). O navegador só busca de novo quando o endereço muda, por isso todo arquivo de `js/` e `css/` é carregado com `?v=N`. Mudou o arquivo e esqueceu de subir o `?v=` em todas as páginas que o carregam? Quem já abriu o site continua com a versão velha.
 - Arquivo de `assets/` que mudar ganha nome novo (ou `?v=` em quem o usa).
 - Fotos dos participantes: `admin-contas.html` reduz no aparelho antes de enviar (menor lado de 384 px, WebP, nome terminando em `-mini.webp`, cache de 1 ano). Não envie a foto original para o Storage.
+- A foto de cada pessoa fica num lugar só: `contas.foto_url`. Nenhuma outra tabela guarda cópia do endereço; quem precisa da foto guarda o `conta_id` e busca no cadastro (os Resultados fazem isso em `apuracao_painel()`). Assim, trocar ou remover a foto vale no site inteiro e o arquivo antigo pode ser apagado do Storage.
 
 ## Peças compartilhadas
 
