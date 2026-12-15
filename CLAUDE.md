@@ -25,6 +25,7 @@
 
 - O cabeçalho (Voltar · ações · avatar · Sair) é um componente único: `public/js/topo.js`. Toda página com usuário logado usa `<header class="ggc-topo" data-voltar="..." data-voltar-texto="...">` em vez de montar o próprio. Telas azuis usam também a classe `ggc-topo-largo`; telas de admin usam `data-ambiente="admin"`.
 - Mudou `js/auth.js` ou `js/topo.js`? Suba o `?v=` em todas as páginas que carregam o arquivo.
+- A conta logada fica guardada no aparelho (`localStorage 'ggc-conta'`, em `js/auth.js`): a página abre sem esperar o banco e a conta é conferida em segundo plano (papel mudou ou conta sumiu: recarrega). Sair limpa. Logo depois do login, use `GGC.sessaoAtual({ fresca: true })`.
 
 ## Cache e arquivos
 

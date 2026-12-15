@@ -1,5 +1,6 @@
 /* Sessão, guarda de página por role e saída. Requer js/supabase.js (window.sb).
    O body fica oculto até a guarda liberar (evita piscar conteúdo de quem não pode ver).
+   Com a conta guardada no aparelho, a guarda libera sem esperar o banco (ver lerContaGuardada).
    Isso é só UX: quem barra de verdade é o RLS / as funções do banco. */
 (function () {
   const LOGIN = 'login.html';
@@ -34,22 +35,65 @@
   }
   const visaoVotante = () => visaoAtiva;
 
-  // -> { user, conta: {id, nome, apelido, numero, role, roleReal} | null } | null (sem sessão)
-  // Com a visão de votante ligada, conta.role vem 'votante' e conta.roleReal continua 'dev'.
-  async function sessaoAtual() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) return null;
-    const { data: conta, error } = await sb.from('contas')
+  // Conta guardada no aparelho (localStorage 'ggc-conta', com o id do usuário do login): a página
+  // abre na hora, sem esperar o banco, e a conta é conferida em segundo plano. Se o papel mudou ou a
+  // conta sumiu, a página recarrega e a guarda decide de novo. Limpa ao Sair.
+  const CHAVE_CONTA = 'ggc-conta';
+  function lerContaGuardada(uid) {
+    try {
+      const g = JSON.parse(localStorage.getItem(CHAVE_CONTA));
+      return g && g.uid === uid ? g.conta : null;
+    } catch (e) { return null; }
+  }
+  function guardarConta(uid, conta) {
+    try {
+      if (uid && conta) localStorage.setItem(CHAVE_CONTA, JSON.stringify({ uid, conta }));
+      else localStorage.removeItem(CHAVE_CONTA);
+    } catch (e) { /* modo privado: segue sem guardar */ }
+  }
+  async function buscarConta(uid) {
+    const { data, error } = await sb.from('contas')
       .select('id, nome, apelido, numero, foto_url, role')
-      .eq('user_id', session.user.id)
+      .eq('user_id', uid)
       .maybeSingle();
     if (error) throw error;
-    if (conta) {
-      conta.roleReal = conta.role;
-      visaoAtiva = conta.role === 'dev' && lerVisao() === conta.id;
-      if (visaoAtiva) conta.role = 'votante';
+    return data || null;
+  }
+  // conta como as páginas usam: com roleReal e, na visão de votante do dev, role 'votante'
+  function contaDaTela(bruta) {
+    if (!bruta) return null;
+    const conta = { ...bruta, roleReal: bruta.role };
+    visaoAtiva = conta.role === 'dev' && lerVisao() === conta.id;
+    if (visaoAtiva) conta.role = 'votante';
+    return conta;
+  }
+  function conferirConta(uid, guardada) {
+    buscarConta(uid).then((atual) => {
+      if (JSON.stringify(atual) === JSON.stringify(guardada)) return;
+      guardarConta(uid, atual);
+      if (!atual || atual.role !== guardada.role) { location.reload(); return; }
+      // mudou só nome, apelido ou foto: atualiza o topo (depois de exigirSessao preencher a versão guardada)
+      const aplicar = () => { if (window.GGC.topo) window.GGC.topo.preencher(contaDaTela(atual)); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(aplicar), { once: true });
+      else aplicar();
+    }).catch((e) => console.error(e));
+  }
+
+  // -> { user, conta: {id, nome, apelido, numero, role, roleReal} | null } | null (sem sessão)
+  // Com a visão de votante ligada, conta.role vem 'votante' e conta.roleReal continua 'dev'.
+  // fresca: true ignora a conta guardada e consulta o banco (usado logo depois do login).
+  async function sessaoAtual({ fresca = false } = {}) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { guardarConta(null); return null; }
+    const uid = session.user.id;
+    const guardada = fresca ? null : lerContaGuardada(uid);
+    if (guardada) {
+      conferirConta(uid, guardada);
+      return { user: session.user, conta: contaDaTela(guardada) };
     }
-    return { user: session.user, conta: conta || null };
+    const conta = await buscarConta(uid);
+    guardarConta(uid, conta);
+    return { user: session.user, conta: contaDaTela(conta) };
   }
 
   const nunca = () => new Promise(() => {});
@@ -79,6 +123,7 @@
 
   async function sair() {
     gravarVisao(null);   // sair sempre volta pra visão completa no próximo login
+    guardarConta(null);
     try { await sb.auth.signOut(); } catch (e) { console.error(e); }
     location.replace(LOGIN);
   }

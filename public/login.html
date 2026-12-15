@@ -17,7 +17,7 @@
 <script src="js/fundo.js?v=2"></script>
 <script src="js/config.js?v=1"></script>
 <script src="js/supabase.js?v=1"></script>
-<script src="js/auth.js?v=4"></script>
+<script src="js/auth.js?v=5"></script>
 <style>
   .rotulo[hidden]{display:none}
   .extras a[hidden]{display:none}
@@ -132,7 +132,7 @@ $('esqueci').addEventListener('click', async (e) => {
 });
 
 async function irParaATela() {
-  const s = await GGC.sessaoAtual();
+  const s = await GGC.sessaoAtual({ fresca: true });   // logo depois de entrar, confere a conta no banco
   if (!s) throw new Error('Sem sessão');
   if (!s.conta) {
     await sb.auth.signOut();
