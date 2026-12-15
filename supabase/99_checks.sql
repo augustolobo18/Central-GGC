@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-18; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-19; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -730,6 +730,131 @@ begin
   assert not has_table_privilege('authenticated', 'public.futebol_palpites', 'insert'), 'authenticated insere em futebol_palpites';
   -- a troca de futebol_aberto() dos checks foi desfeita
   assert public.futebol_aberto() = (extract(month from now() at time zone 'America/Sao_Paulo')::int = 1), 'futebol_aberto() ficou alterada';
+end $$;
+
+-- ------------------------------------------------ 8. painel de resultados (rollback)
+-- apuracao_painel(): quem vê qual ano, ao vivo só para admin, visão de votante do dev.
+-- Anos fictícios: 2097 publicado, 2098 encerrado sem publicar, 2099 o atual. Tudo é desfeito no fim.
+do $$
+declare
+  v_a    uuid := gen_random_uuid();
+  v_adm  uuid := gen_random_uuid();
+  v_sem  uuid := gen_random_uuid();
+  v_id_a uuid;
+  v_cat  uuid;
+  v_p    jsonb;
+  v_ok   boolean;
+begin
+  begin
+    assert not exists (select 1 from public.edicoes where ano between 2097 and 2099),
+      'anos 2097-2099 já têm edição; o teste precisa deles livres';
+    assert not exists (select 1 from public.contas where numero = '91'), 'numero 91 ja usado; o teste precisa dele livre';
+
+    update public.eleicao set ano = 2099, status = 'aberta' where id = 1;
+    insert into public.contas (email, nome, apelido, numero, role) values
+      ('teste-a@ggc.invalid',   'Teste A',   'A',   '91', 'votante'),
+      ('teste-adm@ggc.invalid', 'Teste Adm', 'Adm', null, 'admin');
+    -- v_sem entra no auth sem conta no GGC
+    insert into auth.users (id, email) values
+      (v_a, 'teste-a@ggc.invalid'), (v_adm, 'teste-adm@ggc.invalid'), (v_sem, 'teste-sem@ggc.invalid');
+    select id into v_id_a from public.contas where email = 'teste-a@ggc.invalid';
+    select id into v_cat from public.categorias where principal;
+
+    -- 2099 ao vivo: 2 votos em A na principal, 1 comparecimento
+    insert into public.votos (ano, categoria_id, conta_id, tipo) values
+      (2099, v_cat, v_id_a, 'nominal'), (2099, v_cat, v_id_a, 'nominal');
+    insert into public.comparecimento (ano, user_id) values (2099, v_a);
+    insert into public.edicoes (ano, eleitores, votaram, publicada_em) values (2097, 10, 9, now()), (2098, 11, 8, null);
+    insert into public.apuracoes (ano, categoria_ordem, categoria_titulo, principal, tipo, numero, nome, votos) values
+      (2097, 1, 'Categoria 2097', true, 'nominal', '91', 'Teste A', 5),
+      (2098, 1, 'Categoria 2098', true, 'nominal', '91', 'Teste A', 7);
+    insert into public.vencedores_ggc (ano, conta_id, nome) values (2097, v_id_a, 'Teste A');
+
+    -- ---- votante A, votação aberta: cai no último ano publicado
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    set local role authenticated;
+    v_p := public.apuracao_painel();
+    assert v_p->>'modo' = 'congelado' and (v_p->>'ano_sel')::int = 2097,
+      format('votante com a votação aberta deveria cair em 2097: %s', v_p->>'modo');
+    assert v_p->>'vencedor' = 'Teste A' and jsonb_array_length(v_p->'linhas') = 1
+       and (v_p->>'votaram')::int = 9 and v_p->>'publicada_em' is not null, 'dados de 2097 incompletos';
+    assert not (v_p->'anos' @> '[2098]' or v_p->'anos' @> '[2099]'), 'votante vê ano não publicado na lista';
+    v_p := public.apuracao_painel(2098);
+    assert (v_p->>'ano_sel')::int = 2097, 'votante abriu a edição 2098, que não foi publicada';
+    v_p := public.apuracao_painel(2099, false);
+    assert v_p->>'modo' <> 'ao_vivo' and (v_p->>'ano_sel')::int = 2097, 'votante viu a apuração ao vivo';
+
+    -- ---- admin: ao vivo, edição não publicada e visão de votante
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_adm::text, true);
+    v_p := public.apuracao_painel();
+    assert v_p->>'modo' = 'ao_vivo' and v_p->>'ano_sel' is null and (v_p->>'ano')::int = 2099,
+      format('admin deveria ver 2099 ao vivo: %s', v_p->>'modo');
+    assert (v_p->>'votaram')::int = 1, 'ao vivo: deveria contar 1 que votou';
+    assert exists (select 1 from jsonb_array_elements(v_p->'linhas') e
+                    where (e->>'categoria_id')::uuid = v_cat and (e->>'conta_id')::uuid = v_id_a
+                      and (e->>'votos')::int = 2 and e->>'nome' = 'Teste A'),
+      'ao vivo sem os 2 votos de A na principal';
+    assert jsonb_array_length(v_p->'categorias') = (select count(*) from public.categorias), 'ao vivo sem todas as categorias';
+    v_p := public.apuracao_painel(2098);
+    assert v_p->>'modo' = 'congelado' and (v_p->>'ano_sel')::int = 2098 and v_p->>'publicada_em' is null
+       and (v_p->'linhas'->0->>'votos')::int = 7, 'admin deveria ver 2098 encerrado sem publicar';
+    v_p := public.apuracao_painel(null, true);
+    assert (v_p->>'ano_sel')::int = 2097 and not v_p->'anos' @> '[2098]', 'visão de votante deveria responder como votante';
+
+    -- ---- votação fechada: aviso para o admin
+    reset role;
+    update public.eleicao set status = 'fechada' where id = 1;
+    set local role authenticated;
+    v_p := public.apuracao_painel();
+    assert v_p->>'modo' = 'fechada' and (v_p->>'ano')::int = 2099, 'votação fechada deveria dar o modo fechada';
+
+    -- ---- 2099 encerrado: admin vê o congelado; votante continua sem ver até publicar
+    reset role;
+    insert into public.edicoes (ano, eleitores, votaram) values (2099, 2, 1);
+    update public.eleicao set status = 'encerrada' where id = 1;
+    set local role authenticated;
+    v_p := public.apuracao_painel();
+    assert v_p->>'modo' = 'congelado' and (v_p->>'ano')::int = 2099 and v_p->>'ano_sel' is null,
+      'admin com o ano atual encerrado deveria ver o resultado congelado';
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    v_p := public.apuracao_painel();
+    assert (v_p->>'ano_sel')::int = 2097, 'votante viu 2099 encerrado antes de publicar';
+
+    -- ---- 2099 publicado: votante vê o ano atual
+    reset role;
+    update public.edicoes set publicada_em = now() where ano = 2099;
+    update public.eleicao set status = 'publicada' where id = 1;
+    set local role authenticated;
+    v_p := public.apuracao_painel();
+    assert v_p->>'modo' = 'congelado' and (v_p->>'ano')::int = 2099 and v_p->>'ano_sel' is null,
+      'votante deveria ver o ano atual depois de publicado';
+
+    -- ---- sem conta no GGC: recusa
+    perform set_config('request.jwt.claims', json_build_object('sub', v_sem, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_sem::text, true);
+    v_ok := false;
+    begin perform public.apuracao_painel(); exception when insufficient_privilege then v_ok := true; end;
+    assert v_ok, 'apuracao_painel respondeu para quem não tem conta no GGC';
+
+    raise exception '__ggc_rollback__';
+  exception
+    when raise_exception then
+      if sqlerrm <> '__ggc_rollback__' then
+        raise;
+      end if;
+  end;
+
+  reset role;
+  raise notice 'checks do painel de resultados OK (nada persistiu)';
+end $$;
+
+do $$
+begin
+  assert not has_function_privilege('anon', 'public.apuracao_painel(int, boolean)', 'execute'), 'anon executa apuracao_painel';
+  assert has_function_privilege('authenticated', 'public.apuracao_painel(int, boolean)', 'execute'), 'authenticated nao executa apuracao_painel';
 end $$;
 
 -- confirma que nada vazou
