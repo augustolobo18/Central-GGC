@@ -117,18 +117,18 @@ Para testar fora de janeiro, só via SQL e dentro de uma transação desfeita no
 Hospedado na **Vercel** (plano Hobby, gratuito, sem cartão). Site estático, sem build.
 
 1. Em vercel.com, **Add New > Project** e importe este repositório do GitHub.
-2. **Framework Preset**: Other. **Root Directory**: `./`.
-3. **Build and Output Settings**: deixe os três toggles desligados. A Vercel publica `public/` sozinha, porque a pasta existe, e não há build nem install.
+2. **Framework Preset**: Other. **Root Directory**: `public`.
+3. **Build and Output Settings**: deixe os três toggles desligados. Não há build nem install: a Vercel publica a pasta `public/` como está.
 4. **Deploy**. Cada push na `main` publica de novo automaticamente.
 
-O `vercel.json` só define o cache: `js/`, `css/` e `assets/` ficam 1 ano no navegador, e as páginas HTML são conferidas a cada visita. Por isso cada arquivo de `js/` e `css/` é carregado com `?v=N`: mudou o arquivo, suba o número em todas as páginas que o carregam.
+O `public/vercel.json` só define o cache: `js/`, `css/` e `assets/` ficam 1 ano no navegador, e as páginas HTML são conferidas a cada visita. Ele fica dentro de `public/` porque a Vercel lê a configuração do Root Directory; na raiz do repositório seria ignorado. Por isso cada arquivo de `js/` e `css/` é carregado com `?v=N`: mudou o arquivo, suba o número em todas as páginas que o carregam.
 
 Depois do primeiro deploy, ajuste **Site URL** e **Redirect URLs** no Supabase (passo 3 acima) com o domínio da Vercel.
 
 ## Estrutura
 
 ```text
-vercel.json  cache dos arquivos estáticos
-public/      site estático (páginas + js/config.js, supabase.js, auth.js, topo.js, util.js, aviso.js, fundo.js e css/admin.css)
-supabase/    SQL numerado + 99_checks.sql
+public/    site estático (páginas + js/config.js, supabase.js, auth.js, topo.js, util.js, aviso.js, fundo.js e css/admin.css)
+           e vercel.json (cache dos arquivos, lido pela Vercel porque o Root Directory é public)
+supabase/  SQL numerado + 99_checks.sql
 ```
