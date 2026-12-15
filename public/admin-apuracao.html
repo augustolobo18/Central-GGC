@@ -247,9 +247,9 @@
    aplica quem vê o quê) e já traz os dados dele (supabase/19_apuracao_painel.sql).
    Ano atual aberto -> ao vivo, contado dos votos (só admin). Recarrega por Realtime
                        (comparecimento/eleicao) e a cada 15 s.
-   Anos encerrados  -> resultado congelado: tabelas "apuracoes" + "edicoes" (nome, apelido, número,
-                       foto e título da categoria foram copiados no encerramento, então não mudam
-                       se o cadastro mudar).
+   Anos encerrados  -> resultado congelado: tabelas "apuracoes" + "edicoes" (nome, apelido, número
+                       e título da categoria foram copiados no encerramento, então não mudam se o
+                       cadastro mudar). A foto é a atual do cadastro (supabase/20_fotos_do_cadastro.sql).
    A categoria principal (GGC Of The Year) é a que tem principal = true.
    ===================================================================== */
 

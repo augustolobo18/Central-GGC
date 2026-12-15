@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-19; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-20; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -210,7 +210,8 @@ begin
     perform public.encerrar_votacao();
     assert (select status from public.eleicao where id = 1) = 'encerrada', 'status deveria ser encerrada';
     assert exists (select 1 from public.edicoes e where e.ano = (select ano from public.eleicao where id = 1)), 'edicao nao congelada';
-    assert exists (select 1 from public.apuracoes a where a.nome = 'Teste A'), 'apuracao nao congelou nome';
+    assert exists (select 1 from public.apuracoes a where a.nome = 'Teste A' and a.conta_id = v_id_a),
+      'apuracao nao congelou nome e conta';
 
     -- desfaz tudo
     raise exception '__ggc_rollback__';
@@ -733,7 +734,7 @@ begin
 end $$;
 
 -- ------------------------------------------------ 8. painel de resultados (rollback)
--- apuracao_painel(): quem vê qual ano, ao vivo só para admin, visão de votante do dev.
+-- apuracao_painel(): quem vê qual ano, ao vivo só para admin, visão de votante do dev e foto do cadastro.
 -- Anos fictícios: 2097 publicado, 2098 encerrado sem publicar, 2099 o atual. Tudo é desfeito no fim.
 do $$
 declare
@@ -751,9 +752,9 @@ begin
     assert not exists (select 1 from public.contas where numero = '91'), 'numero 91 ja usado; o teste precisa dele livre';
 
     update public.eleicao set ano = 2099, status = 'aberta' where id = 1;
-    insert into public.contas (email, nome, apelido, numero, role) values
-      ('teste-a@ggc.invalid',   'Teste A',   'A',   '91', 'votante'),
-      ('teste-adm@ggc.invalid', 'Teste Adm', 'Adm', null, 'admin');
+    insert into public.contas (email, nome, apelido, numero, role, foto_url) values
+      ('teste-a@ggc.invalid',   'Teste A',   'A',   '91', 'votante', 'https://teste.invalid/contas/a-mini.webp'),
+      ('teste-adm@ggc.invalid', 'Teste Adm', 'Adm', null, 'admin',   null);
     -- v_sem entra no auth sem conta no GGC
     insert into auth.users (id, email) values
       (v_a, 'teste-a@ggc.invalid'), (v_adm, 'teste-adm@ggc.invalid'), (v_sem, 'teste-sem@ggc.invalid');
@@ -765,9 +766,10 @@ begin
       (2099, v_cat, v_id_a, 'nominal'), (2099, v_cat, v_id_a, 'nominal');
     insert into public.comparecimento (ano, user_id) values (2099, v_a);
     insert into public.edicoes (ano, eleitores, votaram, publicada_em) values (2097, 10, 9, now()), (2098, 11, 8, null);
-    insert into public.apuracoes (ano, categoria_ordem, categoria_titulo, principal, tipo, numero, nome, votos) values
-      (2097, 1, 'Categoria 2097', true, 'nominal', '91', 'Teste A', 5),
-      (2098, 1, 'Categoria 2098', true, 'nominal', '91', 'Teste A', 7);
+    -- 2098 sem conta_id: como se a conta tivesse sido removida depois
+    insert into public.apuracoes (ano, categoria_ordem, categoria_titulo, principal, tipo, numero, nome, conta_id, votos) values
+      (2097, 1, 'Categoria 2097', true, 'nominal', '91', 'Teste A', v_id_a, 5),
+      (2098, 1, 'Categoria 2098', true, 'nominal', '91', 'Teste A', null,   7);
     insert into public.vencedores_ggc (ano, conta_id, nome) values (2097, v_id_a, 'Teste A');
 
     -- ---- votante A, votação aberta: cai no último ano publicado
@@ -779,6 +781,8 @@ begin
       format('votante com a votação aberta deveria cair em 2097: %s', v_p->>'modo');
     assert v_p->>'vencedor' = 'Teste A' and jsonb_array_length(v_p->'linhas') = 1
        and (v_p->>'votaram')::int = 9 and v_p->>'publicada_em' is not null, 'dados de 2097 incompletos';
+    assert v_p->'linhas'->0->>'foto_url' = 'https://teste.invalid/contas/a-mini.webp',
+      'a foto do resultado congelado deveria vir do cadastro';
     assert not (v_p->'anos' @> '[2098]' or v_p->'anos' @> '[2099]'), 'votante vê ano não publicado na lista';
     v_p := public.apuracao_painel(2098);
     assert (v_p->>'ano_sel')::int = 2097, 'votante abriu a edição 2098, que não foi publicada';
@@ -800,6 +804,8 @@ begin
     v_p := public.apuracao_painel(2098);
     assert v_p->>'modo' = 'congelado' and (v_p->>'ano_sel')::int = 2098 and v_p->>'publicada_em' is null
        and (v_p->'linhas'->0->>'votos')::int = 7, 'admin deveria ver 2098 encerrado sem publicar';
+    assert v_p->'linhas'->0->>'foto_url' is null and v_p->'linhas'->0->>'nome' = 'Teste A',
+      'conta removida: nome do ano e sem foto';
     v_p := public.apuracao_painel(null, true);
     assert (v_p->>'ano_sel')::int = 2097 and not v_p->'anos' @> '[2098]', 'visão de votante deveria responder como votante';
 
