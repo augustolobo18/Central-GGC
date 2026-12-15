@@ -158,7 +158,8 @@
    inicio.html?estado=fechada | aberta | votou | encerrada
    ===================================================================== */
 
-const URL_URNA = 'boas-vindas.html';   // boas-vindas do admin; sem texto, ela segue direto para a urna
+// "Começar a votar": com recado do admin passa pelas boas-vindas; sem recado, vai direto para a urna
+const destinoVotar = () => (estado.boasVindas ? 'boas-vindas.html' : 'urna-eletronica.html');
 const MODO_TESTE = !window.sb;
 
 const api = MODO_TESTE ? {
@@ -173,7 +174,7 @@ const api = MODO_TESTE ? {
   async sair() {},
 } : {
   async eleicao() {
-    const { data, error } = await sb.from('eleicao').select('ano, status').eq('id', 1).single();
+    const { data, error } = await sb.from('eleicao').select('ano, status, boas_vindas_titulo, boas_vindas_texto').eq('id', 1).single();
     if (error) throw error;
     return data;
   },
@@ -239,7 +240,7 @@ const ESTADOS = {
   },
 };
 
-const estado = { status: 'fechada', votou: false, ano: null };
+const estado = { status: 'fechada', votou: false, ano: null, boasVindas: false };
 const $ = (id) => document.getElementById(id);
 
 function render() {
@@ -259,6 +260,7 @@ function render() {
   $('dica').textContent = e.dica;
 
   $('btn-votar').hidden = !aberta;
+  $('btn-votar').href = destinoVotar();
   $('btn-ver-resultados').hidden = !publicada;
   $('btn-bloqueado').hidden = aberta || publicada;
   // sempre dá para entrar nos resultados; sem nada publicado, a tela avisa
@@ -273,11 +275,10 @@ function render() {
 
 async function atualizarEstado() {
   const [el, votou] = await Promise.all([api.eleicao(), api.jaVotou()]);
-  Object.assign(estado, { status: el.status, ano: el.ano, votou });
+  Object.assign(estado, { status: el.status, ano: el.ano, votou, boasVindas: !!(el.boas_vindas_titulo || el.boas_vindas_texto) });
 }
 
 (async function iniciar() {
-  $('btn-votar').href = URL_URNA;
   let usuario = { nome: '', apelido: '' };
   if (!MODO_TESTE) {
     const s = await GGC.exigirSessao();   // qualquer role logada

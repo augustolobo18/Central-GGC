@@ -361,7 +361,10 @@ function render(r) {
   estado.eleicao = r.eleicao;
 
   $('qtd-categorias').textContent = r.categorias;
-  $('qtd-boas-vindas').textContent = (r.eleicao.boas_vindas_titulo || r.eleicao.boas_vindas_texto) ? 'Ativo' : 'Vazio';
+  const temBoasVindas = !!(r.eleicao.boas_vindas_titulo || r.eleicao.boas_vindas_texto);
+  $('qtd-boas-vindas').textContent = temBoasVindas ? 'Ativo' : 'Vazio';
+  // card da urna: sem recado, vai direto para a urna (sem passar pela boas-vindas só para redirecionar)
+  document.querySelector('.cartao.urna').href = temBoasVindas ? 'boas-vindas.html' : 'urna-eletronica.html';
   // prévia da apuração: números só com a votação aberta ou encerrada
   if (status === 'fechada') {
     $('ap-sub').textContent = `A votação de ${ano} ainda não abriu.`;
