@@ -31,6 +31,7 @@
 
 - O `vercel.json` põe cache de 1 ano em `js/`, `css/` e `assets/`. O navegador só busca de novo quando o endereço muda, por isso todo arquivo de `js/` e `css/` é carregado com `?v=N`. Mudou o arquivo e esqueceu de subir o `?v=` em todas as páginas que o carregam? Quem já abriu o site continua com a versão velha.
 - Arquivo de `assets/` que mudar ganha nome novo (ou `?v=` em quem o usa).
+- Fotos dos participantes: `admin-contas.html` reduz no aparelho antes de enviar (menor lado de 384 px, WebP, nome terminando em `-mini.webp`, cache de 1 ano). Não envie a foto original para o Storage.
 
 ## Peças compartilhadas
 

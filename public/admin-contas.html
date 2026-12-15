@@ -72,6 +72,8 @@
   input.campo{height:46px}
   .info.aviso{background:var(--st-rascunho-fundo);border-color:var(--st-aviso-borda)}
   .info[hidden]{display:none}
+  #aviso-fotos{align-items:center;flex-wrap:wrap}
+  #aviso-fotos span{flex:1 1 220px}
   img.avatar{object-fit:cover;background:var(--card)}
   .apelido{font-size:13px;color:var(--muted);white-space:nowrap}
   .selo-dev{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:999px;background:var(--btn-escuro);color:var(--btn-escuro-texto);font-size:13px;font-weight:700}
@@ -151,6 +153,13 @@
     <div class="info aviso" id="aviso-aberta" hidden>
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke:var(--st-rascunho-texto)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>
       <span><strong>Votação aberta.</strong> Números e remoções ficam travados até o encerramento. Nome, apelido e foto continuam editáveis.</span>
+    </div>
+
+    <!-- fotos enviadas antes da redução automática: um clique reduz todas (some quando não sobra nenhuma) -->
+    <div class="info aviso" id="aviso-fotos" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke:var(--st-rascunho-texto)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+      <span id="texto-fotos"></span>
+      <button class="btn btn-claro" type="button" id="btn-otimizar-fotos">Otimizar fotos</button>
     </div>
 
     <section class="card" aria-label="Lista de participantes">
@@ -279,7 +288,9 @@
    Quem tem número é candidato em todas as categorias. "Ativo" = user_id preenchido.
    Todas as travas abaixo (dev, si mesmo, último admin, votação aberta) também valem no banco
    (trigger proteger_contas); aqui só avisamos antes.
-   Fotos: bucket público "fotos", caminho contas/<id>-<timestamp>.<ext>.
+   Fotos: bucket público "fotos", caminho contas/<id>-<timestamp>-mini.webp. A foto é reduzida no
+   aparelho antes de enviar (reduzirFoto): o menor lado fica com até 384 px, em WebP, com cache de 1 ano.
+   Fotos antigas, sem o "-mini", aparecem no aviso "Otimizar fotos", que reduz todas de uma vez.
    ===================================================================== */
 
 const BUCKET = 'fotos';
@@ -311,10 +322,11 @@ const api = {
     const { error } = await sb.rpc('remover_conta', { p_id: id });
     if (error) throw error;
   },
-  async enviarFoto(arquivo, id) {
-    const ext = ((arquivo.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5)) || 'jpg';
-    const caminho = `contas/${id}-${Date.now()}.${ext}`;
-    const { error } = await sb.storage.from(BUCKET).upload(caminho, arquivo, { contentType: arquivo.type || undefined });
+  // foto já reduzida (reduzirFoto): o nome é único, então o cache pode durar 1 ano
+  async enviarFoto(foto, id) {
+    const ext = foto.type === 'image/webp' ? 'webp' : 'png';
+    const caminho = `contas/${id}-${Date.now()}-mini.${ext}`;
+    const { error } = await sb.storage.from(BUCKET).upload(caminho, foto, { contentType: foto.type, cacheControl: '31536000' });
     if (error) throw error;
     return { caminho, url: sb.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl };
   },
@@ -329,9 +341,10 @@ const api = {
 const PAPEIS = [['votante', 'Votante'], ['admin', 'Admin']];
 const FILTROS = [['todas', 'Todas'], ['admin', 'Admins'], ['votante', 'Votantes'], ['pendente', 'Aguardando'], ['semnumero', 'Sem número']];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FOTO_MAX_MB = 5;
+const FOTO_MAX_MB = 20;   // do arquivo escolhido; o que vai para o Storage é a versão reduzida
+const FOTO_LADO = 384;    // menor lado da foto reduzida (a maior na tela tem 168 px: sobra para tela de alta densidade)
 const AJUDA_NUMERO = 'Dois dígitos, como na urna. Sem número, a pessoa só vota e não aparece como candidata.';
-const AJUDA_FOTO = 'No celular abre a galeria ou a câmera. JPG, PNG ou WEBP de até 5 MB.';
+const AJUDA_FOTO = 'No celular abre a galeria ou a câmera. JPG, PNG ou WEBP de até 20 MB; a foto é reduzida antes de enviar.';
 
 const estado = {
   euId: '',
@@ -360,6 +373,39 @@ function avatarLinha(c) {
 }
 const avatarModal = (foto, nome, numero, classe) => GGC.avatarHtml({ foto_url: foto, nome, numero }, classe);
 
+/* ---------------- foto reduzida ---------------- */
+async function decodificarFoto(blob) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(blob); } catch (e) { /* tenta pelo <img> */ }
+  }
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+// -> Blob WebP com o menor lado em até FOTO_LADO px (navegador sem WebP devolve PNG)
+async function reduzirFoto(blob) {
+  const img = await decodificarFoto(blob);
+  const escala = Math.min(1, FOTO_LADO / Math.min(img.width, img.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.width * escala));
+  canvas.height = Math.max(1, Math.round(img.height * escala));
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  if (img.close) img.close();
+  const reduzida = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.85));
+  if (!reduzida) throw new Error('Não deu para reduzir a foto');
+  return reduzida;
+}
+const fotoReduzida = (url) => /-mini\.(webp|png)$/.test(String(url || '').split('?')[0]);
+const fotosPesadas = () => estado.contas.filter((c) => c.foto_url && !fotoReduzida(c.foto_url));
+
 let ultimoFoco = null;
 
 /* ---------------- aviso ---------------- */
@@ -387,6 +433,11 @@ function render() {
 
   $('resumo').textContent = `${total} participantes · ${candidatos} candidatos · ${pendentes} aguardando cadastro · ${admins} ${admins === 1 ? 'admin' : 'admins'}`;
   $('aviso-aberta').hidden = !aberta();
+  const pesadas = fotosPesadas().length;
+  $('aviso-fotos').hidden = !pesadas;
+  $('texto-fotos').innerHTML = pesadas === 1
+    ? '<strong>1 foto está pesada.</strong> Ela foi enviada antes da redução automática e deixa as telas mais lentas.'
+    : `<strong>${pesadas} fotos estão pesadas.</strong> Elas foram enviadas antes da redução automática e deixam as telas mais lentas.`;
 
   $('filtros').innerHTML = FILTROS.map(([id, rotulo]) =>
     `<button class="seg" type="button" data-filtro="${id}" aria-pressed="${estado.filtro === id}">${rotulo} <span class="qtd">${contagem[id]}</span></button>`
@@ -609,7 +660,8 @@ function renderTelaPrevia(f) {
     ${instrucoes}`;
 }
 
-function escolherFoto(input) {
+// a foto já é reduzida aqui: a prévia mostra exatamente o que vai para o Storage
+async function escolherFoto(input) {
   const arquivo = input.files && input.files[0];
   input.value = '';
   const f = estado.form;
@@ -617,10 +669,53 @@ function escolherFoto(input) {
   if (!arquivo.type.startsWith('image/')) return setErroFoto('Esse arquivo não é uma imagem.');
   if (arquivo.size > FOTO_MAX_MB * 1024 * 1024) return setErroFoto(`A foto passa de ${FOTO_MAX_MB} MB.`);
   setErroFoto('');
+  f.reduzindo = true;
+  let reduzida;
+  try {
+    reduzida = await reduzirFoto(arquivo);
+  } catch (e) {
+    console.error(e);
+    return setErroFoto('Não deu para ler essa foto. Tente outra em JPG, PNG ou WEBP.');
+  } finally {
+    f.reduzindo = false;
+  }
+  if (estado.form !== f) return;   // o formulário fechou enquanto reduzia
   if (f.fotoArquivo) URL.revokeObjectURL(f.fotoPrevia);
-  f.fotoArquivo = arquivo;
-  f.fotoPrevia = URL.createObjectURL(arquivo);
+  f.fotoArquivo = reduzida;
+  f.fotoPrevia = URL.createObjectURL(reduzida);
   renderForm();
+}
+
+// reduz as fotos enviadas antes da redução automática; a original fica no Storage (não é apagada)
+async function otimizarFotos() {
+  const lista = fotosPesadas();
+  if (estado.ocupado || !lista.length) return;
+  estado.ocupado = true;
+  const b = $('btn-otimizar-fotos');
+  b.disabled = true;
+  let feitas = 0, falhas = 0;
+  for (const c of lista) {
+    b.textContent = `Otimizando ${feitas + falhas + 1} de ${lista.length}…`;
+    let enviada = null;
+    try {
+      const r = await fetch(c.foto_url);
+      if (!r.ok) throw new Error(`Foto de ${nomeDe(c)}: HTTP ${r.status}`);
+      enviada = await api.enviarFoto(await reduzirFoto(await r.blob()), c.id);
+      const salvo = await api.atualizar(c.id, { foto_url: enviada.url });
+      estado.contas = estado.contas.map((x) => x.id === c.id ? salvo : x);
+      feitas++;
+    } catch (e) {
+      console.error(e);
+      if (enviada) api.apagarFoto(enviada.url);
+      falhas++;
+    }
+  }
+  estado.ocupado = false;
+  b.disabled = false;
+  b.textContent = 'Otimizar fotos';
+  render();
+  if (falhas) GGC.avisar(`${feitas} otimizadas, ${falhas} não deram certo. Tente de novo.`, { erro: true });
+  else GGC.avisar(feitas === 1 ? '1 foto otimizada.' : `${feitas} fotos otimizadas.`);
 }
 
 function validar(f) {
@@ -642,7 +737,7 @@ function validar(f) {
 
 async function salvar() {
   const f = estado.form;
-  if (!f || estado.ocupado || !validar(f)) return;
+  if (!f || estado.ocupado || f.reduzindo || !validar(f)) return;
   estado.ocupado = true;
   $('btn-salvar').disabled = true;
   let enviada = null;
@@ -721,6 +816,7 @@ $('btn-adicionar').addEventListener('click', () => abrirForm(null));
 $('busca').addEventListener('input', (e) => { estado.busca = e.target.value; render(); });
 $('form').addEventListener('submit', (e) => { e.preventDefault(); salvar(); });
 $('btn-confirmar-remocao').addEventListener('click', confirmarRemocao);
+$('btn-otimizar-fotos').addEventListener('click', otimizarFotos);
 
 $('campo-email').addEventListener('input', (e) => { estado.form.email = e.target.value.trim().toLowerCase(); setErroEmail(''); });
 $('campo-numero').addEventListener('input', (e) => {
