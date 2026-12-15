@@ -241,87 +241,77 @@
 
 <script>
 /* =====================================================================
-   APURAÇÃO (só admin e dev)
+   RESULTADOS (admin vê tudo; votante, só os anos com resultado publicado)
 
-   Ano atual  -> ao vivo: view "apuracao" (categoria_id, conta_id, tipo, votos) + categorias + contas
-                 + rpc qtd_que_votaram(). Recarrega por Realtime (comparecimento/eleicao) e a cada 15 s.
-   Anos antigos -> resultado congelado: tabelas "apuracoes" + "edicoes" (nome, apelido, número, foto e
-                 título da categoria foram copiados no encerramento, então não mudam se o cadastro mudar).
+   Uma chamada só: rpc apuracao_painel(p_ano, p_como_votante) decide qual ano mostrar (o banco
+   aplica quem vê o quê) e já traz os dados dele (supabase/19_apuracao_painel.sql).
+   Ano atual aberto -> ao vivo, contado dos votos (só admin). Recarrega por Realtime
+                       (comparecimento/eleicao) e a cada 15 s.
+   Anos encerrados  -> resultado congelado: tabelas "apuracoes" + "edicoes" (nome, apelido, número,
+                       foto e título da categoria foram copiados no encerramento, então não mudam
+                       se o cadastro mudar).
    A categoria principal (GGC Of The Year) é a que tem principal = true.
    ===================================================================== */
 
 const SEM_NOME = { id: 'removido', numero: '', nome: 'Participante removido', apelido: '', foto_url: null };
 
 const api = {
-  // ano e status atuais + anos já encerrados (decide o que a tela mostra).
-  // Votante só recebe (RLS) as edições com resultado publicado.
-  async situacao() {
-    const [el, edicoes] = await Promise.all([
-      sb.from('eleicao').select('ano, status').eq('id', 1).single(),
-      sb.from('edicoes').select('ano, publicada_em').order('ano', { ascending: false }),
-    ]);
-    for (const r of [el, edicoes]) if (r.error) throw r.error;
-    return { ano: el.data.ano, status: el.data.status, anos: edicoes.data.map((e) => e.ano) };
+  // anoSel: 'atual' ou o ano escolhido. Na visão de votante do dev, o banco responde como para votante.
+  async painel(anoSel) {
+    const { data, error } = await sb.rpc('apuracao_painel', {
+      p_ano: anoSel === 'atual' ? null : Number(anoSel),
+      p_como_votante: !estado.admin,
+    });
+    if (error) throw error;
+    return data;
   },
+};
 
-  async aoVivo(sit) {
-    const [cats, cands, apur, eleitores, votaram] = await Promise.all([
-      sb.from('categorias').select('id, titulo, principal, ordem').order('ordem'),
-      sb.from('contas').select('id, nome, apelido, numero, foto_url'),
-      sb.from('apuracao').select('categoria_id, conta_id, tipo, votos'),
-      sb.from('contas').select('id', { count: 'exact', head: true }).not('user_id', 'is', null),
-      sb.rpc('qtd_que_votaram'),
-    ]);
-    for (const r of [cats, cands, apur, eleitores, votaram]) if (r.error) throw r.error;
-    const porId = new Map(cands.data.map((c) => [c.id, c]));
-    return {
-      ano: sit.ano,
-      status: sit.status,
-      aoVivo: sit.status === 'aberta',
-      categorias: cats.data,
-      apuracao: apur.data.filter((a) => a.categoria_id).map((a) => ({
-        categoria_id: a.categoria_id, tipo: a.tipo, votos: a.votos,
-        candidato: a.tipo === 'nominal' ? (porId.get(a.conta_id) || SEM_NOME) : null,
-      })),
-      eleitores: eleitores.count || 0,
-      votaram: votaram.data || 0,
-    };
-  },
+// resposta do painel -> o que a tela desenha (mesmo formato no ao vivo e no congelado)
+function dadosDoPainel(p) {
+  if (p.modo === 'sem_publicados') return { ano: p.ano, status: p.status, naoAbriu: true, semPublicados: true, aoVivo: false };
+  if (p.modo === 'fechada') return { ano: p.ano, status: p.status, naoAbriu: true, aoVivo: false };
 
-  async congelado(ano) {
-    const [ed, ap, venc] = await Promise.all([
-      sb.from('edicoes').select('ano, eleitores, votaram, encerrada_em, publicada_em').eq('ano', ano).single(),
-      sb.from('apuracoes').select('categoria_ordem, categoria_titulo, principal, multipla, tipo, numero, nome, apelido, foto_url, votos').eq('ano', ano),
-      // vencedor oficial do GGC Of The Year (no empate, o escolhido pelo dev). Votante só lê de ano publicado.
-      sb.from('vencedores_ggc').select('nome').eq('ano', ano).maybeSingle(),
-    ]);
-    if (ed.error) throw ed.error;
-    if (ap.error) throw ap.error;
-    if (venc.error) throw venc.error;
+  if (p.modo === 'congelado') {
     const cats = new Map();
     const chave = (a) => `${a.categoria_ordem}|${a.categoria_titulo}`;
-    for (const a of ap.data) {
+    for (const a of p.linhas) {
       if (!cats.has(chave(a))) cats.set(chave(a), { id: chave(a), titulo: a.categoria_titulo, principal: a.principal, multipla: !!a.multipla, ordem: a.categoria_ordem });
     }
     return {
-      ano,
+      ano: p.ano,
       status: 'encerrada',
       aoVivo: false,
-      encerradaEm: ed.data.encerrada_em,
-      publicadaEm: ed.data.publicada_em,
+      encerradaEm: p.encerrada_em,
+      publicadaEm: p.publicada_em,
       categorias: [...cats.values()].sort((a, b) => a.ordem - b.ordem),
-      apuracao: ap.data.map((a) => ({
+      apuracao: p.linhas.map((a) => ({
         categoria_id: chave(a), tipo: a.tipo, votos: a.votos,
         candidato: a.tipo === 'nominal'
           ? { id: `${a.numero}|${a.nome}`, numero: a.numero || '', nome: a.nome || SEM_NOME.nome, apelido: a.apelido || '', foto_url: a.foto_url }
           : null,
       })),
-      eleitores: ed.data.eleitores,
-      votaram: ed.data.votaram,
-      vencedorPrincipal: venc.data ? venc.data.nome : null,
+      eleitores: p.eleitores,
+      votaram: p.votaram,
+      vencedorPrincipal: p.vencedor,
     };
-  },
-};
+  }
+
+  // ao vivo: conta removida depois do voto vem sem nome
+  return {
+    ano: p.ano,
+    status: p.status,
+    aoVivo: p.status === 'aberta',
+    categorias: p.categorias,
+    apuracao: p.linhas.map((a) => ({
+      categoria_id: a.categoria_id, tipo: a.tipo, votos: a.votos,
+      candidato: a.tipo !== 'nominal' ? null
+        : a.nome ? { id: a.conta_id, nome: a.nome, apelido: a.apelido, numero: a.numero, foto_url: a.foto_url } : SEM_NOME,
+    })),
+    eleitores: p.eleitores,
+    votaram: p.votaram,
+  };
+}
 
 /* ===================================================================== */
 
@@ -567,29 +557,13 @@ async function recarregar() {
   $('btn-atualizar').classList.add('girando');
   $('atualizado').textContent = 'Atualizando…';
   try {
-    const sit = await api.situacao();
-    estado.anoAtual = sit.ano;
-    estado.statusAtual = sit.status;
-    estado.anos = sit.anos;
-    if (estado.anoSel !== 'atual' && !sit.anos.includes(Number(estado.anoSel))) estado.anoSel = 'atual';
-
-    // votante: ano atual não publicado fica bloqueado -> cai no ano publicado mais recente
-    if (!atualLiberado() && estado.anoSel === 'atual') {
-      const anteriores = sit.anos.filter((a) => a !== sit.ano).sort((a, b) => b - a);
-      if (anteriores.length) estado.anoSel = String(anteriores[0]);
-    }
-
-    if (estado.anoSel !== 'atual') {
-      estado.dados = await api.congelado(Number(estado.anoSel));
-    } else if (!atualLiberado()) {
-      estado.dados = { ano: sit.ano, status: sit.status, naoAbriu: true, semPublicados: true, aoVivo: false };
-    } else if (sit.status === 'fechada') {
-      estado.dados = { ano: sit.ano, status: sit.status, naoAbriu: true, aoVivo: false };
-    } else if ((sit.status === 'encerrada' || sit.status === 'publicada') && sit.anos.includes(sit.ano)) {
-      estado.dados = await api.congelado(sit.ano);   // resultado final congelado no encerramento
-    } else {
-      estado.dados = await api.aoVivo(sit);          // aberta (ao vivo, só admin)
-    }
+    const p = await api.painel(estado.anoSel);
+    estado.anoAtual = p.ano_atual;
+    estado.statusAtual = p.status;
+    estado.anos = p.anos;
+    // o banco pode trocar o ano pedido (ano fora da lista, ou votante sem o atual liberado)
+    estado.anoSel = p.ano_sel == null ? 'atual' : String(p.ano_sel);
+    estado.dados = dadosDoPainel(p);
     renderAnos();
     render();
     legenda(estado.dados);
