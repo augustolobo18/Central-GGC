@@ -159,6 +159,7 @@
    - Competição que já tem palpites não se exclui (o banco recusa com a mensagem certa):
      desative em vez de excluir, para os anos anteriores continuarem com ela.
    - Nome repetido (sem diferenciar maiúsculas) o banco também recusa.
+   - O aviso "Bolão aberto" usa o aberto/ano_atual do futebol_painel: a regra de data fica só no banco.
    ===================================================================== */
 
 const COLUNAS = 'id, ordem, nome, descricao, ativa';
@@ -183,6 +184,12 @@ const api = {
     if (error) throw error;
     if (!data || !data.length) throw new Error('Sem permissão para excluir esta competição.');
   },
+  // o bolão está aberto agora? (a regra de janeiro é do banco)
+  async janela() {
+    const { data, error } = await sb.rpc('futebol_painel');
+    if (error) throw error;
+    return { aberto: !!data.aberto, ano: data.ano_atual };
+  },
 };
 
 const estado = {
@@ -191,19 +198,12 @@ const estado = {
   form: null,        // { modo: 'novo'|'editar', id, nome, descricao, ativa }
   excluindo: null,
   ocupado: false,
+  bolao: { aberto: false, ano: null },
 };
 
 const $ = (id) => document.getElementById(id);
 const esc = GGC.esc;
 const limpar = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-
-// Bolão aberto = janeiro no horário de Brasília (o banco é quem decide de verdade)
-function mesBrasilia() {
-  return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', month: 'numeric' }).format(new Date()));
-}
-function anoBrasilia() {
-  return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric' }).format(new Date()));
-}
 
 let ultimoFoco = null;
 
@@ -224,9 +224,9 @@ function renderLista() {
 
   $('resumo').textContent = `${todas.length} ${todas.length === 1 ? 'competição' : 'competições'} · ${ativas} no bolão`;
 
-  const aberto = mesBrasilia() === 1;
+  const aberto = estado.bolao.aberto;
   $('aviso-aberto').hidden = !aberto;
-  $('aviso-aberto-texto').innerHTML = `<strong>Bolão de ${anoBrasilia()} aberto.</strong> Mudanças aparecem na hora para quem está palpitando. ` +
+  $('aviso-aberto-texto').innerHTML = `<strong>Bolão de ${estado.bolao.ano} aberto.</strong> Mudanças aparecem na hora para quem está palpitando. ` +
     'Desativar uma competição tira ela do bolão, mas os palpites já feitos continuam guardados.';
 
   if (!lista.length) {
@@ -427,8 +427,10 @@ $('btn-confirmar-exclusao').addEventListener('click', confirmarExclusao);
 /* ---------------- início ---------------- */
 (async function iniciar() {
   await GGC.exigirSessao({ roles: ['admin', 'dev'], fora: 'futebol.html' });
+  // sem resposta da janela, o aviso de bolão aberto só não aparece
+  const janela = api.janela().then((j) => { estado.bolao = j; }).catch((e) => console.error(e));
   try {
-    await recarregar();
+    await Promise.all([recarregar(), janela]);
   } catch (e) {
     console.error(e);
     GGC.avisar('Não deu para carregar as competições.', true);

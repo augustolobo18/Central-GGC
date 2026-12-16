@@ -288,7 +288,8 @@
                        preenche tudo e salva num botão só.
    - Com o bolão aberto, o palpite dos outros é secreto: aparece só quem já palpitou.
    - Campeão vazio apaga o palpite daquela competição.
-   - Cada membro aparece com uma camisa e o número da urna (rpc candidatos_urna); sem número, a inicial.
+   - Cada membro aparece com uma camisa e o número da urna (vem no futebol_painel); sem número, a inicial.
+   - As datas (aberto em janeiro, dias que faltam) vêm do banco; a tela não calcula nada de data.
    - Admin e dev veem o botão do troféu (admin-futebol.html), o cadastro das competições.
    ===================================================================== */
 
@@ -313,7 +314,6 @@ const estado = {
   enviando: false,
 };
 let eAdmin = false;
-const numeros = new Map();   // conta_id -> número da urna (rpc candidatos_urna + o da própria conta)
 
 /* ---------------- ajudas ---------------- */
 const comps = () => (estado.painel ? estado.painel.competicoes : []);
@@ -332,11 +332,6 @@ function el(tag, cls, texto) {
   if (texto != null) e.textContent = texto;
   return e;
 }
-// dia de hoje em Brasília (para contar quantos dias faltam em janeiro)
-function hojeBrasilia() {
-  const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
-  return { mes: Number(f.find((x) => x.type === 'month').value), dia: Number(f.find((x) => x.type === 'day').value) };
-}
 
 
 // camisa amarela com o número da urna; sem número, a inicial
@@ -344,7 +339,7 @@ function camisa(p) {
   const c = el('span', 'camisa');
   c.setAttribute('aria-hidden', 'true');
   c.innerHTML = SVG_CAMISA;
-  c.appendChild(el('b', '', numeros.get(p.conta_id) || (nomeCurto(p)[0] || '?').toUpperCase()));
+  c.appendChild(el('b', '', p.numero || (nomeCurto(p)[0] || '?').toUpperCase()));
   return c;
 }
 
@@ -397,12 +392,11 @@ function renderFaixa(p) {
   $('faixa-titulo').textContent = titulo;
   $('faixa-sub').textContent = sub;
 
-  // dias que faltam (contando hoje), só com o bolão aberto e hoje em janeiro
-  const hoje = hojeBrasilia();
-  const mostrarDias = aberta && hoje.mes === 1;
+  // dias que faltam (contando hoje), só com o bolão aberto
+  const faltam = p.dias_restantes;
+  const mostrarDias = aberta && faltam > 0;
   $('faixa-dias').hidden = !mostrarDias;
   if (mostrarDias) {
-    const faltam = 31 - hoje.dia + 1;
     $('dias-num').textContent = faltam === 1 ? 'Hoje' : String(faltam);
     $('dias-rotulo').textContent = faltam === 1 ? 'último dia' : 'dias';
   }
@@ -781,15 +775,9 @@ window.addEventListener('beforeunload', (e) => {
   eAdmin = conta.role === 'admin' || conta.role === 'dev';
   $('btn-admin').hidden = !eAdmin;
   if (location.hash === '#meus') estado.visao = 'meus';
-  if (conta.numero) numeros.set(conta.id, conta.numero);
-  // números da urna (a função não devolve a própria conta; essa vem da sessão). Se falhar, a camisa mostra a inicial.
-  const numerosUrna = sb.rpc('candidatos_urna').then(({ data }) => {
-    (data || []).forEach((c) => { if (c.numero) numeros.set(c.id, c.numero); });
-  }).catch((e) => console.error(e));
 
   try {
-    await Promise.all([carregar(), numerosUrna]);
-    render();
+    await carregar();
   } catch (e) {
     console.error(e);
     $('faixa-titulo').textContent = 'Não deu para carregar o bolão.';

@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-21; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-22; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -307,7 +307,7 @@ do $$
 declare
   v_a   uuid := gen_random_uuid();
   v_b   uuid := gen_random_uuid();
-  v_ano int  := public.cerveja_ano_atual();
+  v_ano int  := public.ano_brasilia();
   v_p   jsonb;
   v_ok  boolean;
 begin
@@ -402,7 +402,7 @@ do $$
 begin
   assert not has_function_privilege('anon', 'public.registrar_cerveja(int)', 'execute'), 'anon executa registrar_cerveja';
   assert not has_function_privilege('anon', 'public.cervejas_painel(int)', 'execute'), 'anon executa cervejas_painel';
-  assert not has_function_privilege('authenticated', 'public.cerveja_ano_atual()', 'execute'), 'authenticated executa cerveja_ano_atual';
+  assert not has_function_privilege('authenticated', 'public.ano_brasilia()', 'execute'), 'authenticated executa ano_brasilia';
   assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';
 end $$;
 
@@ -592,7 +592,7 @@ declare
   v_a    uuid := gen_random_uuid();
   v_b    uuid := gen_random_uuid();
   v_adm  uuid := gen_random_uuid();
-  v_ano  int  := public.futebol_ano_atual();
+  v_ano  int  := public.ano_brasilia();
   v_c1   bigint;
   v_c2   bigint;
   v_p    jsonb;
@@ -960,6 +960,87 @@ begin
   assert not has_function_privilege('anon', 'public.awards_inicio()', 'execute'), 'anon executa awards_inicio';
   assert not has_function_privilege('anon', 'public.urna_painel()', 'execute'), 'anon executa urna_painel';
   assert not has_function_privilege('anon', 'public.admin_menu_painel()', 'execute'), 'anon executa admin_menu_painel';
+end $$;
+
+-- ------------------------------------------------ 10. menu, datas e número no bolão (rollback)
+-- menu_painel() junta o total de cervejas e o bolão aberto; futebol_painel() traz o número da urna
+-- e os dias que faltam; as datas saem de hoje_brasilia() e ano_brasilia(). A janela do bolão é
+-- forçada trocando futebol_aberto() dentro da transação; tudo é desfeito no fim.
+do $$
+declare
+  v_a    uuid := gen_random_uuid();
+  v_sem  uuid := gen_random_uuid();
+  v_ano  int  := public.ano_brasilia();
+  v_dias int  := make_date(public.ano_brasilia(), 2, 1) - public.hoje_brasilia();
+  v_c    bigint;
+  v_p    jsonb;
+  v_m    jsonb;
+  v_ok   boolean;
+begin
+  begin
+    assert public.hoje_brasilia() = (now() at time zone 'America/Sao_Paulo')::date, 'hoje_brasilia() fora do horário de Brasília';
+    assert v_ano = extract(year from now() at time zone 'America/Sao_Paulo')::int, 'ano_brasilia() fora do horário de Brasília';
+    assert not exists (select 1 from public.contas where numero = '93'), 'numero 93 ja usado; o teste precisa dele livre';
+    insert into public.contas (email, nome, apelido, numero, role) values ('teste-menu-a@ggc.invalid', 'Teste A', 'A', '93', 'votante');
+    insert into auth.users (id, email) values (v_a, 'teste-menu-a@ggc.invalid'), (v_sem, 'teste-menu-sem@ggc.invalid');
+    insert into public.futebol_competicoes (nome, ativa) values ('Copa Teste 10', true) returning id into v_c;
+
+    -- bolão aberto
+    create or replace function public.futebol_aberto()
+    returns boolean language sql stable set search_path = '' as $f$ select true $f$;
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    set local role authenticated;
+    v_m := public.menu_painel();
+    assert (v_m->>'bolao_aberto')::boolean, 'menu_painel: deveria dizer que o bolão está aberto';
+    assert v_m->'cervejas_total' = public.cervejas_painel(null)->'total' and (v_m->>'cervejas_ano')::int = v_ano,
+      format('menu_painel: total de cervejas diferente do cervejas_painel: %s', v_m);
+    perform public.futebol_salvar_palpites(jsonb_build_array(jsonb_build_object('competicao_id', v_c, 'campeao', 'Time Teste')));
+    v_p := public.futebol_painel(null);
+    assert (v_p->>'dias_restantes')::int = v_dias, format('dias_restantes com o bolão aberto: %s', v_p->'dias_restantes');
+    assert exists (select 1 from jsonb_array_elements(v_p->'membros') e where e->>'nome' = 'Teste A' and e->>'numero' = '93'),
+      'membro do bolão sem o número da urna';
+    assert exists (select 1 from jsonb_array_elements(v_p->'palpites') e where (e->>'competicao_id')::bigint = v_c and e->>'numero' = '93'),
+      'palpite sem o número da urna';
+
+    -- bolão fechado
+    reset role;
+    create or replace function public.futebol_aberto()
+    returns boolean language sql stable set search_path = '' as $f$ select false $f$;
+    set local role authenticated;
+    assert not (public.menu_painel()->>'bolao_aberto')::boolean, 'menu_painel: deveria dizer que o bolão está fechado';
+    v_p := public.futebol_painel(v_ano);
+    assert v_p->'dias_restantes' = 'null'::jsonb, 'dias_restantes deveria vir null com o bolão fechado';
+    assert exists (select 1 from jsonb_array_elements(v_p->'membros') e where e->>'nome' = 'Teste A' and e->>'numero' = '93'),
+      'membro do ano fechado sem o número da urna';
+
+    -- sem conta no GGC
+    perform set_config('request.jwt.claims', json_build_object('sub', v_sem, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_sem::text, true);
+    v_ok := false;
+    begin perform public.menu_painel(); exception when insufficient_privilege then v_ok := true; end;
+    assert v_ok, 'menu_painel respondeu para quem não tem conta';
+
+    raise exception '__ggc_rollback__';
+  exception
+    when raise_exception then
+      if sqlerrm <> '__ggc_rollback__' then
+        raise;
+      end if;
+  end;
+
+  reset role;
+  raise notice 'checks do menu e das datas OK (nada persistiu)';
+end $$;
+
+do $$
+begin
+  assert not has_function_privilege('anon', 'public.menu_painel()', 'execute'), 'anon executa menu_painel';
+  assert not has_function_privilege('authenticated', 'public.hoje_brasilia()', 'execute'), 'authenticated executa hoje_brasilia';
+  assert not has_function_privilege('authenticated', 'public.ano_brasilia()', 'execute'), 'authenticated executa ano_brasilia';
+  assert to_regprocedure('public.cerveja_ano_atual()') is null and to_regprocedure('public.futebol_ano_atual()') is null,
+    'as funções de ano antigas ainda existem';
+  assert not exists (select 1 from pg_views where schemaname = 'public' and viewname = 'apuracao'), 'a view apuracao ainda existe';
 end $$;
 
 -- confirma que nada vazou

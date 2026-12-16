@@ -222,7 +222,7 @@
             <h2 class="card-titulo">Bolão</h2>
             <p class="card-texto">Palpite nos campeões do ano. Os palpites valem em janeiro.</p>
           </div>
-          <span class="card-acao">Palpitar
+          <span class="card-acao">Ver palpites
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           </span>
         </a>
@@ -237,16 +237,18 @@
 
    Todos veem os mesmos cards; a única checagem para eles é estar logado
    (sem sessão, exigirSessao manda para o login).
-   - GGC Awards    -> awards.html, que escolhe a tela por papel (votante/admin)
+   - GGC Awards    -> inicio.html (votante) ou admin-menu.html (admin e dev), direto pela role
    - Cervejas      -> cervejas.html
    - Bolão         -> futebol.html (palpites de campeão; aberto em janeiro)
    - Participantes -> admin-contas.html, botão na barra do topo (ao lado de Sair), SÓ para admin e dev
      (a página também barra votante, e o RLS de "contas" é quem barra de verdade)
+   Dados dos cards numa chamada só: rpc menu_painel() (supabase/22_menu_e_datas.sql), com o total de
+   cervejas do ano e se o bolão está aberto. A regra do bolão (janeiro) fica só no banco.
    ===================================================================== */
 
 const $ = (id) => document.getElementById(id);
 
-/* Total de cervejas do ano atual no card (rpc cervejas_painel).
+/* Total de cervejas do ano atual no card.
    Sem dado (erro ao carregar), o número continua escondido. */
 function mostrarTotalCervejas(total, ano) {
   const el = $('total-cervejas');
@@ -256,22 +258,21 @@ function mostrarTotalCervejas(total, ano) {
   el.hidden = !ok;
 }
 
-async function carregarTotalCervejas() {
+/* Selo "Aberto!" e texto do card do bolão (sem resposta do banco, fica "Ver palpites", sem selo) */
+function marcarBolao(aberto) {
+  $('selo-bolao').hidden = !aberto;
+  document.querySelector('.card-bolao .card-acao').firstChild.textContent = aberto ? 'Palpitar ' : 'Ver palpites ';
+}
+
+async function carregarCards() {
   try {
-    const { data, error } = await sb.rpc('cervejas_painel');
+    const { data, error } = await sb.rpc('menu_painel');
     if (error) throw error;
-    mostrarTotalCervejas(data.total, data.ano);
+    mostrarTotalCervejas(data.cervejas_total, data.cervejas_ano);
+    marcarBolao(data.bolao_aberto);
   } catch (e) {
     console.error(e);
   }
-}
-
-/* Selo "Aberto!" e texto do card do bolão: janeiro no horário de Brasília (o banco é quem decide de verdade) */
-function marcarBolao() {
-  const mes = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', month: 'numeric' }).format(new Date()));
-  const aberto = mes === 1;
-  $('selo-bolao').hidden = !aberto;
-  document.querySelector('.card-bolao .card-acao').firstChild.textContent = aberto ? 'Palpitar ' : 'Ver palpites ';
 }
 
 
@@ -279,8 +280,7 @@ function marcarBolao() {
   const { conta } = await GGC.exigirSessao();   // qualquer membro logado, seja qual for o papel
   // o papel já é conhecido aqui: o card vai direto para a tela do Awards, sem passar pelo awards.html
   document.querySelector('.card-awards').href = GGC.destinoPorRole(conta.role);
-  carregarTotalCervejas();
-  marcarBolao();
+  carregarCards();
   $('atalho-participantes').hidden = !(conta.role === 'admin' || conta.role === 'dev');
 })();
 </script>
