@@ -16,8 +16,9 @@
 <script src="js/util.js?v=1"></script>
 <script src="js/auth.js?v=5"></script>
 <script src="js/topo.js?v=2"></script>
-<script src="js/aviso.js?v=2"></script>
-<link rel="stylesheet" href="css/admin.css?v=2">
+<script src="js/aviso.js?v=3"></script>
+<script src="js/modal.js?v=1"></script>
+<link rel="stylesheet" href="css/admin.css?v=3">
 <style>
   .btn{min-height:46px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;
     text-decoration:none;transition:background .15s,transform .06s}
@@ -112,8 +113,8 @@
 </div>
 
 <!-- MODAL: editar sugestão -->
-<div class="fundo-modal" id="modal-form" hidden>
-  <form class="modal" id="form" role="dialog" aria-modal="true" aria-labelledby="titulo-form" novalidate>
+<dialog class="fundo-modal" id="modal-form" aria-labelledby="titulo-form">
+  <form class="modal" id="form" novalidate>
     <div class="modal-topo">
       <h2 id="titulo-form">Editar sugestão</h2>
       <button class="icone" type="button" data-fechar aria-label="Fechar">
@@ -135,11 +136,11 @@
       <button class="btn btn-ok" type="submit" id="btn-salvar">Salvar alterações</button>
     </div>
   </form>
-</div>
+</dialog>
 
 <!-- MODAL: excluir -->
-<div class="fundo-modal" id="modal-excluir" hidden>
-  <div class="modal pequeno" role="alertdialog" aria-modal="true" aria-labelledby="titulo-excluir" aria-describedby="texto-excluir">
+<dialog class="fundo-modal" id="modal-excluir" role="alertdialog" aria-labelledby="titulo-excluir" aria-describedby="texto-excluir">
+  <div class="modal pequeno">
     <h2 id="titulo-excluir">Excluir sugestão?</h2>
     <p id="texto-excluir"></p>
     <div class="modal-rodape">
@@ -147,7 +148,7 @@
       <button class="btn btn-perigo" type="button" id="btn-confirmar-exclusao">Excluir</button>
     </div>
   </div>
-</div>
+</dialog>
 
 
 <script>
@@ -162,7 +163,6 @@
    no mesmo padrão das telas de Categorias e Participantes.
    Os membros mandam em sugestoes.html (rpc sugerir_categoria).
    ===================================================================== */
-
 
 const api = {
   async listar() {
@@ -185,7 +185,6 @@ const api = {
 
 // editando / excluindo: a sugestão aberta no modal de edição ou de confirmação
 const estado = { sugestoes: [], busca: '', ordem: 'recentes', erro: false, ocupado: false, editando: null, excluindo: null };
-let ultimoFoco = null;
 
 const $ = (id) => document.getElementById(id);
 const esc = GGC.esc;
@@ -263,16 +262,17 @@ function render() {
 }
 
 /* ---------------- modais ---------------- */
-function abrirModal(id) {
-  ultimoFoco = document.activeElement;
-  $(id).hidden = false;
+// Cancelar, X, clique no fundo e Esc já fecham (js/modal.js); limparModais roda sempre que um modal fecha
+function abrirModal(id, foco) {
+  GGC.modal.abrir(id, { foco, aoFechar: limparModais });
 }
-function fecharModais() {
-  $('modal-form').hidden = true;
-  $('modal-excluir').hidden = true;
+function fecharModais(foco) {
+  GGC.modal.fechar('modal-form', { foco });
+  GGC.modal.fechar('modal-excluir', { foco });
+}
+function limparModais() {
   estado.editando = null;
   estado.excluindo = null;
-  if (ultimoFoco && document.contains(ultimoFoco)) ultimoFoco.focus();
 }
 
 function setErroTexto(msg) {
@@ -292,8 +292,7 @@ function abrirForm(s) {
   atualizarContador();
   $('ajuda-autor').textContent = s.minha ? '' : `Sugestão de ${s.nome}. Ela continua no nome dessa pessoa.`;
   $('ajuda-autor').hidden = s.minha;
-  abrirModal('modal-form');
-  $('campo-texto').focus();
+  abrirModal('modal-form', $('campo-texto'));
 }
 
 async function salvar() {
@@ -325,8 +324,7 @@ async function salvar() {
 function pedirExclusao(s) {
   estado.excluindo = s;
   $('texto-excluir').innerHTML = `<strong>${esc(s.texto)}</strong> sai da lista de sugestões. Não dá para desfazer.`;
-  abrirModal('modal-excluir');
-  $('btn-confirmar-exclusao').focus();
+  abrirModal('modal-excluir', $('btn-confirmar-exclusao'));
 }
 
 async function confirmarExclusao() {
@@ -337,8 +335,7 @@ async function confirmarExclusao() {
   try {
     await api.apagar(s.id);
     estado.sugestoes = estado.sugestoes.filter((x) => x.id !== s.id);
-    ultimoFoco = $('busca');
-    fecharModais();
+    fecharModais($('busca'));
     render();
     GGC.avisar('Sugestão excluída.');
   } catch (e) {
@@ -357,12 +354,7 @@ document.addEventListener('click', (e) => {
   if (b && !b.disabled) {
     if (b.dataset.editar) { const s = acharSugestao(b.dataset.editar); if (s) abrirForm(s); return; }
     if (b.dataset.excluir) { const s = acharSugestao(b.dataset.excluir); if (s) pedirExclusao(s); return; }
-    if (b.hasAttribute('data-fechar')) { fecharModais(); return; }
   }
-  if (e.target.classList && e.target.classList.contains('fundo-modal')) fecharModais();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && (!$('modal-form').hidden || !$('modal-excluir').hidden)) fecharModais();
 });
 $('campo-texto').addEventListener('input', () => { setErroTexto(''); atualizarContador(); });
 $('form').addEventListener('submit', (e) => { e.preventDefault(); salvar(); });

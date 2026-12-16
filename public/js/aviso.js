@@ -6,7 +6,9 @@
    GGC.esconderAviso()
 
    O visual acompanha a página: nas telas de admin (com [data-ambiente="admin"], ex.: o topo) é o
-   tom do botão escuro do admin; nas telas azuis, o marinho. */
+   tom do botão escuro do admin; nas telas azuis, o marinho.
+   Com um modal de js/modal.js aberto, o aviso entra nele: o modal fica numa camada acima de tudo
+   (z-index não passa por cima) e um erro ao salvar precisa aparecer por cima do formulário. */
 (function () {
   const CSS = `
     .ggc-aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9990;
@@ -69,6 +71,8 @@
     icone.innerHTML = erro ? ERRO : OK;
     texto.textContent = msg;
     botao.hidden = !desfazer;
+    const pai = document.querySelector('dialog.fundo-modal[open]') || document.body;
+    if (caixa.parentNode !== pai) pai.appendChild(caixa);
     caixa.hidden = false;
     timer = setTimeout(esconderAviso, desfazer ? 5000 : erro ? 4500 : 2800);
   }

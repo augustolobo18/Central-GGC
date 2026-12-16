@@ -16,8 +16,9 @@
 <script src="js/util.js?v=1"></script>
 <script src="js/auth.js?v=5"></script>
 <script src="js/topo.js?v=2"></script>
-<script src="js/aviso.js?v=2"></script>
-<link rel="stylesheet" href="css/admin.css?v=2">
+<script src="js/aviso.js?v=3"></script>
+<script src="js/modal.js?v=1"></script>
+<link rel="stylesheet" href="css/admin.css?v=3">
 <style>
   /* card da lista */
   .busca-box{flex:1 1 280px;max-width:420px;position:relative;display:flex}
@@ -102,8 +103,8 @@
 </div>
 
 <!-- MODAL: criar / editar -->
-<div class="fundo-modal" id="modal-form" hidden>
-  <form class="modal" id="form" role="dialog" aria-modal="true" aria-labelledby="titulo-form" novalidate>
+<dialog class="fundo-modal" id="modal-form" aria-labelledby="titulo-form">
+  <form class="modal" id="form" novalidate>
     <div class="modal-topo">
       <h2 id="titulo-form">Nova categoria</h2>
       <button class="icone" type="button" data-fechar aria-label="Fechar">
@@ -146,11 +147,11 @@
       <button class="btn btn-ok" type="submit" id="btn-salvar">Criar categoria</button>
     </div>
   </form>
-</div>
+</dialog>
 
 <!-- MODAL: excluir -->
-<div class="fundo-modal" id="modal-excluir" hidden>
-  <div class="modal pequeno" role="alertdialog" aria-modal="true" aria-labelledby="titulo-excluir" aria-describedby="texto-excluir">
+<dialog class="fundo-modal" id="modal-excluir" role="alertdialog" aria-labelledby="titulo-excluir" aria-describedby="texto-excluir">
+  <div class="modal pequeno">
     <h2 id="titulo-excluir">Excluir categoria?</h2>
     <p id="texto-excluir"></p>
     <div class="modal-rodape">
@@ -158,7 +159,7 @@
       <button class="btn btn-perigo" type="button" id="btn-confirmar-exclusao">Excluir</button>
     </div>
   </div>
-</div>
+</dialog>
 
 
 <script>
@@ -221,8 +222,6 @@ const estado = {
 const $ = (id) => document.getElementById(id);
 const esc = GGC.esc;
 const aberta = () => estado.status === 'aberta';
-
-let ultimoFoco = null;
 
 /* ---------------- aviso ---------------- */
 
@@ -304,16 +303,17 @@ async function mover(id, delta) {
 }
 
 /* ---------------- modal do formulário ---------------- */
-function abrirModal(id) {
-  ultimoFoco = document.activeElement;
-  $(id).hidden = false;
+// Cancelar, X, clique no fundo e Esc já fecham (js/modal.js); limparModais roda sempre que um modal fecha
+function abrirModal(id, foco) {
+  GGC.modal.abrir(id, { foco, aoFechar: limparModais });
 }
-function fecharModais() {
-  $('modal-form').hidden = true;
-  $('modal-excluir').hidden = true;
+function fecharModais(foco) {
+  GGC.modal.fechar('modal-form', { foco });
+  GGC.modal.fechar('modal-excluir', { foco });
+}
+function limparModais() {
   estado.form = null;
   estado.excluindo = null;
-  if (ultimoFoco && document.contains(ultimoFoco)) ultimoFoco.focus();
 }
 
 function abrirForm(c) {
@@ -328,8 +328,7 @@ function abrirForm(c) {
   $('campo-principal').checked = f.principal;
   setErroTitulo('');
   renderForm();
-  abrirModal('modal-form');
-  $('campo-titulo').focus();
+  abrirModal('modal-form', $('campo-titulo'));
 }
 
 function setErroTitulo(msg) {
@@ -390,8 +389,7 @@ function pedirExclusao(c) {
   $('titulo-excluir').textContent = 'Excluir categoria?';
   $('btn-confirmar-exclusao').textContent = 'Excluir';
   $('texto-excluir').innerHTML = `<strong>${esc(c.titulo)}</strong> sai da lista e da urna. Não dá para desfazer.`;
-  abrirModal('modal-excluir');
-  $('btn-confirmar-exclusao').focus();
+  abrirModal('modal-excluir', $('btn-confirmar-exclusao'));
 }
 
 // Limpar o painel: apaga todas as categorias (inclusive a principal) para montar do zero.
@@ -403,8 +401,7 @@ function pedirLimpeza() {
   $('btn-confirmar-exclusao').textContent = 'Limpar tudo';
   $('texto-excluir').innerHTML = `As <strong>${estado.categorias.length}</strong> categorias saem da lista e da urna, inclusive o GGC Of The Year. ` +
     'Você monta tudo do zero (lembre de marcar uma como principal). Os resultados de anos anteriores não mudam. Não dá para desfazer.';
-  abrirModal('modal-excluir');
-  $('btn-confirmar-exclusao').focus();
+  abrirModal('modal-excluir', $('btn-confirmar-exclusao'));
 }
 
 async function confirmarExclusao() {
@@ -414,8 +411,7 @@ async function confirmarExclusao() {
   try {
     if (alvo.todas) await api.limparTudo(); else await api.remover(alvo.id);
     await recarregar();
-    ultimoFoco = $('btn-novo');
-    fecharModais();
+    fecharModais($('btn-novo'));
     renderLista();
     GGC.avisar(alvo.todas ? 'Categorias limpas. Monte as novas do zero.' : `${alvo.titulo} foi excluída.`);
   } catch (e) {
@@ -438,13 +434,7 @@ document.addEventListener('click', (e) => {
     if (b.dataset.desce) { mover(b.dataset.desce, 1); return; }
     if (b.dataset.editar) { abrirForm(estado.categorias.find((c) => c.id === b.dataset.editar)); return; }
     if (b.dataset.excluir) { pedirExclusao(estado.categorias.find((c) => c.id === b.dataset.excluir)); return; }
-    if (b.hasAttribute('data-fechar')) { fecharModais(); return; }
   }
-  if (e.target.classList && e.target.classList.contains('fundo-modal')) fecharModais();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && (!$('modal-form').hidden || !$('modal-excluir').hidden)) fecharModais();
 });
 
 $('campo-titulo').addEventListener('input', (e) => { estado.form.titulo = e.target.value; setErroTitulo(''); renderForm(); });

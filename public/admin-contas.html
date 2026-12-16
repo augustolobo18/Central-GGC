@@ -16,8 +16,9 @@
 <script src="js/util.js?v=1"></script>
 <script src="js/auth.js?v=5"></script>
 <script src="js/topo.js?v=2"></script>
-<script src="js/aviso.js?v=2"></script>
-<link rel="stylesheet" href="css/admin.css?v=2">
+<script src="js/aviso.js?v=3"></script>
+<script src="js/modal.js?v=1"></script>
+<link rel="stylesheet" href="css/admin.css?v=3">
 <style>
   .info{background:var(--card);border-color:var(--borda-suave)}
 
@@ -170,8 +171,8 @@
 </div>
 
 <!-- MODAL: criar / editar participante -->
-<div class="fundo-modal" id="modal-form" hidden>
-  <form class="modal largo" id="form" role="dialog" aria-modal="true" aria-labelledby="titulo-form" novalidate>
+<dialog class="fundo-modal" id="modal-form" aria-labelledby="titulo-form">
+  <form class="modal largo" id="form" novalidate>
     <div class="modal-topo">
       <h2 id="titulo-form">Novo participante</h2>
       <button class="icone" type="button" data-fechar aria-label="Fechar">
@@ -252,11 +253,11 @@
       <button class="btn btn-ok" type="submit" id="btn-salvar">Cadastrar</button>
     </div>
   </form>
-</div>
+</dialog>
 
 <!-- MODAL: remover -->
-<div class="fundo-modal" id="modal-remover" hidden>
-  <div class="modal pequeno" role="alertdialog" aria-modal="true" aria-labelledby="titulo-remover" aria-describedby="texto-remover">
+<dialog class="fundo-modal" id="modal-remover" role="alertdialog" aria-labelledby="titulo-remover" aria-describedby="texto-remover">
+  <div class="modal pequeno">
     <h2 id="titulo-remover"></h2>
     <p id="texto-remover"></p>
     <div class="modal-rodape">
@@ -264,7 +265,7 @@
       <button class="btn btn-perigo" type="button" id="btn-confirmar-remocao">Remover</button>
     </div>
   </div>
-</div>
+</dialog>
 
 
 <script>
@@ -393,8 +394,6 @@ async function reduzirFoto(blob) {
   return reduzida;
 }
 
-let ultimoFoco = null;
-
 /* ---------------- aviso ---------------- */
 
 /* ---------------- regras (espelham o trigger proteger_contas) ---------------- */
@@ -508,18 +507,19 @@ async function trocarPapel(id, role, { silencioso = false } = {}) {
 }
 
 /* ---------------- modais ---------------- */
-function abrirModal(id) {
-  ultimoFoco = document.activeElement;
-  $(id).hidden = false;
+// Cancelar, X, clique no fundo e Esc já fecham (js/modal.js); limparModais roda sempre que um modal fecha
+function abrirModal(id, foco) {
+  GGC.modal.abrir(id, { foco, aoFechar: limparModais });
 }
-function fecharModais() {
-  $('modal-form').hidden = true;
-  $('modal-remover').hidden = true;
+function fecharModais(foco) {
+  GGC.modal.fechar('modal-form', { foco });
+  GGC.modal.fechar('modal-remover', { foco });
+}
+function limparModais() {
   const f = estado.form;
   if (f && f.fotoPrevia && f.fotoArquivo) URL.revokeObjectURL(f.fotoPrevia);
   estado.form = null;
   estado.removendo = null;
-  if (ultimoFoco && document.contains(ultimoFoco)) ultimoFoco.focus();
 }
 
 /* ---------------- formulário ---------------- */
@@ -545,8 +545,7 @@ function abrirForm(c) {
   $('grupo-papel').hidden = f.dev;
   limparErros();
   renderForm();
-  abrirModal('modal-form');
-  (f.ativo ? $('campo-nome') : $('campo-email')).focus();
+  abrirModal('modal-form', f.ativo ? $('campo-nome') : $('campo-email'));
 }
 
 function limparErros() { setErroEmail(''); setErroNumero(''); setErroNome(''); setErroFoto(''); }
@@ -737,8 +736,7 @@ function pedirRemocao(id) {
   $('texto-remover').innerHTML = `<strong>${esc(nomeDe(c))}</strong> (${esc(c.email)}) ` + (ativo(c)
     ? 'perde o acesso e sai da lista da urna. Os votos já dados continuam valendo.'
     : 'sai da lista e não vai conseguir criar conta.');
-  abrirModal('modal-remover');
-  $('btn-confirmar-remocao').focus();
+  abrirModal('modal-remover', $('btn-confirmar-remocao'));
 }
 
 async function confirmarRemocao() {
@@ -749,8 +747,7 @@ async function confirmarRemocao() {
     await api.remover(alvo.id);
     if (alvo.foto_url) api.apagarFoto(alvo.foto_url);
     estado.contas = estado.contas.filter((c) => c.id !== alvo.id);
-    ultimoFoco = $('btn-adicionar');
-    fecharModais();
+    fecharModais($('btn-adicionar'));
     render();
     GGC.avisar(`${nomeDe(alvo)} foi removido.`);
   } catch (e) {
@@ -794,13 +791,7 @@ document.addEventListener('click', (e) => {
     if (b.dataset.editar) { abrirForm(estado.contas.find((c) => c.id === b.dataset.editar)); return; }
     if (b.dataset.remover) { pedirRemocao(b.dataset.remover); return; }
     if (b.dataset.papelNovo) { estado.form.role = b.dataset.papelNovo; renderForm(); return; }
-    if (b.hasAttribute('data-fechar')) { fecharModais(); return; }
   }
-  if (e.target.classList && e.target.classList.contains('fundo-modal')) fecharModais();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && (!$('modal-form').hidden || !$('modal-remover').hidden)) fecharModais();
 });
 
 /* ---------------- início ---------------- */

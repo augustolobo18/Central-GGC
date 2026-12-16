@@ -16,8 +16,9 @@
 <script src="js/util.js?v=1"></script>
 <script src="js/auth.js?v=5"></script>
 <script src="js/topo.js?v=2"></script>
-<script src="js/aviso.js?v=2"></script>
-<link rel="stylesheet" href="css/admin.css?v=2">
+<script src="js/aviso.js?v=3"></script>
+<script src="js/modal.js?v=1"></script>
+<link rel="stylesheet" href="css/admin.css?v=3">
 <style>
   :root{
     --avatar-fundo:var(--bg); /* fundo da foto do usuário = cor da tela (acompanha o tema) */
@@ -254,8 +255,8 @@
   </div>
 </div>
 
-<div class="fundo-modal" id="modal-confirmar" hidden>
-  <div class="modal pequeno" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar" aria-describedby="texto-confirmar">
+<dialog class="fundo-modal" id="modal-confirmar" role="alertdialog" aria-labelledby="titulo-confirmar" aria-describedby="texto-confirmar">
+  <div class="modal pequeno">
     <h2 id="titulo-confirmar"></h2>
     <p id="texto-confirmar"></p>
     <label class="opcao-confirmar" id="opcao-confirmar" hidden>
@@ -267,7 +268,7 @@
       <button class="btn btn-ok" type="button" id="btn-confirmar">Confirmar</button>
     </div>
   </div>
-</div>
+</dialog>
 
 
 <script>
@@ -299,16 +300,15 @@ const api = {
 };
 
 const estado = { eleicao: null, ocupado: false, souDev: false, ggc: null, travaAno: false };
-let ultimoFoco = null;
-let resolverConfirmacao = null;
 
 /* ---------------- aviso ---------------- */
 
-/* ---------------- confirmação ---------------- */
+/* ---------------- confirmação (js/modal.js) ---------------- */
+// Responde true só pelo botão de confirmar; Cancelar, clique no fundo e Esc respondem false.
 // opcao: texto de uma caixinha opcional no modal (lida depois em $('chk-confirmar').checked)
+let confirmou = false;
 function confirmar({ titulo, texto, rotulo, perigo = false, opcao = '' }) {
   return new Promise((resolve) => {
-    ultimoFoco = document.activeElement;
     $('titulo-confirmar').textContent = titulo;
     $('texto-confirmar').textContent = texto;
     $('opcao-confirmar').hidden = !opcao;
@@ -317,24 +317,13 @@ function confirmar({ titulo, texto, rotulo, perigo = false, opcao = '' }) {
     const b = $('btn-confirmar');
     b.textContent = rotulo;
     b.className = 'btn ' + (perigo ? 'btn-perigo' : 'btn-ok');
-    resolverConfirmacao = resolve;
-    $('modal-confirmar').hidden = false;
-    b.focus();
+    confirmou = false;
+    GGC.modal.abrir('modal-confirmar', { foco: b, aoFechar: () => resolve(confirmou) });
   });
 }
-function fecharConfirmacao(resultado) {
-  $('modal-confirmar').hidden = true;
-  if (ultimoFoco && document.contains(ultimoFoco)) ultimoFoco.focus();
-  const r = resolverConfirmacao;
-  resolverConfirmacao = null;
-  if (r) r(resultado);
-}
-$('btn-confirmar').addEventListener('click', () => fecharConfirmacao(true));
-$('modal-confirmar').addEventListener('click', (e) => {
-  if (e.target.hasAttribute('data-fechar') || e.target.classList.contains('fundo-modal')) fecharConfirmacao(false);
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !$('modal-confirmar').hidden) fecharConfirmacao(false);
+$('btn-confirmar').addEventListener('click', () => {
+  confirmou = true;
+  GGC.modal.fechar('modal-confirmar');
 });
 
 /* ---------------- render ---------------- */
