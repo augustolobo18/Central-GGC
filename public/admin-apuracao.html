@@ -285,10 +285,8 @@ function dadosDoPainel(p) {
       publicadaEm: p.publicada_em,
       categorias: [...cats.values()].sort((a, b) => a.ordem - b.ordem),
       apuracao: p.linhas.map((a) => ({
-        categoria_id: chave(a), tipo: a.tipo, votos: a.votos,
-        candidato: a.tipo === 'nominal'
-          ? { id: `${a.numero}|${a.nome}`, numero: a.numero || '', nome: a.nome || SEM_NOME.nome, apelido: a.apelido || '', foto_url: a.foto_url }
-          : null,
+        categoria_id: chave(a), votos: a.votos,
+        candidato: { id: `${a.numero}|${a.nome}`, numero: a.numero || '', nome: a.nome || SEM_NOME.nome, apelido: a.apelido || '', foto_url: a.foto_url },
       })),
       eleitores: p.eleitores,
       votaram: p.votaram,
@@ -303,9 +301,8 @@ function dadosDoPainel(p) {
     aoVivo: p.status === 'aberta',
     categorias: p.categorias,
     apuracao: p.linhas.map((a) => ({
-      categoria_id: a.categoria_id, tipo: a.tipo, votos: a.votos,
-      candidato: a.tipo !== 'nominal' ? null
-        : a.nome ? { id: a.conta_id, nome: a.nome, apelido: a.apelido, numero: a.numero, foto_url: a.foto_url } : SEM_NOME,
+      categoria_id: a.categoria_id, votos: a.votos,
+      candidato: a.nome ? { id: a.conta_id, nome: a.nome, apelido: a.apelido, numero: a.numero, foto_url: a.foto_url } : SEM_NOME,
     })),
     eleitores: p.eleitores,
     votaram: p.votaram,
@@ -341,7 +338,7 @@ const foto = (c, classe) => GGC.avatarHtml(c, classe);
 function apurar(cat, d) {
   // só existem votos em candidatos (sem branco/nulo): % sobre o total da categoria.
   // Múltipla escolha (histórico): cada eleitor marcou vários, então a % é sobre quem votou.
-  const linhas = d.apuracao.filter((a) => a.categoria_id === cat.id && a.tipo === 'nominal');
+  const linhas = d.apuracao.filter((a) => a.categoria_id === cat.id);
   const total = linhas.reduce((t, a) => t + a.votos, 0);
   const base = cat.multipla ? d.votaram : total;
 

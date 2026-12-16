@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-22; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-23; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -17,8 +17,10 @@ begin
   -- votos: sem eleitor e sem timestamp
   select array_agg(column_name::text order by column_name) into v_cols
     from information_schema.columns where table_schema = 'public' and table_name = 'votos';
-  assert v_cols = array['ano','categoria_id','conta_id','id','tipo'],
+  assert v_cols = array['ano','categoria_id','conta_id','id'],
     format('colunas de votos inesperadas: %s', v_cols);
+  assert not exists (select 1 from information_schema.columns where table_schema = 'public' and column_name = 'tipo'),
+    'a coluna tipo voltou (saiu na 23)';
 
   -- exatamente uma categoria principal
   select count(*) into v_n from public.categorias where principal;
@@ -202,7 +204,7 @@ begin
     -- cada um recebeu um voto por categoria (o do outro), e so existem votos em candidatos
     assert (select count(*) from public.votos where conta_id = v_id_a) = v_cat, 'A deveria ter um voto por categoria (os de B)';
     assert (select count(*) from public.votos where conta_id = v_id_b) = v_cat, 'B deveria ter um voto por categoria (os de A)';
-    assert (select count(*) from public.votos where tipo <> 'nominal' or conta_id is null) = 0, 'voto sem candidato gravado';
+    assert (select count(*) from public.votos where conta_id is null) = 0, 'voto sem candidato gravado';
 
     -- encerrar congela (como admin de novo)
     perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
@@ -762,14 +764,14 @@ begin
     select id into v_cat from public.categorias where principal;
 
     -- 2099 ao vivo: 2 votos em A na principal, 1 comparecimento
-    insert into public.votos (ano, categoria_id, conta_id, tipo) values
-      (2099, v_cat, v_id_a, 'nominal'), (2099, v_cat, v_id_a, 'nominal');
+    insert into public.votos (ano, categoria_id, conta_id) values
+      (2099, v_cat, v_id_a), (2099, v_cat, v_id_a);
     insert into public.comparecimento (ano, user_id) values (2099, v_a);
     insert into public.edicoes (ano, eleitores, votaram, publicada_em) values (2097, 10, 9, now()), (2098, 11, 8, null);
     -- 2098 sem conta_id: como se a conta tivesse sido removida depois
-    insert into public.apuracoes (ano, categoria_ordem, categoria_titulo, principal, tipo, numero, nome, conta_id, votos) values
-      (2097, 1, 'Categoria 2097', true, 'nominal', '91', 'Teste A', v_id_a, 5),
-      (2098, 1, 'Categoria 2098', true, 'nominal', '91', 'Teste A', null,   7);
+    insert into public.apuracoes (ano, categoria_ordem, categoria_titulo, principal, numero, nome, conta_id, votos) values
+      (2097, 1, 'Categoria 2097', true, '91', 'Teste A', v_id_a, 5),
+      (2098, 1, 'Categoria 2098', true, '91', 'Teste A', null,   7);
     insert into public.vencedores_ggc (ano, conta_id, nome) values (2097, v_id_a, 'Teste A');
 
     -- ---- votante A, votação aberta: cai no último ano publicado
