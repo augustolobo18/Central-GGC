@@ -51,3 +51,9 @@ Antes de copiar CSS ou JS de outra página, use a peça pronta:
 - `js/util.js`: `GGC.esc`, `GGC.iniciais`, `GGC.nomeCurto` (apelido ou primeiro nome, como no topo), `GGC.corAvatar` e `GGC.avatarHtml` (foto ou iniciais coloridas pelo número). Carregar antes do `js/topo.js`, que usa o `nomeCurto`.
 - `css/admin.css`: base das telas de admin (cores, cards, botões, campos, listas, modais). A página só traz no `<style>` o que é dela.
 - Mudou algum desses arquivos? Suba o `?v=` em todas as páginas que o carregam (ver "Cache e arquivos").
+
+## Banco (Supabase)
+
+- Mudança no banco é migração numerada em `supabase/` (`NN_nome.sql`, que dá para rodar de novo sem estragar), com o teste dela em `supabase/99_checks.sql`.
+- `supabase/atual/` tem o retrato do banco por domínio (contas, awards, cervejas, bolão), só para ler: é ali que se vê como cada função está hoje, sem somar as migrações. Mudou tabela, função, policy ou grant? Rode `supabase/atual/gerar.sql` e troque os arquivos pelo resultado, no mesmo commit da migração.
+- Regra de data fica só no banco (`hoje_brasilia()`, `ano_brasilia()`, `futebol_aberto()`): a tela usa o que a função de painel devolve (ano atual, aberto, dias que faltam) e não calcula data.
