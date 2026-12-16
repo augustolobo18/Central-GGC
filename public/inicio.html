@@ -154,31 +154,12 @@
 
    Fonte: rpc awards_inicio(), uma chamada só (supabase/21_paineis_awards.sql).
    Esconder o botão é só UX: quem barra voto fora de hora é a função votar() no banco.
-   Sem Supabase configurado (window.sb ausente), dá para testar os estados com
-   inicio.html?estado=fechada | aberta | votou | encerrada
    ===================================================================== */
 
 // "Começar a votar": com recado do admin passa pelas boas-vindas; sem recado, vai direto para a urna
 const destinoVotar = () => (estado.boasVindas ? 'boas-vindas.html' : 'urna-eletronica.html');
-const MODO_TESTE = !window.sb;
 
-const api = MODO_TESTE ? {
-  async usuario() { return { nome: 'Ana Beatriz Lima', apelido: 'Bia', numero: '10' }; },
-  // mesmo formato de awards_inicio()
-  async painel() {
-    const p = new URLSearchParams(location.search).get('estado');
-    return {
-      ano: 2026,
-      status: ['fechada', 'aberta', 'encerrada', 'publicada'].includes(p) ? p : 'fechada',
-      boas_vindas: false,
-      votou: p === 'votou',
-      categorias: 7,
-      participantes: 18,
-    };
-  },
-  observar() {},
-  async sair() {},
-} : {
+const api = {
   // eleição, se já votou, se há recado de boas-vindas e as contagens (participantes já inclui a pessoa)
   async painel() {
     const { data, error } = await sb.rpc('awards_inicio');
@@ -274,16 +255,7 @@ async function atualizarEstado() {
 }
 
 (async function iniciar() {
-  let usuario = { nome: '', apelido: '' };
-  if (!MODO_TESTE) {
-    const s = await GGC.exigirSessao();   // qualquer role logada
-    usuario = s.conta;
-  } else {
-    usuario = await api.usuario();
-    GGC.liberarPagina();
-    GGC.topo.preencher(usuario);
-  }
-
+  const { conta: usuario } = await GGC.exigirSessao();   // qualquer role logada
   const apelido = (usuario.apelido || String(usuario.nome || '').split(' ')[0] || '').trim();
   $('ola').textContent = apelido ? `E aí, ${apelido}!` : 'E aí!';
 
