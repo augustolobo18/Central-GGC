@@ -32,6 +32,7 @@
 
 - O `public/vercel.json` põe cache de 1 ano em `js/`, `css/` e `assets/` (fica em `public/` porque é o Root Directory da Vercel; na raiz do repositório seria ignorado). O navegador só busca de novo quando o endereço muda, por isso todo arquivo de `js/` e `css/` é carregado com `?v=N`. Mudou o arquivo e esqueceu de subir o `?v=` em todas as páginas que o carregam? Quem já abriu o site continua com a versão velha.
 - Arquivo de `assets/` que mudar ganha nome novo (ou `?v=` em quem o usa).
+- Nada vem de outro site: sem Google Fonts e sem script de CDN. Fontes em `assets/fontes/` (declaradas em `css/fontes.css`) e bibliotecas em `js/vendor/`, com a versão no nome do arquivo (`supabase-js-2.45.4.js`); trocar de versão é arquivo novo.
 - Fotos dos participantes: `admin-contas.html` reduz no aparelho antes de enviar (menor lado de 384 px, WebP, nome terminando em `-mini.webp`, cache de 1 ano). Não envie a foto original para o Storage.
 - A foto de cada pessoa fica num lugar só: `contas.foto_url`. Nenhuma outra tabela guarda cópia do endereço; quem precisa da foto guarda o `conta_id` e busca no cadastro (os Resultados fazem isso em `apuracao_painel()`). Assim, trocar ou remover a foto vale no site inteiro e o arquivo antigo pode ser apagado do Storage.
 
@@ -40,6 +41,7 @@
 Antes de copiar CSS ou JS de outra página, use a peça pronta:
 
 - `css/tema.css` e `js/tema.js`: cores dos dois temas e a escolha do tema (ver acima).
+- `css/fontes.css`: as fontes do site (Inter, Space Grotesk, Nunito, Lilita One). Toda página com texto carrega no `<head>`; a página só baixa a família que usa.
 - `css/membro.css`: base das telas azuis (body; card de vidro `class="vidro"`, mais `vidro-forte` e/ou `vidro-flutua`; título amarelo `titulo-marca`; botão amarelo `btn-amarelo`). Carregar logo depois do `tema.css`; a página só define tamanhos, margens e espaçamentos.
 - `css/acesso.css` e `js/acesso.js`: o que login e nova senha têm em comum (formulário, olho da senha, aviso de erro com `GGC.acesso.erro(msg, ok)`).
 - `js/fundo.js`: fundo de água azul das telas azuis (só carregar no `<head>`, não precisa de HTML).

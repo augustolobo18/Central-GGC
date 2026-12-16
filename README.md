@@ -54,7 +54,7 @@ node serve-local.js
 
 Abra `http://localhost:3000`. O servidor escuta só em `127.0.0.1` (nenhuma outra máquina da rede acessa), aceita só GET/HEAD e não sai de `public/`. Não use `npx serve`: ele baixa pacotes do npm a cada execução e por padrão abre a porta para a rede toda.
 
-O `supabase-js` vem do jsDelivr com versão fixa e hash de integridade (`integrity="sha384-..."`): se o arquivo do CDN for alterado, o navegador recusa. Ao trocar de versão, atualize o hash em todas as páginas. O `index.html` redireciona conforme a sessão: sem login vai para `login.html`; logado (qualquer papel) vai para `menu.html`, o Menu Principal da Central GGC. No menu, o card GGC Awards abre `awards.html`, que manda votante para `inicio.html` e admin/dev para `admin-menu.html`. O card Cervejas abre `cervejas.html`, o contador do grupo. O card Bolão abre `futebol.html`, o bolão de futebol. Admin e dev veem ainda, na barra do topo ao lado de Sair, um botão **Participantes** (`admin-contas.html`), o cadastro mestre das contas da Central toda; votante não vê o botão e, se abrir a página, volta para o menu.
+Nada é carregado de outro site: o `supabase-js` fica em `public/js/vendor/supabase-js-2.45.4.js` (cópia exata do pacote oficial, conferida pelo hash sha384 publicado no jsDelivr) e as fontes em `public/assets/fontes/`, declaradas em `css/fontes.css`. Para trocar a versão do `supabase-js`, baixe o arquivo novo com o número da versão no nome e troque o caminho em todas as páginas. O `index.html` redireciona conforme a sessão: sem login vai para `login.html`; logado (qualquer papel) vai para `menu.html`, o Menu Principal da Central GGC. No menu, o card GGC Awards abre `awards.html`, que manda votante para `inicio.html` e admin/dev para `admin-menu.html`. O card Cervejas abre `cervejas.html`, o contador do grupo. O card Bolão abre `futebol.html`, o bolão de futebol. Admin e dev veem ainda, na barra do topo ao lado de Sair, um botão **Participantes** (`admin-contas.html`), o cadastro mestre das contas da Central toda; votante não vê o botão e, se abrir a página, volta para o menu.
 
 **Ver como votante (só dev):** tocando no avatar do topo (ou na foto no canto de cima das telas sem avatar), o dev abre um popup e troca entre a visão completa e a de votante; a troca sempre leva ao menu e, no modo votante, a foto ganha um anel amarelo. É só a tela (`js/auth.js`, guardado no `localStorage` do aparelho e limpo ao Sair): o banco continua tratando a conta como dev, então votos e sugestões feitos nesse modo valem de verdade.
 
@@ -129,6 +129,7 @@ Depois do primeiro deploy, ajuste **Site URL** e **Redirect URLs** no Supabase (
 
 ```text
 public/    site estático (páginas + js/config.js, supabase.js, auth.js, topo.js, util.js, aviso.js, fundo.js e css/admin.css)
+           js/vendor/ (supabase-js) e assets/fontes/ (fontes, via css/fontes.css): nada vem de outro site
            e vercel.json (cache dos arquivos, lido pela Vercel porque o Root Directory é public)
 supabase/  SQL numerado + 99_checks.sql
 ```
