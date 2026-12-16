@@ -24,8 +24,10 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `21_paineis_awards.sql`, na ordem dos números
+1. `01_schema.sql` a `23_sem_tipo.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
+
+Para ler como o banco está hoje, sem somar as migrações, abra `supabase/atual/` (um arquivo por domínio: contas, awards, cervejas, bolão). É só leitura: gerado do banco por `supabase/atual/gerar.sql`, de novo a cada migração.
 
 Todos são idempotentes. O `04_seed.sql` cria a conta `dev` com o e-mail placeholder `SEU_EMAIL_AQUI`. Troque pelo seu e-mail real **só no banco** (nunca em arquivo versionado):
 
@@ -96,7 +98,7 @@ update public.cervejas_anos set total_externo = 123 where ano = 2026;
 Votação totalmente à parte do Awards: cada membro (votante, admin ou dev) palpita quem vai ser o campeão de cada competição.
 
 - **Competições** (`admin-futebol.html`, só admin e dev, pelo botão **Competições** no topo do bolão): CRUD no mesmo padrão de Categorias (nome, descrição opcional, ordem com subir/descer e o toggle **Entra no bolão**). Nome repetido é recusado. Competição que já tem palpites guardados não pode ser excluída: desative em vez de excluir, e ela sai do bolão sem apagar os anos anteriores.
-- **Janela**: o bolão de cada ano fica aberto em **janeiro** (horário de Brasília). Deu fevereiro, fecha sozinho e os palpites do ano ficam guardados, sem edição. Quem decide é o banco (`futebol_aberto()`); a tela só mostra.
+- **Janela**: o bolão de cada ano fica aberto em **janeiro** (horário de Brasília). Deu fevereiro, fecha sozinho e os palpites do ano ficam guardados, sem edição. Quem decide é o banco (`futebol_aberto()`, que usa `hoje_brasilia()`); a tela só mostra o que o `futebol_painel()` devolve, inclusive os dias que faltam, e o menu sabe se está aberto pelo `menu_painel()`.
 - **Palpite**: o nome do time, livre, até 40 caracteres (`futebol_salvar_palpites()` junta espaços repetidos). Pode trocar quantas vezes quiser durante janeiro; apagar o texto apaga o palpite. Um palpite por membro, competição e ano, em `futebol_palpites`, com o **nome de quem palpitou** copiado na hora (como nas cervejas).
 - **Segredo**: com o bolão aberto, ninguém vê o palpite dos outros, só **quem já palpitou** e quem falta. Depois que fecha, todo mundo vê tudo, com o placar dos times mais apostados (o mesmo time escrito com acento ou maiúscula diferente conta junto).
 - **Telas** (`futebol.html`, uma página só com um switch no topo; o endereço guarda a escolha, `#meus`):
@@ -128,8 +130,9 @@ Depois do primeiro deploy, ajuste **Site URL** e **Redirect URLs** no Supabase (
 ## Estrutura
 
 ```text
-public/    site estático (páginas + js/config.js, supabase.js, auth.js, topo.js, util.js, aviso.js, fundo.js e css/admin.css)
+public/    site estático (páginas + js/config.js, supabase.js, auth.js, topo.js, util.js, aviso.js, modal.js, fundo.js,
+           css/componentes.css e css/admin.css)
            js/vendor/ (supabase-js) e assets/fontes/ (fontes, via css/fontes.css): nada vem de outro site
            e vercel.json (cache dos arquivos, lido pela Vercel porque o Root Directory é public)
-supabase/  SQL numerado + 99_checks.sql
+supabase/  SQL numerado + 99_checks.sql; atual/ com o retrato do banco por domínio (só leitura)
 ```
