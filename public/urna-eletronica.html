@@ -265,7 +265,8 @@
 
 <script>
 /* =====================================================================
-   URNA — dados reais do Supabase.
+   URNA — dados reais do Supabase, numa chamada só: rpc urna_painel() devolve a eleição, se a pessoa
+   já votou, os candidatos e as categorias (supabase/21_paineis_awards.sql).
 
    candidatos_urna(): participantes com número, EXCETO o próprio eleitor
                       (id, numero, nome, apelido, foto_url, bloqueado_principal, venceu_em).
@@ -287,19 +288,14 @@ let TESTE = false;
 let DADOS = null;
 
 async function carregarDados() {
-  const [el, votou, cands, cats] = await Promise.all([
-    sb.from('eleicao').select('ano, status').eq('id', 1).single(),
-    sb.rpc('ja_votei'),
-    sb.rpc('candidatos_urna'),
-    sb.from('categorias').select('id, ordem, titulo, descricao, principal').order('ordem'),
-  ]);
-  for (const r of [el, votou, cands, cats]) if (r.error) throw r.error;
+  const { data, error } = await sb.rpc('urna_painel');
+  if (error) throw error;
   return {
-    eleicao: el.data,
-    jaVotou: !!votou.data,
-    candidatos: cands.data || [],
+    eleicao: data.eleicao,
+    jaVotou: !!data.ja_votou,
+    candidatos: data.candidatos || [],
     // a principal (GGC Of The Year) por último
-    categorias: (cats.data || []).slice().sort((a, b) => (a.principal - b.principal) || (a.ordem - b.ordem)),
+    categorias: (data.categorias || []).slice().sort((a, b) => (a.principal - b.principal) || (a.ordem - b.ordem)),
   };
 }
 

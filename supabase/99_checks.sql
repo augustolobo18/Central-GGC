@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-20; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-21; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -861,6 +861,105 @@ do $$
 begin
   assert not has_function_privilege('anon', 'public.apuracao_painel(int, boolean)', 'execute'), 'anon executa apuracao_painel';
   assert has_function_privilege('authenticated', 'public.apuracao_painel(int, boolean)', 'execute'), 'authenticated nao executa apuracao_painel';
+end $$;
+
+-- ------------------------------------------------ 9. painéis do Awards (rollback)
+-- awards_inicio(), urna_painel() e admin_menu_painel(): o que cada um devolve antes e depois de votar,
+-- quem pode chamar e o GGC Of The Year sumindo do menu do admin depois de publicar.
+do $$
+declare
+  v_a    uuid := gen_random_uuid();
+  v_adm  uuid := gen_random_uuid();
+  v_sem  uuid := gen_random_uuid();
+  v_p    jsonb;
+  v_ok   boolean;
+  v_part int;
+  v_eleit int;
+begin
+  begin
+    assert not exists (select 1 from public.contas where numero in ('91','92')),
+      'numeros 91/92 ja usados; o teste precisa deles livres';
+    assert not exists (select 1 from public.edicoes where ano = 2099), 'ano 2099 já tem edição; o teste precisa dele livre';
+    update public.eleicao set status = 'fechada', ano = 2099 where id = 1;
+    insert into public.contas (email, nome, apelido, numero, role) values
+      ('teste-a@ggc.invalid',   'Teste A',   'A',   '91', 'votante'),
+      ('teste-b@ggc.invalid',   'Teste B',   'B',   '92', 'votante'),
+      ('teste-adm@ggc.invalid', 'Teste Adm', 'Adm', null, 'admin');
+    insert into auth.users (id, email) values
+      (v_a, 'teste-a@ggc.invalid'), (v_adm, 'teste-adm@ggc.invalid'), (v_sem, 'teste-sem@ggc.invalid');
+    update public.eleicao set status = 'aberta' where id = 1;
+    -- esperados contados como postgres: o votante só enxerga a própria conta (RLS)
+    select count(*) into v_part from public.contas where numero is not null;
+    select count(*) into v_eleit from public.contas where user_id is not null;
+
+    -- ---- votante A, antes de votar
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    set local role authenticated;
+    v_p := public.awards_inicio();
+    assert v_p->>'status' = 'aberta' and (v_p->>'ano')::int = 2099 and not (v_p->>'votou')::boolean,
+      format('awards_inicio antes de votar: %s', v_p);
+    assert (v_p->>'categorias')::int = (select count(*) from public.categorias), 'awards_inicio: categorias';
+    assert (v_p->>'participantes')::int = v_part,
+      'awards_inicio: participantes deveria contar todo mundo com número, inclusive quem vê';
+    assert (v_p->>'boas_vindas')::boolean = (select coalesce(boas_vindas_titulo, '') <> '' or coalesce(boas_vindas_texto, '') <> ''
+                                              from public.eleicao where id = 1), 'awards_inicio: boas_vindas';
+    v_p := public.urna_painel();
+    assert v_p->'eleicao'->>'status' = 'aberta' and not (v_p->>'ja_votou')::boolean, 'urna_painel antes de votar';
+    assert not exists (select 1 from jsonb_array_elements(v_p->'candidatos') e where e->>'numero' = '91'), 'urna lista o próprio eleitor';
+    assert exists (select 1 from jsonb_array_elements(v_p->'candidatos') e where e->>'numero' = '92'), 'urna deveria listar B';
+    assert jsonb_array_length(v_p->'candidatos') = (select count(*) from public.candidatos_urna()), 'urna_painel: candidatos';
+    assert jsonb_array_length(v_p->'categorias') = (select count(*) from public.categorias), 'urna_painel: categorias';
+    v_ok := false;
+    begin perform public.admin_menu_painel(); exception when insufficient_privilege then v_ok := true; end;
+    assert v_ok, 'votante chamou admin_menu_painel';
+
+    -- ---- A vota em B; os dois painéis passam a dizer que votou
+    perform public.votar((select jsonb_agg(jsonb_build_object('categoria_id', id, 'numero', '92')) from public.categorias));
+    assert (public.awards_inicio()->>'votou')::boolean, 'awards_inicio depois de votar';
+    assert (public.urna_painel()->>'ja_votou')::boolean, 'urna_painel depois de votar';
+
+    -- ---- admin
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_adm::text, true);
+    v_p := public.admin_menu_painel();
+    assert v_p->'eleicao'->>'status' = 'aberta' and (v_p->'eleicao'->>'ano')::int = 2099, 'admin_menu_painel: eleição';
+    assert (v_p->>'votaram')::int = 1, 'admin_menu_painel: deveria contar 1 que votou';
+    assert (v_p->>'eleitores')::int = v_eleit, 'admin_menu_painel: eleitores';
+    assert (v_p->>'categorias')::int = (select count(*) from public.categorias), 'admin_menu_painel: categorias';
+    assert v_p->'ggc'->>'ano' = '2099', 'admin_menu_painel: situação do GGC com a votação aberta';
+    reset role;
+    update public.eleicao set status = 'publicada' where id = 1;
+    set local role authenticated;
+    assert public.admin_menu_painel()->'ggc' = 'null'::jsonb, 'admin_menu_painel: sem GGC depois de publicar';
+
+    -- ---- sem conta no GGC
+    perform set_config('request.jwt.claims', json_build_object('sub', v_sem, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_sem::text, true);
+    v_ok := false;
+    begin perform public.awards_inicio(); exception when insufficient_privilege then v_ok := true; end;
+    assert v_ok, 'awards_inicio respondeu para quem não tem conta';
+    v_ok := false;
+    begin perform public.urna_painel(); exception when insufficient_privilege then v_ok := true; end;
+    assert v_ok, 'urna_painel respondeu para quem não tem conta';
+
+    raise exception '__ggc_rollback__';
+  exception
+    when raise_exception then
+      if sqlerrm <> '__ggc_rollback__' then
+        raise;
+      end if;
+  end;
+
+  reset role;
+  raise notice 'checks dos painéis do Awards OK (nada persistiu)';
+end $$;
+
+do $$
+begin
+  assert not has_function_privilege('anon', 'public.awards_inicio()', 'execute'), 'anon executa awards_inicio';
+  assert not has_function_privilege('anon', 'public.urna_painel()', 'execute'), 'anon executa urna_painel';
+  assert not has_function_privilege('anon', 'public.admin_menu_painel()', 'execute'), 'anon executa admin_menu_painel';
 end $$;
 
 -- confirma que nada vazou

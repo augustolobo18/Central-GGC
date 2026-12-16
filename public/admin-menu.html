@@ -278,33 +278,23 @@
 
    Card "Edição": ano + abrir / encerrar / começar novo ano, via rpc
    abrir_votacao(), encerrar_votacao() e definir_ano(n) (o banco confere o papel e o status).
+   Resumo da tela (eleição, contagens e situação do GGC Of The Year) numa chamada só:
+   rpc admin_menu_painel() (supabase/21_paineis_awards.sql).
    ===================================================================== */
 
 const $ = (id) => document.getElementById(id);
 const esc = GGC.esc;
 
 const api = {
-  async resumo() {
-    const cont = (q) => q.then((r) => { if (r.error) throw r.error; return r.count || 0; });
-    const head = () => sb.from('contas').select('id', { count: 'exact', head: true });
-    const [el, eleitores, categorias, votaram] = await Promise.all([
-      sb.from('eleicao').select('ano, status, boas_vindas_titulo, boas_vindas_texto').eq('id', 1).single(),
-      cont(head().not('user_id', 'is', null)),
-      cont(sb.from('categorias').select('id', { count: 'exact', head: true })),
-      sb.rpc('qtd_que_votaram'),
-    ]);
-    if (el.error) throw el.error;
-    if (votaram.error) throw votaram.error;
-    return { eleicao: el.data, eleitores, categorias, votaram: votaram.data || 0 };
+  // { eleicao, eleitores, categorias, votaram, ggc } (ggc vem null com os resultados publicados)
+  async painel() {
+    const { data, error } = await sb.rpc('admin_menu_painel');
+    if (error) throw error;
+    return data;
   },
   async rpc(nome, args) {
     const { error } = await sb.rpc(nome, args);
     if (error) throw error;
-  },
-  async situacaoGgc() {
-    const { data, error } = await sb.rpc('situacao_ggc');
-    if (error) throw error;
-    return data;
   },
 };
 
@@ -448,16 +438,11 @@ function aplicarTravaAno() {
 
 async function recarregar() {
   try {
-    // situação do GGC Of The Year em paralelo com o resumo (uma viagem ao banco em vez de duas);
-    // com os resultados publicados ela não é usada, então um erro dela só conta quando é usada
-    const ggc = api.situacaoGgc();
-    ggc.catch(() => {});
-    const r = await api.resumo();
+    const r = await api.painel();
     render(r);
     const st = r.eleicao.status;
-    const g = st === 'publicada' ? null : await ggc;
-    renderGgc(st === 'encerrada' ? g : null);
-    renderFora(st === 'fechada' || st === 'aberta' ? g : null);
+    renderGgc(st === 'encerrada' ? r.ggc : null);
+    renderFora(st === 'fechada' || st === 'aberta' ? r.ggc : null);
   } catch (e) { console.error(e); GGC.avisar('Não deu para carregar o resumo.', true); }
 }
 

@@ -151,7 +151,7 @@
    "Sugerir uma categoria" (sugestoes.html) e "Ver sugestões" (admin-sugestoes.html)
    também aparecem sempre, em qualquer estado.
 
-   Fonte: tabela "eleicao" (1 linha), rpc ja_votei(), categorias e rpc candidatos_urna().
+   Fonte: rpc awards_inicio(), uma chamada só (supabase/21_paineis_awards.sql).
    Esconder o botão é só UX: quem barra voto fora de hora é a função votar() no banco.
    Sem Supabase configurado (window.sb ausente), dá para testar os estados com
    inicio.html?estado=fechada | aberta | votou | encerrada
@@ -163,33 +163,26 @@ const MODO_TESTE = !window.sb;
 
 const api = MODO_TESTE ? {
   async usuario() { return { nome: 'Ana Beatriz Lima', apelido: 'Bia', numero: '10' }; },
-  async eleicao() {
+  // mesmo formato de awards_inicio()
+  async painel() {
     const p = new URLSearchParams(location.search).get('estado');
-    return { ano: 2026, status: ['fechada', 'aberta', 'encerrada', 'publicada'].includes(p) ? p : 'fechada' };
+    return {
+      ano: 2026,
+      status: ['fechada', 'aberta', 'encerrada', 'publicada'].includes(p) ? p : 'fechada',
+      boas_vindas: false,
+      votou: p === 'votou',
+      categorias: 7,
+      participantes: 18,
+    };
   },
-  async jaVotou() { return new URLSearchParams(location.search).get('estado') === 'votou'; },
-  async resumo() { return { categorias: 7, candidatos: 17 }; },
   observar() {},
   async sair() {},
 } : {
-  async eleicao() {
-    const { data, error } = await sb.from('eleicao').select('ano, status, boas_vindas_titulo, boas_vindas_texto').eq('id', 1).single();
+  // eleição, se já votou, se há recado de boas-vindas e as contagens (participantes já inclui a pessoa)
+  async painel() {
+    const { data, error } = await sb.rpc('awards_inicio');
     if (error) throw error;
     return data;
-  },
-  async jaVotou() {
-    const { data, error } = await sb.rpc('ja_votei');
-    if (error) throw error;
-    return !!data;
-  },
-  async resumo() {
-    const [c, k] = await Promise.all([
-      sb.from('categorias').select('id', { count: 'exact', head: true }),
-      sb.rpc('candidatos_urna'),
-    ]);
-    if (c.error) throw c.error;
-    if (k.error) throw k.error;
-    return { categorias: c.count || 0, candidatos: (k.data || []).length };
   },
   // O admin muda a eleição (abre, encerra, novo ano): o botão libera sozinho
   observar(aoMudar) {
@@ -273,8 +266,10 @@ function render() {
 
 
 async function atualizarEstado() {
-  const [el, votou] = await Promise.all([api.eleicao(), api.jaVotou()]);
-  Object.assign(estado, { status: el.status, ano: el.ano, votou, boasVindas: !!(el.boas_vindas_titulo || el.boas_vindas_texto) });
+  const p = await api.painel();
+  Object.assign(estado, { status: p.status, ano: p.ano, votou: p.votou, boasVindas: p.boas_vindas });
+  $('qtd-categorias').textContent = p.categorias;
+  $('qtd-participantes').textContent = p.participantes;
 }
 
 (async function iniciar() {
@@ -292,10 +287,7 @@ async function atualizarEstado() {
   $('ola').textContent = apelido ? `E aí, ${apelido}!` : 'E aí!';
 
   try {
-    const [, resumo] = await Promise.all([atualizarEstado(), api.resumo()]);
-    $('qtd-categorias').textContent = resumo.categorias;
-    // a lista da urna não inclui a própria pessoa; somando ela, dá o total de participantes
-    $('qtd-participantes').textContent = resumo.candidatos + (usuario.numero ? 1 : 0);
+    await atualizarEstado();
   } catch (err) {
     console.error(err);
     $('dica').textContent = 'Não deu para carregar. Recarregue a página.';
