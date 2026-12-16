@@ -24,7 +24,7 @@
 
 ## Topo das páginas
 
-- O cabeçalho (Voltar · ações · avatar · Sair) é um componente único: `public/js/topo.js`. Toda página com usuário logado usa `<header class="ggc-topo" data-voltar="..." data-voltar-texto="...">` em vez de montar o próprio. Telas azuis usam também a classe `ggc-topo-largo`; telas de admin usam `data-ambiente="admin"`.
+- O cabeçalho (Voltar · ações · avatar · Sair) é um componente único: `public/js/topo.js` (o visual fica em `css/componentes.css`). Toda página com usuário logado usa `<header class="ggc-topo" data-voltar="..." data-voltar-texto="...">` em vez de montar o próprio. Telas azuis usam também a classe `ggc-topo-largo`; telas de admin usam `data-ambiente="admin"`.
 - Mudou `js/auth.js` ou `js/topo.js`? Suba o `?v=` em todas as páginas que carregam o arquivo.
 - A conta logada fica guardada no aparelho (`localStorage 'ggc-conta'`, em `js/auth.js`): a página abre sem esperar o banco e a conta é conferida em segundo plano (papel mudou ou conta sumiu: recarrega). Sair limpa. Logo depois do login, use `GGC.sessaoAtual({ fresca: true })`.
 
@@ -45,6 +45,7 @@ Antes de copiar CSS ou JS de outra página, use a peça pronta:
 - `css/membro.css`: base das telas azuis (body; card de vidro `class="vidro"`, mais `vidro-forte` e/ou `vidro-flutua`; título amarelo `titulo-marca`; botão amarelo `btn-amarelo`). Carregar logo depois do `tema.css`; a página só define tamanhos, margens e espaçamentos.
 - `css/acesso.css` e `js/acesso.js`: o que login e nova senha têm em comum (formulário, olho da senha, aviso de erro com `GGC.acesso.erro(msg, ok)`).
 - `js/fundo.js`: fundo de água azul das telas azuis (só carregar no `<head>`, não precisa de HTML).
+- `css/componentes.css`: o visual do topo, do menu da conta e do aviso (os scripts só montam o HTML). Toda página que carrega `js/auth.js` põe no fim do `<head>`, depois do `<style>` dela.
 - `js/aviso.js`: aviso flutuante (toast). `GGC.avisar('Salvo.')`, `GGC.avisar('Erro…', { erro: true })` ou com `{ desfazer: fn }`.
 - `js/modal.js`: modal das telas de admin, em cima do `<dialog>`. HTML `<dialog class="fundo-modal" id="...">` com o card `.modal` dentro; `GGC.modal.abrir(id, { foco, aoFechar })` e `GGC.modal.fechar(id, { foco })`. Botão com `data-fechar`, clique no fundo e Esc já fecham; `aoFechar` roda em todos os casos.
 - `js/util.js`: `GGC.esc`, `GGC.iniciais`, `GGC.corAvatar` e `GGC.avatarHtml` (foto ou iniciais coloridas pelo número).

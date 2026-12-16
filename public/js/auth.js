@@ -159,50 +159,19 @@
   // Clique no avatar do topo abre um popup com o tema (todo mundo) e, para o dev, a troca de visão
   // ("Dev" ou "Votante"). Em tela sem avatar no topo, o dev ganha um botão redondo no canto de cima,
   // à direita. Trocar de visão sempre leva pro menu principal; trocar o tema vale na hora.
-  // Cores em css/tema.css; o tema em si, em js/tema.js.
-  const CSS_MENU = `
-    .ggc-tv-gatilho{cursor:pointer;-webkit-tap-highlight-color:transparent}
-    .ggc-tv-gatilho:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
-    .ggc-tv-anel{box-shadow:0 0 0 2.5px #15180F,0 0 0 5px #F2B705}
-    .ggc-tv-flutuante{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:9998;
-      width:40px;height:40px;border-radius:50%;border:0;padding:0;background:#F2B705;color:#15180F;
-      font:900 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;
-      box-shadow:0 6px 18px rgba(0,0,0,.28)}
-    .ggc-tv-flutuante.ggc-tv-anel{box-shadow:0 0 0 2.5px #15180F,0 0 0 5px #F2B705,0 6px 18px rgba(0,0,0,.28)}
-    .ggc-tv-fundo{position:fixed;inset:0;z-index:9999;background:rgba(10,12,8,.25)}
-    .ggc-tv-pop{position:fixed;z-index:10000;width:min(300px,calc(100vw - 24px));background:var(--modal);color:var(--ink);border-radius:16px;
-      box-shadow:0 18px 48px rgba(0,0,0,.3);padding:14px;font:400 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
-    .ggc-tv-pop h2{margin:2px 4px 2px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--ink)}
-    .ggc-tv-pop p{margin:0 4px 10px;font-size:12.5px;color:var(--pop-suave)}
-    .ggc-tv-secao + .ggc-tv-secao{margin-top:14px;padding-top:12px;border-top:1px solid var(--pop-borda)}
-    .ggc-tv-op{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 6px;padding:11px 12px;border-radius:12px;
-      border:1.5px solid var(--pop-borda);background:var(--modal);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-    .ggc-tv-op:last-of-type{margin-bottom:0}
-    .ggc-tv-op:hover{background:var(--pop-hover)}
-    .ggc-tv-op[aria-checked="true"]{border-color:var(--ink);background:var(--pop-hover);cursor:default}
-    .ggc-tv-op b{display:block;font-size:14.5px;font-weight:800}
-    .ggc-tv-op small{display:block;font-size:12.5px;color:var(--pop-suave);margin-top:1px}
-    .ggc-tv-marca{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--pop-marca);display:flex;align-items:center;justify-content:center}
-    .ggc-tv-op[aria-checked="true"] .ggc-tv-marca{border-color:var(--ink);background:var(--ink)}
-    .ggc-tv-op[aria-checked="true"] .ggc-tv-marca::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--modal)}
-    .ggc-tv-temas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--line2)}
-    .ggc-tv-tema{min-height:40px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--pop-suave);font:inherit;font-weight:700;cursor:pointer}
-    .ggc-tv-tema[aria-checked="true"]{background:var(--seg-ativo);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-    .ggc-tv-tema:focus-visible,.ggc-tv-op:focus-visible{outline:3px solid var(--foco);outline-offset:2px}`;
+  // Visual em css/componentes.css e cores em css/tema.css; o tema em si, em js/tema.js.
 
   const TEMAS = [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Celular']];
 
+  let menuMontado = false;
   function montarMenuConta(conta) {
-    if (document.getElementById('ggc-tv-css')) return;
+    if (menuMontado) return;
     const dev = conta.roleReal === 'dev';
     const votante = visaoAtiva;
     const avatar = document.getElementById('iniciais');
     if (!avatar && !dev) return;   // sem avatar no topo, só o dev ganha o botão redondo
 
-    const css = document.createElement('style');
-    css.id = 'ggc-tv-css';
-    css.textContent = CSS_MENU;
-    document.head.appendChild(css);
+    menuMontado = true;
 
     let gatilho;
     const extras = [];
