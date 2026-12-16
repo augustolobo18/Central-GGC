@@ -15,8 +15,9 @@
 <script src="js/fundo.js?v=3"></script>
 <script src="js/config.js?v=1"></script>
 <script src="js/supabase.js?v=2"></script>
-<script src="js/auth.js?v=6"></script>
-<script src="js/topo.js?v=3"></script>
+<script src="js/util.js?v=2"></script>
+<script src="js/auth.js?v=7"></script>
+<script src="js/topo.js?v=4"></script>
 <script src="js/aviso.js?v=4"></script>
 <style>
   [hidden]{display:none !important}
@@ -288,7 +289,7 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
 const comSinal = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : '0');
 const plural = (n, um, varios) => (Math.abs(n) === 1 ? um : varios);
-const nomeCurto = (p) => (p.apelido || String(p.nome || '').split(' ')[0] || '').trim();
+const nomeCurto = GGC.nomeCurto;
 const LIMITE = 50;   // por confirmação, igual ao banco
 const ML_POR_CERVEJA = 400;   // média combinada pelo grupo
 // litragem: abaixo de 1 L mostra em ml ("800 ml"); a partir de 1 L, em litros ("1,2 L")

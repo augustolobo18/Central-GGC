@@ -269,5 +269,6 @@
     });
   }
 
-  window.GGC = { ...(window.GGC || {}), sessaoAtual, exigirSessao, destinoPorRole, sair, liberarPagina, msgErro, preencherAvatar, visaoVotante, LOGIN, MENU };
+  // Object.assign: soma ao GGC que os outros scripts já montaram, sem trocar o objeto
+  window.GGC = Object.assign(window.GGC || {}, { sessaoAtual, exigirSessao, destinoPorRole, sair, liberarPagina, msgErro, preencherAvatar, visaoVotante, LOGIN, MENU });
 })();

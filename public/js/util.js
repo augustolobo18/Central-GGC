@@ -2,6 +2,7 @@
 
    GGC.esc(texto)            -> texto seguro para pôr dentro de HTML
    GGC.iniciais(nome)        -> "Ana Souza" -> "AS"; "joao.silva" -> "JS"; vazio -> "?"
+   GGC.nomeCurto(p)          -> como a pessoa aparece no topo e nas listas: o apelido ou, sem apelido, o primeiro nome
    GGC.corAvatar(numero)     -> cor fixa do avatar sem foto, pelo número da urna (sem número: a primeira)
    GGC.avatarHtml(p, classe) -> <img> com a foto ou <span> colorido com as iniciais
                                 p = { foto_url, nome, numero } (aceita também p.foto) */
@@ -29,5 +30,7 @@
       : `<span class="${classe}" aria-hidden="true" style="background:${corAvatar(p.numero)}">${esc(iniciais(p.nome))}</span>`;
   }
 
-  window.GGC = Object.assign(window.GGC || {}, { esc, iniciais, corAvatar, avatarHtml });
+  const nomeCurto = (p) => (p.apelido || String(p.nome || '').split(' ')[0] || '').trim();
+
+  window.GGC = Object.assign(window.GGC || {}, { esc, iniciais, nomeCurto, corAvatar, avatarHtml });
 })();

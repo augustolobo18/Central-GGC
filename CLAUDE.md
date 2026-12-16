@@ -48,6 +48,6 @@ Antes de copiar CSS ou JS de outra página, use a peça pronta:
 - `css/componentes.css`: o visual do topo, do menu da conta e do aviso (os scripts só montam o HTML). Toda página que carrega `js/auth.js` põe no fim do `<head>`, depois do `<style>` dela.
 - `js/aviso.js`: aviso flutuante (toast). `GGC.avisar('Salvo.')`, `GGC.avisar('Erro…', { erro: true })` ou com `{ desfazer: fn }`.
 - `js/modal.js`: modal das telas de admin, em cima do `<dialog>`. HTML `<dialog class="fundo-modal" id="...">` com o card `.modal` dentro; `GGC.modal.abrir(id, { foco, aoFechar })` e `GGC.modal.fechar(id, { foco })`. Botão com `data-fechar`, clique no fundo e Esc já fecham; `aoFechar` roda em todos os casos.
-- `js/util.js`: `GGC.esc`, `GGC.iniciais`, `GGC.corAvatar` e `GGC.avatarHtml` (foto ou iniciais coloridas pelo número).
+- `js/util.js`: `GGC.esc`, `GGC.iniciais`, `GGC.nomeCurto` (apelido ou primeiro nome, como no topo), `GGC.corAvatar` e `GGC.avatarHtml` (foto ou iniciais coloridas pelo número). Carregar antes do `js/topo.js`, que usa o `nomeCurto`.
 - `css/admin.css`: base das telas de admin (cores, cards, botões, campos, listas, modais). A página só traz no `<style>` o que é dela.
 - Mudou algum desses arquivos? Suba o `?v=` em todas as páginas que o carregam (ver "Cache e arquivos").

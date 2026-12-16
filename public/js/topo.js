@@ -13,7 +13,8 @@
    - O avatar (#iniciais) e o nome (#nome-chip) são preenchidos sozinhos pelo GGC.exigirSessao().
      O dev usa o avatar para trocar a visão (auth.js). O botão Sair (#btn-sair) já chama GGC.sair().
    - GGC.topo.voltar(href, texto) troca o destino do Voltar depois (ex.: votante volta para outro lugar).
-   - GGC.topo.preencher(conta) preenche avatar e nome à mão (modo teste do início). */
+   - GGC.topo.preencher(conta) preenche avatar e nome (o auth.js chama ao abrir e quando a conta muda).
+   - Precisa de js/util.js (GGC.nomeCurto) carregado antes. */
 (function () {
   const SVG = (d, w) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2.2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICONES = {
@@ -80,14 +81,12 @@
     document.querySelectorAll('header.ggc-topo').forEach(montar);
   }
 
-  const nomeCurto = (c) => (c.apelido || String(c.nome || '').split(' ')[0] || '').trim();
-
   function preencher(conta) {
     montarTodos();
     const av = document.getElementById('iniciais');
     const nome = document.getElementById('nome-chip');
     if (!av || !conta || av.closest('.ggc-topo') === null) return;
-    const apelido = nomeCurto(conta);
+    const apelido = window.GGC.nomeCurto(conta);
     if (nome) nome.textContent = apelido;
     window.GGC.preencherAvatar(av, conta, apelido[0]);
   }
