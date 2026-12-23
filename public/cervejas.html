@@ -291,6 +291,7 @@ const comSinal = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : '0');
 const plural = (n, um, varios) => (Math.abs(n) === 1 ? um : varios);
 const nomeCurto = GGC.nomeCurto;
 const LIMITE = 50;   // por confirmação, igual ao banco
+const INICIO_CERVEJOMETRO = '03/12/2026';   // estreia no site; fixo de propósito, trocar na virada do ano
 const ML_POR_CERVEJA = 400;   // média combinada pelo grupo
 // litragem: abaixo de 1 L mostra em ml ("800 ml"); a partir de 1 L, em litros ("1,2 L")
 function litragem(cervejas) {
@@ -335,7 +336,7 @@ function render() {
   $('qtd').textContent = comSinal(q);
   $('qtd').classList.toggle('zero', q === 0);
   $('qtd-rotulo').textContent = q > 0 ? 'para somar' : q < 0 ? 'para tirar' : 'use + e −';
-  $('meu-linha').textContent = `Você tem ${fmt(meu)} em ${p.ano}` + (q ? ` → vai ficar com ${fmt(meu + q)}` : '');
+  $('meu-linha').textContent = `Você tem ${fmt(meu)} ${plural(meu, 'cerveja', 'cervejas')} desde ${INICIO_CERVEJOMETRO}` + (q ? ` → vai ficar com ${fmt(meu + q)}` : '');
   $('btn-mais').disabled = estado.enviando || q >= LIMITE;
   $('btn-menos').disabled = estado.enviando || q <= minimo;
   $('btn-menos').title = q <= minimo && meu <= 0 ? `Você não tem cerveja em ${p.ano} para tirar` : '';
