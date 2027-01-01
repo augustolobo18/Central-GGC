@@ -1,5 +1,5 @@
 /* Cores da Central GGC, num lugar só: o tema claro (padrão) e o escuro.
-     <link rel="stylesheet" href="css/tema.css?v=3">   (no <head>, antes do <style> da página)
+     <link rel="stylesheet" href="css/tema.css?v=4">   (no <head>, antes do <style> da página)
      <script src="js/tema.js?v=1"></script>             (logo depois: aplica o tema escolhido antes de pintar)
 
    As páginas não escrevem cor fixa para nada que muda no escuro: usam estas variáveis.
@@ -8,7 +8,7 @@
 
 :root{
   /* ---------- marca (iguais nos dois temas) ---------- */
-  --azul:#0A63AD; --ciano:#2EC4F0; --ciano-claro:#7FE0FF; --amarelo:#FFC21A; --laranja:#FF9F1C;
+  --ciano:#2EC4F0; --ciano-claro:#7FE0FF; --amarelo:#FFC21A;
   --marinho:#0B2A4A;          /* tinta da marca: contorno e sombra dura, bordas dos botões, texto sobre o amarelo */
   --destaque:#0B2A4A;         /* fundo dos cards de destaque do admin (Apuração, GGC Of The Year) */
   --marinho-escuro:#06182B; --texto-claro:#CFE6F7; --ciano-apuracao:#5EC8F0;
@@ -52,7 +52,7 @@
   --perigo:#B42318; --perigo-hover:#951B12; --perigo-texto:#B42318; --perigo-texto-hover:#951B12; --perigo-fundo:#FDECEA;
   --sel:#E6F4EA; --sel-borda:#2E8A4C; --sel-texto:#1E6B3A;
   --btn-escuro:#15180F; --btn-escuro-hover:#2A2E24; --btn-escuro-texto:#fff;   /* botão escuro: vira claro no escuro */
-  --btn-claro-hover:#F2F5F0; --topo-hover:#F4F5F1; --caixa:#F7F8F3; --cursor:#111; --caixa-suave:#F4F6F1; --borda-suave:#D5DACF; --caixa-suave-2:#F6F7F4; --sel-borda-suave:#BFE3CB; --perigo-borda-suave:#F4C7C2; --empate-texto:#8A5A00; --passo-borda:#B9BEB4; --passo-feito:#1E3A2B; --aviso-texto-urna:#6B4E00;
+  --btn-claro-hover:#F2F5F0; --topo-hover:#F4F5F1; --caixa:#F7F8F3; --cursor:#111; --caixa-suave:#F4F6F1; --borda-suave:#D5DACF; --caixa-suave-2:#F6F7F4; --sel-borda-suave:#BFE3CB; --empate-texto:#8A5A00; --passo-borda:#B9BEB4; --passo-feito:#1E3A2B; --aviso-texto-urna:#6B4E00;
   --pop-suave:#5E6458; --pop-borda:#E2E6DC; --pop-hover:#F6F7F3; --pop-marca:#B9BFB1;   /* menu da conta */ --icone-hover:#EEF1EB; --seg-ativo:#fff;
   --veu:rgba(21,24,15,.45); --sombra-card:rgba(30,35,25,.10); --sombra-modal:rgba(21,24,15,.3);
   /* status em pílula */
@@ -104,7 +104,7 @@ html[data-tema="escuro"]{
   --perigo:#C2362B; --perigo-hover:#A82E25; --perigo-texto:#FF8A80; --perigo-texto-hover:#FFB4AB; --perigo-fundo:#3A1714;
   --sel:#15301F; --sel-borda:#3FBF67; --sel-texto:#8BE0A8;
   --btn-escuro:#E7EAE2; --btn-escuro-hover:#CFD3C8; --btn-escuro-texto:#111310;
-  --btn-claro-hover:#24281F; --topo-hover:#24281F; --caixa:#151812; --cursor:#E7EAE2; --caixa-suave:#22261F; --borda-suave:#3A3F35; --caixa-suave-2:#151812; --sel-borda-suave:#25563A; --perigo-borda-suave:#6B2A24; --empate-texto:#F5C451; --passo-borda:#4A5043; --passo-feito:#25563A; --aviso-texto-urna:#F5C451;
+  --btn-claro-hover:#24281F; --topo-hover:#24281F; --caixa:#151812; --cursor:#E7EAE2; --caixa-suave:#22261F; --borda-suave:#3A3F35; --caixa-suave-2:#151812; --sel-borda-suave:#25563A; --empate-texto:#F5C451; --passo-borda:#4A5043; --passo-feito:#25563A; --aviso-texto-urna:#F5C451;
   --pop-suave:#A4AA9D; --pop-borda:#33382E; --pop-hover:#2A2E26; --pop-marca:#666D5E; --icone-hover:#2A2E26; --seg-ativo:#2E3329;
   --veu:rgba(0,0,0,.6); --sombra-card:rgba(0,0,0,.35); --sombra-modal:rgba(0,0,0,.6);
   --st-rascunho-fundo:#3A2E0E; --st-rascunho-texto:#F5C451; --st-rascunho-ponto:#F5C451; --st-aviso-borda:#6B5418;
