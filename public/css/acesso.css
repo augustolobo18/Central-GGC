@@ -1,8 +1,10 @@
 /* Telas de acesso (login e nova senha). Carregar depois do membro.css:
-     <link rel="stylesheet" href="css/acesso.css?v=1">
+     <link rel="stylesheet" href="css/acesso.css?v=2">
    A página só traz no <style> o que é dela. */
 a{color:#FFD23F}a:hover{color:#FFE689}
-.fundo{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:48px 16px}
+/* o card começa sempre na mesma altura (no meio da tela, com --meio-card = metade dele) e só cresce para baixo:
+   um erro ou um campo a mais não empurra o que já estava na tela */
+.fundo{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding:max(48px,calc(50vh - var(--meio-card,304px))) 16px 48px}
 .vidro{max-width:440px;padding:40px 36px 32px;gap:24px}
 .cabeca{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 h1{margin:0;font-size:58px}
