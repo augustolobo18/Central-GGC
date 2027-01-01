@@ -24,7 +24,7 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `28_cervejas_atalho.sql`, na ordem dos números
+1. `01_schema.sql` a `29_menu_leve.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
 Para ler como o banco está hoje, sem somar as migrações, abra `supabase/atual/` (um arquivo por domínio: contas, awards, cervejas, cagometro, bolão). É só leitura: gerado do banco por `supabase/atual/gerar.sql`, de novo a cada migração.

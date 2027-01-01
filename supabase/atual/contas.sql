@@ -1,4 +1,4 @@
--- Central GGC — retrato do banco: contas e funções comuns (gerado em 2026-12-31 por supabase/atual/gerar.sql)
+-- Central GGC — retrato do banco: contas e funções comuns (gerado em 2027-01-01 por supabase/atual/gerar.sql)
 -- NÃO RODE ESTE ARQUIVO. É só para ler como o banco está agora. Mudança no banco é migração
 -- numerada em supabase/ (NN_nome.sql); depois de aplicar, gere este retrato de novo.
 
@@ -112,15 +112,15 @@ CREATE OR REPLACE FUNCTION public.menu_painel()
  SET search_path TO ''
 AS $function$
 declare
-  v_cervejas jsonb;
+  v_ano int := public.ano_brasilia();
 begin
   if public.minha_conta() is null then
     raise exception 'Sem conta no GGC' using errcode = '42501';
   end if;
-  v_cervejas := public.cervejas_painel(null);
   return jsonb_build_object(
-    'cervejas_ano',   v_cervejas->'ano',
-    'cervejas_total', v_cervejas->'total',
+    'cervejas_ano',   v_ano,
+    'cervejas_total', coalesce((select a.total_externo from public.cervejas_anos a where a.ano = v_ano), 0)
+                      + coalesce((select sum(l.delta) from public.cervejas_log l where l.ano = v_ano), 0)::int,
     'bolao_aberto',   public.futebol_aberto()
   );
 end;

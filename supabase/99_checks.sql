@@ -1171,6 +1171,11 @@ begin
     insert into public.contas (email, nome, apelido, numero, role) values ('teste-menu-a@ggc.invalid', 'Teste A', 'A', '93', 'votante');
     insert into auth.users (id, email) values (v_a, 'teste-menu-a@ggc.invalid'), (v_sem, 'teste-menu-sem@ggc.invalid');
     insert into public.futebol_competicoes (nome, ativa) values ('Copa Teste 10', true) returning id into v_c;
+    -- o total do menu junta o contado fora do site e o log
+    insert into public.cervejas_anos (ano, total_externo) values (v_ano, 1000)
+      on conflict (ano) do update set total_externo = public.cervejas_anos.total_externo + 1000;
+    insert into public.cervejas_log (conta_id, nome, ano, delta)
+      select id, nome, v_ano, 7 from public.contas where email = 'teste-menu-a@ggc.invalid';
 
     -- bolão aberto
     create or replace function public.futebol_aberto()
@@ -1182,6 +1187,7 @@ begin
     assert (v_m->>'bolao_aberto')::boolean, 'menu_painel: deveria dizer que o bolão está aberto';
     assert v_m->'cervejas_total' = public.cervejas_painel(null)->'total' and (v_m->>'cervejas_ano')::int = v_ano,
       format('menu_painel: total de cervejas diferente do cervejas_painel: %s', v_m);
+    assert (v_m->>'cervejas_total')::int >= 1007, format('menu_painel: faltou somar o total de fora ou o log: %s', v_m);
     perform public.futebol_salvar_palpites(jsonb_build_array(jsonb_build_object('competicao_id', v_c, 'campeao', 'Time Teste')));
     v_p := public.futebol_painel(null);
     assert (v_p->>'dias_restantes')::int = v_dias, format('dias_restantes com o bolão aberto: %s', v_p->'dias_restantes');
