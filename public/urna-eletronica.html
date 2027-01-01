@@ -557,7 +557,6 @@ function esperarAbertura() {
 }
 
 /* ---------------- render ---------------- */
-const avatarHTML = (c, classe) => GGC.avatarHtml(c, classe);
 
 function renderTela() {
   const tela = $('tela');
@@ -596,7 +595,7 @@ function renderTela() {
   }
 
   const foto = cand
-    ? `<div class="foto-box">${avatarHTML(cand, 'foto-grande')}<span>Candidato</span></div>`
+    ? `<div class="foto-box">${GGC.avatarHtml(cand, 'foto-grande')}<span>Candidato</span></div>`
     : '';
 
   const instrucoes = cand
@@ -653,7 +652,7 @@ function renderLista() {
     const parcial = ativo && d.length === 1 && c.numero[0] === d;
     return `<button type="button" class="cand${sel ? ' sel' : parcial ? ' parcial' : ''}" data-numero="${esc(c.numero)}"
         aria-label="Votar em ${esc(c.nome)}, número ${esc(c.numero)}">
-      ${avatarHTML(c, 'avatar')}
+      ${GGC.avatarHtml(c, 'avatar')}
       <span class="cand-txt"><b>${esc(c.nome)}</b><span>${esc(c.apelido)}</span></span>
       <span class="cand-num">${esc(c.numero)}</span>
     </button>`;
