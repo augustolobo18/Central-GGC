@@ -318,6 +318,7 @@ const estado = {
   envio: 'parado',     // 'parado' | 'enviando' | 'ok' | 'erro'
   erroEnvio: '',
   semRetry: false,
+  semResposta: false,  // um envio caiu sem resposta do banco: o voto pode ter sido gravado
   votos: [],
   busca: '',
 };
@@ -477,9 +478,19 @@ async function enviar() {
   } catch (err) {
     console.error(err);
     const m = String(err.message || '');
+    // o envio anterior caiu sem resposta e agora o banco diz que já tem o voto: ele foi gravado
+    if (estado.semResposta && m.includes('já votou')) {
+      estado.envio = 'ok';
+      tocarFim();
+      render();
+      return;
+    }
+    if (!err.code) estado.semResposta = true;   // erro do banco sempre traz código; sem código, foi a rede
     estado.envio = 'erro';
     estado.semRetry = MENSAGENS_SEM_RETRY.some((t) => m.includes(t));
-    estado.erroEnvio = (err.code === 'P0001' && m) ? m : 'Não deu para enviar seus votos. Confira a internet.';
+    estado.erroEnvio = (err.code === 'P0001' && m) ? m
+      : estado.semResposta ? 'Não deu para confirmar seu voto. Confira a internet e tente de novo: ele só conta uma vez.'
+      : 'Não deu para enviar seus votos. Tente de novo.';
   }
   render();
 }
@@ -560,7 +571,7 @@ function renderTela() {
   }
   if (estado.fim) {
     if (estado.envio === 'ok') tela.innerHTML = `<div class="fim"><b>FIM</b><span>VOTOU</span></div>`;
-    else if (estado.envio === 'erro') tela.innerHTML = `<div class="centro" style="flex-direction:column;gap:8px;text-align:center;padding:0 6%"><span>NÃO ENVIOU</span><span style="font-size:15px;font-weight:400">${esc(estado.erroEnvio)}</span></div>`;
+    else if (estado.envio === 'erro') tela.innerHTML = `<div class="centro" style="flex-direction:column;gap:8px;text-align:center;padding:0 6%"><span>${estado.semResposta && !estado.semRetry ? 'SEM RESPOSTA' : 'NÃO ENVIOU'}</span><span style="font-size:15px;font-weight:400">${esc(estado.erroEnvio)}</span></div>`;
     else tela.innerHTML = `<div class="centro pisca">Enviando seus votos…</div>`;
     return;
   }
