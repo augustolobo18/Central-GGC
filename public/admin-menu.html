@@ -14,11 +14,12 @@
 <script src="js/config.js?v=1"></script>
 <script src="js/supabase.js?v=2"></script>
 <script src="js/util.js?v=2"></script>
+<script src="js/parado.js?v=1"></script>
 <script src="js/auth.js?v=7"></script>
 <script src="js/topo.js?v=4"></script>
 <script src="js/aviso.js?v=4"></script>
-<script src="js/modal.js?v=1"></script>
-<link rel="stylesheet" href="css/admin.css?v=3">
+<script src="js/modal.js?v=2"></script>
+<link rel="stylesheet" href="css/admin.css?v=4">
 <style>
   :root{
     --avatar-fundo:var(--bg); /* fundo da foto do usuário = cor da tela (acompanha o tema) */
@@ -120,6 +121,7 @@
   @media (max-width:560px){
     .cartao.apuracao{padding:24px}
     .ap-txt b{font-size:32px}
+    .ap-txt span{line-height:1.3;min-height:3.9em}   /* a frase muda com a votação: guarda o espaço da maior */
     .ap-icone{width:56px;height:56px}
     .ap-dir{width:100%;justify-content:space-between}
     .ap-num{align-items:flex-start}

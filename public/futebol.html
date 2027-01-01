@@ -15,6 +15,7 @@
 <script src="js/config.js?v=1"></script>
 <script src="js/supabase.js?v=2"></script>
 <script src="js/util.js?v=2"></script>
+<script src="js/parado.js?v=1"></script>
 <script src="js/auth.js?v=7"></script>
 <script src="js/topo.js?v=4"></script>
 <script src="js/aviso.js?v=4"></script>
@@ -74,7 +75,7 @@
   .comps button{flex-shrink:0;min-height:40px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.5);
     background:transparent;color:#fff;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
   .comps button:hover{background:rgba(255,255,255,.12)}
-  .comps button[aria-selected="true"]{background:#fff;border-color:#fff;color:var(--marinho);font-weight:900;padding-left:12px}
+  .comps button[aria-selected="true"]{background:#fff;border-color:#fff;color:var(--marinho)}
   .comps button svg{width:18px;height:18px;flex-shrink:0}
   .comps .ok{width:18px;height:18px;border-radius:50%;background:var(--amarelo);color:var(--marinho);display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--marinho)}
   .comps .ok svg{width:11px;height:11px}
@@ -409,7 +410,7 @@ function renderComp() {
   const p = estado.painel;
   const lista = comps();
 
-  // chips (troféu na escolhida, ✓ nas que a pessoa já palpitou)
+  // chips (✓ nas que a pessoa já palpitou); a escolhida só muda de cor, para a fila não andar
   const box = $('comps');
   box.textContent = '';
   for (const c of lista) {
@@ -419,7 +420,6 @@ function renderComp() {
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(sel));
     b.dataset.comp = c.id;
-    if (sel) b.insertAdjacentHTML('beforeend', SVG_TROFEU);
     b.append(c.nome);
     if (meuPalpite(c.id)) {
       const ok = el('span', 'ok');
@@ -649,7 +649,7 @@ function renderMeus() {
   }
   if (focado) {
     const f = box.querySelector(`[data-meu="${CSS.escape(focado)}"]`);
-    if (f) { const pos = f.value.length; f.focus(); f.setSelectionRange(pos, pos); }
+    if (f) { const pos = f.value.length; f.focus({ preventScroll: true }); f.setSelectionRange(pos, pos); }
   }
   renderBarraSalvar();
 }
@@ -724,7 +724,7 @@ $('c-editar').addEventListener('click', () => {
   $('c-campo').value = meu ? meu.campeao : '';
   $('c-campo').focus();
 });
-$('c-cancelar').addEventListener('click', () => { estado.editando = false; render(); $('c-editar').focus(); });
+$('c-cancelar').addEventListener('click', () => { estado.editando = false; render(); $('c-editar').focus({ preventScroll: true }); });
 $('c-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = estado.compId;
@@ -733,7 +733,7 @@ $('c-form').addEventListener('submit', async (e) => {
   if (valor === (meu ? meu.campeao : '')) { estado.editando = false; render(); return; }
   const ok = await salvar([{ competicao_id: Number(id), campeao: valor }],
     valor ? `Palpite salvo: ${valor}.` : 'Palpite apagado.');
-  if (ok) { estado.editando = false; render(); $('c-editar').focus(); }
+  if (ok) { estado.editando = false; render(); $('c-editar').focus({ preventScroll: true }); }
 });
 
 $('itens').addEventListener('input', (e) => {
@@ -752,6 +752,7 @@ $('itens').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-ver-comp]');
   if (!b) return;
   estado.compId = b.dataset.verComp;
+  GGC.parado.soltar();   // aqui a página sobe de propósito, até o palpite da competição
   trocarVisao('comp');
   window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });

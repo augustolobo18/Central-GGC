@@ -9,7 +9,8 @@
 
    Fecham também: botão com data-fechar, clique no fundo (fora do card) e Esc. Seja qual for o
    jeito, aoFechar roda uma vez, logo depois do foco voltar. Com o modal aberto o resto da página
-   fica inerte (o Tab não sai do modal). */
+   fica inerte (o Tab não sai do modal). A página de trás não rola quando o foco volta, e o card fica
+   onde abriu: se o conteúdo muda de altura (um erro, uma ajuda), ele só cresce ou encolhe embaixo. */
 (function () {
   const pegar = (alvo) => (typeof alvo === 'string' ? document.getElementById(alvo) : alvo);
 
@@ -26,6 +27,17 @@
     });
   }
 
+  // prende o começo do card onde ele abriu, no centro; girou ou mudou o tamanho da tela, centraliza de novo
+  function prenderTopo(el) {
+    const card = el.querySelector('.modal');
+    if (!card) return;
+    card.style.cssText = '';
+    const topo = card.offsetTop;   // não conta a animação de entrada
+    const folga = parseFloat(getComputedStyle(el).paddingTop);
+    card.style.cssText = `align-self:flex-start;margin-top:${topo - folga}px;max-height:calc(100% - ${topo - folga}px)`;
+  }
+  window.addEventListener('resize', () => abertos.forEach((_, el) => prenderTopo(el)));
+
   const abertos = new Map();   // dialog -> { volta, aoFechar }
 
   function abrir(alvo, { foco = null, aoFechar = null } = {}) {
@@ -34,6 +46,7 @@
     if (!abertos.has(el)) {
       abertos.set(el, { volta: document.activeElement, aoFechar });
       el.showModal();
+      prenderTopo(el);
     } else {
       abertos.get(el).aoFechar = aoFechar;
     }
@@ -47,7 +60,7 @@
     abertos.delete(el);
     if (el.open) el.close();
     const volta = foco || info.volta;
-    if (volta && document.contains(volta)) volta.focus();
+    if (volta && document.contains(volta)) volta.focus({ preventScroll: true });
     if (info.aoFechar) info.aoFechar();
   }
 

@@ -7,7 +7,7 @@
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
 <link rel="stylesheet" href="css/tema.css?v=3">
 <link rel="stylesheet" href="css/membro.css?v=1">
-<link rel="stylesheet" href="css/contador.css?v=1">
+<link rel="stylesheet" href="css/contador.css?v=3">
 <script src="js/tema.js?v=1"></script>
 <title>Cervejômetro — Central GGC</title>
 <link rel="stylesheet" href="css/fontes.css?v=1">
@@ -17,10 +17,11 @@
 <script src="js/config.js?v=1"></script>
 <script src="js/supabase.js?v=2"></script>
 <script src="js/util.js?v=2"></script>
+<script src="js/parado.js?v=1"></script>
 <script src="js/auth.js?v=7"></script>
 <script src="js/topo.js?v=4"></script>
 <script src="js/aviso.js?v=4"></script>
-<script src="js/contador.js?v=1"></script>
+<script src="js/contador.js?v=2"></script>
 <style>
   /* ---------- Caneca com o total do ano (camadas, de trás pra frente; igual ao card do menu) ---------- */
   .caneca{--total-texto:var(--cerveja-texto);position:relative;display:flex;margin-top:22px}
@@ -44,6 +45,8 @@
     background:url(assets/central/suor.webp) center top / cover no-repeat;
     -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.5) 16px,rgba(0,0,0,.55) 40px,#000 62px);
             mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.5) 16px,rgba(0,0,0,.55) 40px,#000 62px)}
+  .total-nota{min-height:1.4em;line-height:1.4}
+  .total-nota[hidden]{display:block !important;visibility:hidden}   /* guarda o lugar: a caneca tem a mesma altura em todos os anos */
   /* conteúdo embaixo: o texto marinho fica só na metade clara da cerveja (contraste) */
   .caneca-conteudo{position:relative;flex:1;min-width:0;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
     gap:4px;padding:80px 32px 38px;text-align:center}

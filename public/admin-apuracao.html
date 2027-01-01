@@ -14,16 +14,20 @@
 <script src="js/config.js?v=1"></script>
 <script src="js/supabase.js?v=2"></script>
 <script src="js/util.js?v=2"></script>
+<script src="js/parado.js?v=1"></script>
 <script src="js/auth.js?v=7"></script>
 <script src="js/topo.js?v=4"></script>
-<link rel="stylesheet" href="css/admin.css?v=3">
+<link rel="stylesheet" href="css/admin.css?v=4">
 <style>
 
   .wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
 
   /* cabeçalho */
   h1{margin:4px 0 0}
-  .status-topo{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  /* trocar de ano não mexe no seletor: ele fica na ponta e a legenda, que muda de tamanho, tem linha própria */
+  .status-topo{flex:1 1 320px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px}
+  .status-topo .ano-box{order:1}
+  .status-topo .ao-vivo{order:2;flex-basis:100%;justify-content:flex-end;min-height:1.3em;line-height:1.3}
   .ao-vivo{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted2)}
   .ao-vivo::before{content:"";width:9px;height:9px;border-radius:50%;background:#2E8A4C;animation:pulsa 1.6s ease-in-out infinite}
   @keyframes pulsa{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
@@ -148,6 +152,9 @@
   #resultado{display:flex;flex-direction:column;gap:24px}
 
   @media (max-width:560px){
+    .status-topo{justify-content:flex-start}
+    .status-topo .ano-box{order:0}
+    .status-topo .ao-vivo{justify-content:flex-start;min-height:2.6em}   /* espaço para 2 linhas */
     .principal{padding:28px 20px 24px;border-radius:22px}
     .principal h2{font-size:38px}
     .lider-foto .foto{width:136px;height:136px;font-size:44px}
@@ -552,7 +559,6 @@ async function recarregar() {
   if (estado.carregando) { estado.pendente = true; return; }
   estado.carregando = true;
   $('btn-atualizar').classList.add('girando');
-  $('atualizado').textContent = 'Atualizando…';
   try {
     const p = await api.painel(estado.anoSel);
     estado.anoAtual = p.ano_atual;
@@ -592,7 +598,7 @@ $('btn-limpar').addEventListener('click', () => {
   estado.filtro = 'todas';
   $('busca').value = '';
   renderCategorias();
-  $('busca').focus();
+  $('busca').focus({ preventScroll: true });
 });
 
 /* ---------------- início ---------------- */

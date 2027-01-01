@@ -14,6 +14,7 @@
 <script src="js/config.js?v=1"></script>
 <script src="js/supabase.js?v=2"></script>
 <script src="js/util.js?v=2"></script>
+<script src="js/parado.js?v=1"></script>
 <script src="js/auth.js?v=7"></script>
 <style>
   *{box-sizing:border-box}
@@ -141,7 +142,7 @@
     .urna-col{flex:0 0 auto;width:100%}
     .urna{padding:14px;gap:16px}
     .moldura{flex:1 1 100%;padding:8px}
-    .tela{aspect-ratio:auto;min-height:320px}
+    .tela{aspect-ratio:auto;min-height:356px}   /* cabe o candidato com título comprido: o teclado não desce */
     .tela-corpo{padding:14px 14px 0}
     .tela-topo{gap:10px}
     .cat-titulo{font-size:20px}
@@ -520,7 +521,7 @@ function reiniciarTeste() {
   Object.assign(estado, { etapa: 0, digitos: '', fim: false, envio: 'parado', erroEnvio: '', semRetry: false, votos: [], busca: '' });
   $('busca').value = '';
   render();
-  $('urna').focus();
+  $('urna').focus({ preventScroll: true });
 }
 
 function abrirUrnaTeste() {
@@ -773,7 +774,7 @@ $('busca').addEventListener('input', (e) => {
   }
   estado.carregando = false;
   render();
-  $('urna').focus();
+  $('urna').focus({ preventScroll: true });
 })();
 </script>
 </body>

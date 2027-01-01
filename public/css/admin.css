@@ -4,6 +4,8 @@
 
 /* ---------- Base (as cores ficam em css/tema.css) ---------- */
 *{box-sizing:border-box}
+/* o lugar da barra de rolagem fica reservado: a página não anda para o lado quando um filtro encurta a lista */
+html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 button,input,textarea{font-family:inherit}
