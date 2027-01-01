@@ -1,0 +1,184 @@
+/* Base dos contadores do grupo (cervejas.html e cagometro.html): página, título, total, registrar, ranking,
+   ano a ano e popups. O HTML vem de js/contador.js. Carregar depois do membro.css e antes do <style> da
+   página, que só traz o desenho do total dela (a caneca, o cocô) e, se precisar, o das miniaturas dos anos. */
+[hidden]{display:none !important}
+body{min-height:100vh}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.pagina{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+
+.btn-vidro{height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);
+  background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer}
+.btn-vidro:hover{background:rgba(255,255,255,.2)}
+.btn-vidro svg{width:18px;height:18px;flex-shrink:0}
+
+/* ---------- Card de vidro ---------- */
+.conteudo{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:8px 24px 64px}
+.vidro{max-width:640px;padding:44px 48px 48px;gap:28px}
+.cabeca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.titulo{margin:0 0 5px;font-size:56px}
+
+/* ---------- Total do ano (--total-texto: cor do texto em cima do desenho, a página define) ---------- */
+.total{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:104px;line-height:.95;letter-spacing:.01em;color:#fff;
+  -webkit-text-stroke:3px var(--marinho);paint-order:stroke fill;text-shadow:0 5px 0 var(--marinho)}
+.total-rotulo{margin:10px 0 0;font-size:18px;font-weight:800;color:var(--total-texto)}
+.total-nota{margin:0;font-size:14px;font-weight:700;color:var(--total-texto)}
+.litros{margin:6px 0 2px;padding:5px 14px;border-radius:999px;background:var(--litros-fundo);color:var(--litros-texto);font-size:16px;font-weight:800;letter-spacing:.01em}
+
+/* ---------- Registrar: + e − montam a quantidade na tela, Confirmar grava no banco ---------- */
+.contador{display:flex;flex-direction:column;gap:14px;padding:18px 20px 16px;border-radius:24px;
+  background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35)}
+/* para quem vai: você ou outra pessoa escolhida na lista */
+.para{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.para-quem{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700}
+.para-quem b{min-width:0;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.para-quem .av{width:32px;height:32px;font-size:13px}
+.para .btn-vidro{flex-shrink:0;padding:0 14px}
+.contador-linha{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.qtd-box{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.qtd-num{font-family:'Lilita One',Nunito,sans-serif;font-size:48px;line-height:1;color:var(--amarelo);
+  -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
+.qtd-num.zero{color:#fff}
+.qtd-rotulo{font-size:14px;font-weight:800}
+.btn-menos,.btn-mais{flex-shrink:0;width:64px;height:64px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);
+  background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:transform .1s ease,background .15s ease}
+.btn-menos:hover:not(:disabled),.btn-mais:hover:not(:disabled){background:rgba(255,255,255,.26)}
+.btn-menos:active:not(:disabled),.btn-mais:active:not(:disabled){transform:scale(.94)}
+.btn-menos svg,.btn-mais svg{width:28px;height:28px}
+.btn-menos:disabled,.btn-mais:disabled{opacity:.4;cursor:not-allowed}
+.meu-linha{margin:0;text-align:center;font-size:15px;font-weight:700;line-height:1.4}
+.btn-confirmar{width:100%;min-height:58px;border-radius:18px;font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.02em;cursor:pointer;transition:transform .1s ease,box-shadow .1s ease,filter .15s ease}
+.btn-confirmar:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--marinho)}
+.btn-confirmar:disabled{opacity:.5;cursor:not-allowed}
+.btn-zerar,.btn-sair-ranking{align-self:center;min-height:44px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
+  text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.btn-zerar.oculto{visibility:hidden}
+
+.aviso-ano{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 20px;border-radius:24px;
+  background:rgba(255,255,255,.12);border:1.5px dashed rgba(255,255,255,.55);font-size:15px;font-weight:700;line-height:1.4}
+.aviso-ano p{margin:0}
+
+/* ---------- Ranking ---------- */
+.ranking{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ranking-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.ranking h2{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:32px;line-height:1;letter-spacing:.01em;color:#fff;
+  -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
+.lista{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.lista:empty{display:none}
+.linha{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 18px 8px 10px;border-radius:18px;background:var(--m-sup-92);color:var(--m-sup-texto)}
+.linha.eu{box-shadow:0 0 0 3px var(--amarelo)}
+.pos{width:40px;height:40px;flex-shrink:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:'Lilita One',Nunito,sans-serif;font-size:19px;background:var(--m-pos-fundo);color:var(--m-sup-texto)}
+.linha.podio .pos{background:var(--marinho);color:var(--amarelo)}
+.linha.primeiro .pos{background:var(--amarelo);color:var(--marinho);border:2px solid var(--marinho)}
+.av{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:var(--amarelo);color:var(--marinho);
+  display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;overflow:hidden}
+.nome{flex:1;min-width:0;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nome small{font-size:13px;font-weight:700;opacity:.75}
+.qtd{font-family:'Lilita One',Nunito,sans-serif;font-size:26px;line-height:1}
+.vazio{margin:0;padding:16px 20px;border-radius:20px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);
+  font-size:15px;font-weight:700;line-height:1.5}
+.fora{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.fora p{margin:0}
+
+/* ---------- Ano a ano: as canecas pequenas, abertas pelo "Outros anos" do ranking ---------- */
+.btn-anos{min-height:44px;padding:0;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.btn-anos svg{width:18px;height:18px;flex-shrink:0;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.btn-anos[aria-expanded="true"] svg{transform:rotate(180deg)}
+/* abre e fecha deslizando: a linha da grade vai de 0 à altura das canecas e empurra o ranking.
+   Fechada, a margem negativa come o espaço do gap e o visibility tira as canecas do Tab. */
+.anos-dobra{min-width:0;display:grid;grid-template:0fr/minmax(0,1fr);margin-top:-14px;opacity:0;visibility:hidden;
+  transition:grid-template-rows .6s cubic-bezier(.4,0,.2,1),margin-top .6s cubic-bezier(.4,0,.2,1),opacity .45s ease,visibility 0s .6s}
+.anos-dobra.aberta{grid-template-rows:1fr;margin-top:0;opacity:1;visibility:visible;transition-delay:0s}
+.anos-dobra>div{min-width:0;min-height:0;overflow:hidden}
+.anos-dobra:not(.aberta) .mini-nivel{height:0 !important}   /* as canecas enchem enquanto abre */
+.anos{min-width:0;overflow:hidden;border-radius:24px;background:var(--prateleira-fundo);border:1.5px solid rgba(255,255,255,.35)}
+.anos-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 18px 0}
+.anos-topo h3{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:20px;line-height:1}
+.anos-topo span{font-size:14px;font-weight:700}
+.prateleira{overflow-x:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent}
+/* justify "safe": com poucos anos fica no centro; quando não cabe, rola para o lado sem cortar o primeiro */
+.canecas{position:relative;box-sizing:border-box;width:max-content;min-width:100%;padding:14px 12px 12px;display:flex;justify-content:safe center;gap:14px}
+.canecas::before{content:"";position:absolute;left:0;right:0;bottom:52px;height:12px;box-sizing:border-box;
+  background:var(--prateleira-tabua);border-top:2px solid var(--marinho);border-bottom:4px solid var(--marinho)}
+.mini{position:relative;flex-shrink:0;width:88px;padding:0;border:0;background:none;color:#fff;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center}
+.mini:focus-visible{outline-offset:-3px;border-radius:14px}
+.mini-selo{height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;background:var(--amarelo);color:var(--sobre-amarelo);font-size:12px;font-weight:900}
+.mini:not(.recorde) .mini-selo{visibility:hidden}
+.mini-total{margin:6px 0 8px;font-family:'Lilita One',Nunito,sans-serif;font-size:24px;line-height:1;
+  -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 2px 0 var(--marinho)}
+.mini-caneca{position:relative;display:block;width:58px;height:78px;margin-right:12px}
+.mini-alca{position:absolute;box-sizing:border-box;right:-16px;top:20px;width:22px;height:38px;border:5px solid rgba(255,255,255,.8);border-radius:0 14px 14px 0;
+  box-shadow:0 0 0 2px var(--marinho),inset 0 0 0 2px var(--marinho)}
+.mini-copo{position:absolute;box-sizing:border-box;inset:0;overflow:hidden;border:3px solid var(--marinho);border-radius:8px 8px 12px 12px;background:var(--mini-vidro)}
+.mini-copo::after{content:"";position:absolute;left:6px;top:12px;bottom:10px;width:5px;border-radius:999px;background:rgba(255,255,255,.4)}
+.mini-nivel{position:absolute;box-sizing:border-box;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,var(--mini-cerveja-1),var(--mini-cerveja-2));transition:height .8s cubic-bezier(.4,0,.2,1)}
+.mini-nivel.tem{border-top:9px solid var(--mini-espuma)}
+.mini-ano{margin-top:20px;height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;font-size:16px;font-weight:900}
+.mini[aria-pressed="true"] .mini-copo{box-shadow:0 0 0 3px var(--amarelo)}
+.mini[aria-pressed="true"] .mini-ano{background:var(--amarelo);color:var(--sobre-amarelo)}
+
+/* ---------- Popup de confirmação do "-" ---------- */
+.popup{width:min(calc(100% - 32px),400px);margin:auto;padding:28px 24px 24px;border:3px solid var(--marinho);border-radius:24px;
+  background:var(--m-sup);color:var(--m-sup-texto);box-shadow:0 6px 0 var(--marinho)}
+.popup::backdrop{background:var(--m-veu)}
+.popup h2{margin:0 0 10px;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:30px;line-height:1}
+.popup p{margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.45}
+.popup .dica{margin-bottom:20px;font-size:14px;font-weight:600;color:var(--m-sup-suave-2)}
+.popup-acoes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
+.btn-sec{border:2px solid var(--marinho);background:var(--m-sup);color:var(--m-sup-texto)}
+.btn-sec:hover{background:var(--m-sup-hover)}
+.btn-pri{border:3px solid var(--marinho);background:var(--amarelo);color:var(--marinho);box-shadow:0 3px 0 var(--marinho);
+  font-family:'Lilita One',Nunito,sans-serif;font-size:19px;font-weight:400;letter-spacing:.02em}
+.btn-pri:active{transform:translateY(2px);box-shadow:0 1px 0 var(--marinho)}
+/* lista de membros: o título e o Cancelar ficam parados, só a lista rola */
+.popup-pessoas{padding:24px 16px 20px}
+.popup-pessoas h2{padding:0 8px}
+.pessoas{margin:0 0 16px;padding:3px;list-style:none;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain}
+.pessoa{width:100%;min-height:56px;padding:6px 8px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;
+  display:flex;align-items:center;gap:12px;cursor:pointer}
+.pessoa:hover,.pessoa[aria-pressed="true"]{background:var(--m-sup-hover)}
+.pessoa[aria-pressed="true"]{box-shadow:0 0 0 2px var(--amarelo)}
+.popup button:focus-visible{outline:3px solid var(--m-acento);outline-offset:3px}
+
+.pulsa{animation:pulsa .35s ease-out}
+@keyframes pulsa{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+/* ---------- Celular ---------- */
+@media (max-width:600px){
+
+  .conteudo{padding:4px 16px calc(24px + env(safe-area-inset-bottom))}
+  /* 34px de lado: a alça (24px + contorno) cabe dentro do vidro e tudo fica com a mesma largura */
+  .vidro{padding:28px 34px 32px;border-radius:26px;gap:22px}
+  .cabeca{gap:10px 12px}
+  .titulo{font-size:42px}
+
+  .total{font-size:78px}
+  .total-rotulo{font-size:16px}
+
+  .contador{padding:16px 14px 12px;gap:12px}
+  .btn-menos,.btn-mais{width:56px;height:56px}
+  .qtd-num{font-size:42px}
+  .btn-confirmar{min-height:54px;font-size:20px}
+  .ranking h2{font-size:28px}
+  .linha{padding:8px 14px 8px 8px;gap:10px}
+  .pos,.av{width:36px;height:36px}
+  .qtd{font-size:24px}
+}
+/* "Ranking 2027" e "Outros anos" na mesma linha */
+@media (max-width:389px){.ranking h2{font-size:24px}}
+@media (max-width:360px){
+  .vidro{padding:24px 30px 28px}
+  .titulo{font-size:40px}
+  .total{font-size:64px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .pulsa{animation:none}
+  .btn-menos,.btn-mais,.btn-confirmar,.btn-anos svg,.anos-dobra,.mini-nivel{transition:none}
+}
