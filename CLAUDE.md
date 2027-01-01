@@ -53,6 +53,7 @@ Antes de copiar CSS ou JS de outra página, use a peça pronta:
 - `css/membro.css`: base das telas azuis (body; card de vidro `class="vidro"`, mais `vidro-forte` e/ou `vidro-flutua`; título amarelo `titulo-marca`; botão amarelo `btn-amarelo`). Carregar logo depois do `tema.css`; a página só define tamanhos, margens e espaçamentos.
 - `css/acesso.css` e `js/acesso.js`: o que login e nova senha têm em comum (formulário, olho da senha, aviso de erro com `GGC.acesso.erro(msg, ok)`).
 - `css/contador.css` e `js/contador.js`: o Cervejômetro e o Cagômetro são o mesmo contador (registrar, ranking opcional, ano a ano, popups). A página só traz o desenho do total e chama `GGC.contador({...})` com os textos e as funções do banco. Mudança na lógica vale para os dois.
+- `css/caneca.css` e `js/caneca.js`: o desenho da caneca de cerveja, no card do menu e no total do Cervejômetro. A página traz só o `.caneca` com o conteúdo, carrega o script logo depois dele e define margens e espaçamentos.
 - `css/atalho.css` e `js/atalho.js`: botão e popup "Registrar pelo iPhone", só no Cervejômetro e só no iPhone (chave pessoal para o app Atalhos).
 - `css/cadastro.css` e `js/cadastro.js`: Categorias e Competições são o mesmo cadastro em lista (buscar, ordenar, criar, editar, excluir). A página traz o HTML e chama `GGC.cadastro({...})` com a tabela, os textos e o que é só dela.
 - `js/fundo.js`: fundo de água azul das telas azuis (só carregar no `<head>`, não precisa de HTML).

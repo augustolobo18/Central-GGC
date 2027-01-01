@@ -145,10 +145,10 @@ Depois do primeiro deploy, ajuste **Site URL** e **Redirect URLs** no Supabase (
 public/    site estático: uma página .html por tela
   js/      base: config, supabase, auth, util, topo, tema, parado, aviso, modal, fundo
            de telas: acesso (login e nova senha), contador (Cervejômetro e Cagômetro), atalho (iPhone),
-           cadastro (Categorias e Competições), descarga (menu -> Cagômetro), texto (boas-vindas)
+           cadastro (Categorias e Competições), caneca (menu e Cervejômetro), descarga (menu -> Cagômetro), texto (boas-vindas)
            vendor/ (supabase-js)
   css/     base: tema (cores), fontes, componentes (topo, menu da conta, aviso), membro (telas azuis), admin
-           de telas: acesso, contador, atalho, cadastro
+           de telas: acesso, contador, atalho, cadastro, caneca
   assets/  imagens e fontes: nada vem de outro site
   vercel.json  cabeçalhos de segurança e cache (fica aqui porque o Root Directory é public)
 serve-local.js  servidor local, só para desenvolver
