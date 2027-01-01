@@ -44,6 +44,7 @@ Antes de copiar CSS ou JS de outra página, use a peça pronta:
 - `css/fontes.css`: as fontes do site (Inter, Space Grotesk, Nunito, Lilita One). Toda página com texto carrega no `<head>`; a página só baixa a família que usa.
 - `css/membro.css`: base das telas azuis (body; card de vidro `class="vidro"`, mais `vidro-forte` e/ou `vidro-flutua`; título amarelo `titulo-marca`; botão amarelo `btn-amarelo`). Carregar logo depois do `tema.css`; a página só define tamanhos, margens e espaçamentos.
 - `css/acesso.css` e `js/acesso.js`: o que login e nova senha têm em comum (formulário, olho da senha, aviso de erro com `GGC.acesso.erro(msg, ok)`).
+- `css/contador.css` e `js/contador.js`: o Cervejômetro e o Cagômetro são o mesmo contador (registrar, ranking opcional, ano a ano, popups). A página só traz o desenho do total e chama `GGC.contador({...})` com os textos e as funções do banco. Mudança na lógica vale para os dois.
 - `js/fundo.js`: fundo de água azul das telas azuis (só carregar no `<head>`, não precisa de HTML).
 - `css/componentes.css`: o visual do topo, do menu da conta e do aviso (os scripts só montam o HTML). Toda página que carrega `js/auth.js` põe no fim do `<head>`, depois do `<style>` dela.
 - `js/aviso.js`: aviso flutuante (toast). `GGC.avisar('Salvo.')`, `GGC.avisar('Erro…', { erro: true })` ou com `{ desfazer: fn }`.
@@ -55,5 +56,5 @@ Antes de copiar CSS ou JS de outra página, use a peça pronta:
 ## Banco (Supabase)
 
 - Mudança no banco é migração numerada em `supabase/` (`NN_nome.sql`, que dá para rodar de novo sem estragar), com o teste dela em `supabase/99_checks.sql`.
-- `supabase/atual/` tem o retrato do banco por domínio (contas, awards, cervejas, bolão), só para ler: é ali que se vê como cada função está hoje, sem somar as migrações. Mudou tabela, função, policy ou grant? Rode `supabase/atual/gerar.sql` e troque os arquivos pelo resultado, no mesmo commit da migração.
+- `supabase/atual/` tem o retrato do banco por domínio (contas, awards, cervejas, cagometro, bolão), só para ler: é ali que se vê como cada função está hoje, sem somar as migrações. Mudou tabela, função, policy ou grant? Rode `supabase/atual/gerar.sql` e troque os arquivos pelo resultado, no mesmo commit da migração.
 - Regra de data fica só no banco (`hoje_brasilia()`, `ano_brasilia()`, `futebol_aberto()`): a tela usa o que a função de painel devolve (ano atual, aberto, dias que faltam) e não calcula data.

@@ -457,6 +457,96 @@ begin
   assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';
 end $$;
 
+-- ------------------------------------------------ 4b. Cagômetro (rollback)
+-- mesma lógica das cervejas: +/- de dois membros, ranking opcional, ano a ano e bloqueios
+do $$
+declare
+  v_a   uuid := gen_random_uuid();
+  v_b   uuid := gen_random_uuid();
+  v_ano int  := public.ano_brasilia();
+  v_p   jsonb;
+  v_ok  boolean;
+  v_n   int;
+begin
+  begin
+    insert into public.contas (email, nome, apelido, role) values
+      ('teste-cagada-a@ggc.invalid', 'Teste A', 'A', 'votante'),
+      ('teste-cagada-b@ggc.invalid', 'Teste B', 'B', 'votante');
+    insert into auth.users (id, email) values
+      (v_a, 'teste-cagada-a@ggc.invalid'), (v_b, 'teste-cagada-b@ggc.invalid');
+    delete from public.cagadas_log;
+    insert into public.cagadas_log (nome, ano, delta) values ('Antigo', v_ano - 1, 7);
+
+    -- membro A
+    perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_a::text, true);
+    set local role authenticated;
+    foreach v_n in array array[-1, 0, 51] loop
+      v_ok := false;
+      begin perform public.registrar_cagada(v_n); exception when others then v_ok := true; end;
+      assert v_ok, format('registrar_cagada aceitou %s com a contagem zerada', v_n);
+    end loop;
+    v_ok := false;
+    begin insert into public.cagadas_log (nome, ano, delta) values ('x', v_ano, 1);
+    exception when insufficient_privilege then v_ok := true; end;
+    assert v_ok, 'authenticated inseriu direto no cagadas_log';
+    perform public.registrar_cagada(3);
+    v_ok := false;
+    begin perform public.registrar_cagada(-4); exception when others then v_ok := true; end;
+    assert v_ok, 'registrar_cagada(-4) com 3 deixou a contagem negativa';
+    v_p := public.registrar_cagada(-1);
+    assert (v_p->>'meu_total')::int = 2, format('A deveria ter 2: %s', v_p);
+    assert (select array_agg(delta order by id) from public.cagadas_log where ano = v_ano and nome = 'Teste A') = array[3, -1]::smallint[],
+      'cagadas_log deveria ter +3 e -1 no nome do Teste A';
+
+    -- membro B
+    perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_b::text, true);
+    v_p := public.registrar_cagada(1);
+    assert (v_p->>'total')::int = 3 and (v_p->>'meu_total')::int = 1, format('total 3 e B com 1: %s', v_p);
+    assert v_p->'ranking'->0->>'apelido' = 'A' and (v_p->'ranking'->1->>'eu')::boolean, 'A deveria liderar e eu marcar só o B';
+    assert v_p->'anos' = jsonb_build_array(v_ano, v_ano - 1), format('anos errados: %s', v_p->'anos');
+    assert public.cagadas_por_ano() = jsonb_build_array(
+             jsonb_build_object('ano', v_ano - 1, 'total', 7), jsonb_build_object('ano', v_ano, 'total', 3)),
+      format('cagadas_por_ano errado: %s', public.cagadas_por_ano());
+
+    -- sair do ranking não muda a contagem nem o ranking das cervejas
+    perform public.cagadas_participar(false);
+    perform public.cagadas_participar(false);   -- repetir não dá erro
+    v_p := public.cagadas_painel(null);
+    assert not (v_p->>'participo')::boolean and (v_p->>'total')::int = 3 and jsonb_array_length(v_p->'ranking') = 2
+       and (v_p->'ranking'->0->>'participa')::boolean and not (v_p->'ranking'->1->>'participa')::boolean,
+      format('só B deveria estar fora, com a contagem igual: %s', v_p);
+    assert (public.cervejas_painel(null)->>'participo')::boolean, 'sair do Cagômetro tirou do ranking de cervejas';
+    v_ok := false;
+    begin delete from public.cagadas_fora_ranking; exception when insufficient_privilege then v_ok := true; end;
+    assert v_ok, 'authenticated mexeu direto em cagadas_fora_ranking';
+    perform public.cagadas_participar(true);
+    assert (public.cagadas_painel(null)->>'participo')::boolean, 'B deveria ter voltado ao ranking';
+
+    raise exception '__ggc_rollback__';
+  exception
+    when raise_exception then
+      if sqlerrm <> '__ggc_rollback__' then
+        raise;
+      end if;
+  end;
+
+  reset role;
+  raise notice 'checks do Cagômetro OK (nada persistiu)';
+end $$;
+
+do $$
+declare
+  f text;
+begin
+  foreach f in array array['public.cagadas_painel(int)', 'public.registrar_cagada(int)', 'public.cagadas_por_ano()', 'public.cagadas_participar(boolean)'] loop
+    assert not has_function_privilege('anon', f, 'execute'), format('anon executa %s', f);
+  end loop;
+  assert not has_table_privilege('anon', 'public.cagadas_log', 'select'), 'anon le cagadas_log';
+  assert not has_table_privilege('anon', 'public.cagadas_fora_ranking', 'select'), 'anon le cagadas_fora_ranking';
+end $$;
+
 -- ------------------------------------------------ 5. sugestões de categorias (rollback)
 -- Envio normaliza para maiúsculas, guarda quem mandou, aceita repetidas e cada um só vê as próprias.
 do $$

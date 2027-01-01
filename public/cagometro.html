@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
+<link rel="stylesheet" href="css/tema.css?v=3">
+<link rel="stylesheet" href="css/membro.css?v=1">
+<link rel="stylesheet" href="css/contador.css?v=1">
+<script src="js/tema.js?v=1"></script>
+<title>Cagômetro — Central GGC</title>
+<link rel="stylesheet" href="css/fontes.css?v=1">
+<link rel="icon" type="image/jpeg" href="assets/logo_ggc.jpg">
+<script src="js/vendor/supabase-js-2.45.4.js"></script>
+<script src="js/fundo.js?v=3"></script>
+<script src="js/config.js?v=1"></script>
+<script src="js/supabase.js?v=2"></script>
+<script src="js/util.js?v=2"></script>
+<script src="js/auth.js?v=7"></script>
+<script src="js/topo.js?v=4"></script>
+<script src="js/aviso.js?v=4"></script>
+<script src="js/contador.js?v=1"></script>
+<style>
+  /* ---------- Cocô com o total do ano ---------- */
+  .coco{--total-texto:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+  .coco-desenho{position:relative;width:min(100%,380px)}
+  .coco-desenho svg{display:block;width:100%;height:auto}
+  .coco .total{position:absolute;left:0;right:0;top:66%;transform:translateY(-50%);color:var(--amarelo)}
+
+  /* ---------- Ano a ano: cocozinhos no lugar das canecas; enchem de baixo para cima ----------
+     O contorno é a mesma silhueta, maior, por trás. */
+  .mini-alca,.mini-copo::after{display:none}
+  .mini-caneca{width:78px;height:71px;margin:7px 0 0}
+  .mini-caneca::before,.mini-copo{-webkit-mask:var(--silhueta) center / 100% 100% no-repeat;mask:var(--silhueta) center / 100% 100% no-repeat}
+  .mini-caneca::before{--silhueta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 424 384'%3E%3Cpath d='M70 222C34 222 14 252 14 284C14 322 42 346 84 346H316C358 346 386 322 386 284C386 252 366 222 330 222ZM108 128C76 128 58 152 58 180C58 212 82 234 116 234H284C318 234 342 212 342 180C342 152 324 128 292 128ZM206 12C214 40 192 52 164 62C130 74 110 88 110 110C110 130 126 142 150 142H252C280 142 296 126 296 104C296 62 252 26 206 12Z' stroke='%23000' stroke-width='34' stroke-linejoin='round'/%3E%3C/svg%3E");content:"";position:absolute;inset:0;background:var(--marinho)}
+  .mini-copo{--silhueta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 424 384'%3E%3Cpath d='M70 222C34 222 14 252 14 284C14 322 42 346 84 346H316C358 346 386 322 386 284C386 252 366 222 330 222ZM108 128C76 128 58 152 58 180C58 212 82 234 116 234H284C318 234 342 212 342 180C342 152 324 128 292 128ZM206 12C214 40 192 52 164 62C130 74 110 88 110 110C110 130 126 142 150 142H252C280 142 296 126 296 104C296 62 252 26 206 12Z' /%3E%3C/svg%3E");border:0;border-radius:0;background:var(--coco-vazio)}
+  .mini-nivel{background:linear-gradient(180deg,var(--coco-1),var(--coco-2))}
+  .mini-nivel.tem{border-top:0}
+  .mini[aria-pressed="true"] .mini-caneca::before{background:var(--amarelo)}
+
+  /* ---------- Celular ---------- */
+  @media (max-width:600px){
+    .coco-desenho{width:min(100%,290px)}
+  }
+</style>
+<link rel="stylesheet" href="css/componentes.css?v=1">
+</head>
+<body>
+
+<div class="pagina">
+  <header class="ggc-topo ggc-topo-largo" data-voltar="menu.html" data-voltar-texto="Voltar ao menu"></header>
+
+  <main class="conteudo">
+    <div class="vidro">
+      <div class="cabeca">
+        <h1 class="titulo titulo-marca">Cagômetro</h1>
+      </div>
+
+      <!-- total do ano -->
+      <section class="coco" aria-labelledby="total-rotulo">
+        <div class="coco-desenho">
+          <!-- três voltas, da de baixo para a de cima; em cada uma, a sombra e o brilho -->
+          <svg aria-hidden="true" viewBox="0 0 400 360" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--marinho)">
+            <path d="M70 222C34 222 14 252 14 284C14 322 42 346 84 346H316C358 346 386 322 386 284C386 252 366 222 330 222Z" style="fill:var(--coco-1)"/>
+            <path d="M44 316C60 330 78 332 100 332H308C340 332 364 318 370 290" style="stroke:var(--coco-2)" stroke-width="14"/>
+            <path d="M38 276C42 260 52 250 68 246" style="stroke:var(--coco-luz)" stroke-width="12"/>
+            <path d="M108 128C76 128 58 152 58 180C58 212 82 234 116 234H284C318 234 342 212 342 180C342 152 324 128 292 128Z" style="fill:var(--coco-1)"/>
+            <path d="M96 218C104 220 112 220 124 220H278C304 220 322 208 327 186" style="stroke:var(--coco-2)" stroke-width="14"/>
+            <path d="M80 174C84 160 94 152 110 150" style="stroke:var(--coco-luz)" stroke-width="12"/>
+            <path d="M206 12C214 40 192 52 164 62C130 74 110 88 110 110C110 130 126 142 150 142H252C280 142 296 126 296 104C296 62 252 26 206 12Z" style="fill:var(--coco-1)"/>
+            <path d="M160 128H246C268 128 280 118 281 100" style="stroke:var(--coco-2)" stroke-width="14"/>
+            <path d="M134 104C138 92 152 84 172 78" style="stroke:var(--coco-luz)" stroke-width="12"/>
+          </svg>
+          <p class="total" id="total" aria-live="polite">–</p>
+        </div>
+        <p class="total-rotulo" id="total-rotulo">cagadas do GGC</p>
+        <p class="litros" id="litros" title="6 litros por descarga" hidden></p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   CAGÔMETRO — o contador secreto: ninguém chega aqui por botão, só tocando 3 vezes no título do menu
+   (js/descarga.js). A lógica é a de js/contador.js, igual à do Cervejômetro, menos lançar para outra pessoa.
+   O menu já busca o painel durante a descarga e deixa em sessionStorage 'ggc-cagometro': a tela abre pronta.
+   ===================================================================== */
+GGC.contador({
+  um: 'cagada',
+  varios: 'cagadas',
+  rpc: { painel: 'cagadas_painel', porAno: 'cagadas_por_ano', registrar: 'registrar_cagada', participar: 'cagadas_participar' },
+  dicaAnos: 'Toque num cocô para ver o ano',
+  ml: 6000,   // uma descarga
+  sufixoLitros: ' de descarga',
+  painelPronto(conta) {
+    try {
+      const g = JSON.parse(sessionStorage.getItem('ggc-cagometro'));
+      sessionStorage.removeItem('ggc-cagometro');
+      return g && g.conta === conta.id ? g.painel : null;
+    } catch (e) { return null; }
+  },
+});
+</script>
+</body>
+</html>

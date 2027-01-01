@@ -1,13 +1,14 @@
 -- Gera o retrato do banco que fica em supabase/atual/ (só leitura: não muda nada).
 -- Rode no SQL Editor do Supabase (ou pelo MCP). Sai uma linha por domínio: o texto de cada uma vira
 -- supabase/atual/<dominio>.sql, inteiro, no lugar do arquivo antigo.
--- Domínio de cada objeto: pelo nome (contas e funções comuns, cervejas_*, futebol_*; o resto é Awards).
+-- Domínio de cada objeto: pelo nome (contas e funções comuns, cervejas_*, cagadas_*, futebol_*; o resto é Awards).
 with
 fn as (
   select p.oid, p.proname, pg_get_function_identity_arguments(p.oid) args, p.proacl,
          case when p.proname in ('e_admin', 'minha_conta', 'minha_role', 'hoje_brasilia', 'ano_brasilia', 'proteger_contas',
                                  'ligar_conta', 'hook_so_convidados', 'remover_conta', 'menu_painel') then 'contas'
               when p.proname like 'cerveja%' or p.proname = 'registrar_cerveja' then 'cervejas'
+              when p.proname like 'cagadas%' or p.proname = 'registrar_cagada' then 'cagometro'
               when p.proname like 'futebol%' then 'bolao'
               else 'awards' end dominio
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -17,6 +18,7 @@ tb as (
   select c.oid, c.relname, c.relrowsecurity, c.relacl,
          case when c.relname = 'contas' then 'contas'
               when c.relname like 'cerveja%' then 'cervejas'
+              when c.relname like 'cagadas%' then 'cagometro'
               when c.relname like 'futebol%' then 'bolao'
               else 'awards' end dominio
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -27,7 +29,7 @@ partes(dominio, secao, ordem, texto) as (
   select d, s, '', case s when 1 then '-- =============================== tabelas ==============================='
                          when 2 then '-- =============================== funções ================================'
                          else        '-- ======================= fora do schema public =========================' end
-    from (values ('contas'), ('awards'), ('cervejas'), ('bolao')) v(d), generate_series(1, 2) s
+    from (values ('contas'), ('awards'), ('cervejas'), ('cagometro'), ('bolao')) v(d), generate_series(1, 2) s
   union all
   select 'contas', 3, '', '-- ======================= fora do schema public ========================='
 
@@ -104,9 +106,9 @@ select dominio,
               '-- NÃO RODE ESTE ARQUIVO. É só para ler como o banco está agora. Mudança no banco é migração\n'
               '-- numerada em supabase/ (NN_nome.sql); depois de aplicar, gere este retrato de novo.\n\n',
               case dominio when 'contas' then 'contas e funções comuns' when 'awards' then 'GGC Awards (inclui sugestões)'
-                           when 'cervejas' then 'cervejas' else 'bolão' end,
+                           when 'cervejas' then 'cervejas' when 'cagometro' then 'Cagômetro' else 'bolão' end,
               to_char(public.hoje_brasilia(), 'YYYY-MM-DD'))
        || string_agg(texto, E'\n\n' order by secao, ordem) || E'\n' as texto
   from partes
  group by dominio
- order by array_position(array['contas', 'awards', 'cervejas', 'bolao'], dominio);
+ order by array_position(array['contas', 'awards', 'cervejas', 'cagometro', 'bolao'], dominio);
