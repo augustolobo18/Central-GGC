@@ -1,4 +1,4 @@
--- Central GGC — 28: registrar cerveja pelo app Atalhos do iPhone (idempotente)
+-- Central GGC — 28: registrar cerveja por um atalho no celular, iPhone ou Android (idempotente)
 --   cervejas_atalho            a chave do atalho de cada membro (uma por pessoa; só o hash fica no banco)
 --   cervejas_atalho_situacao() o membro vê se tem chave, desde quando e o último uso
 --   cervejas_atalho_gerar()    cria a chave e a devolve, só desta vez; a anterior para de valer

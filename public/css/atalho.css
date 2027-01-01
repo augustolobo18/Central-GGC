@@ -1,4 +1,4 @@
-/* Botão e popup "Registrar pelo iPhone" (js/atalho.js). Carregar depois do contador.css, de onde vêm o .popup e os botões. */
+/* Botão e popup "Registrar pelo iPhone/Android" (js/atalho.js). Carregar depois do contador.css, de onde vêm o .popup e os botões. */
 .btn-atalho{justify-self:center}
 /* o título e o Fechar ficam parados, só o meio rola */
 .popup-atalho{width:min(calc(100% - 32px),460px)}
@@ -22,4 +22,4 @@
 .atalho-copiar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--m-sup-2);border:1.5px solid var(--m-sup-borda)}
 .atalho-copiar code{font-size:12px}
 .atalho-copiar .btn{flex-shrink:0;min-height:44px;padding:0 14px;font-size:14px}
-.atalho-instalar{display:flex;align-items:center;justify-content:center;margin:12px 0 6px;text-decoration:none}
+.atalho-link{display:flex;align-items:center;justify-content:center;margin:10px 0 6px;text-decoration:none}

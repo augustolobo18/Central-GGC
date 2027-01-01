@@ -406,7 +406,7 @@ begin
     begin perform public.cervejas_adicionar_para(gen_random_uuid(), 1); exception when others then v_ok := true; end;
     assert v_ok, 'cervejas_adicionar_para aceitou conta que não existe';
 
-    -- atalho do iPhone (28): a chave do B soma uma por vez, só para ele, sem login
+    -- atalho do celular (28): a chave do B soma uma por vez, só para ele, sem login
     assert not (public.cervejas_atalho_situacao()->>'ativa')::boolean, 'B ainda não deveria ter chave';
     v_velha := public.cervejas_atalho_gerar();
     v_chave := public.cervejas_atalho_gerar();
@@ -495,7 +495,7 @@ begin
   assert not has_table_privilege('anon', 'public.cervejas_fora_ranking', 'select'), 'anon le cervejas_fora_ranking';
   assert not has_function_privilege('authenticated', 'public.ano_brasilia()', 'execute'), 'authenticated executa ano_brasilia';
   assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';
-  -- atalho do iPhone: sem login só dá para registrar com a chave
+  -- atalho do celular: sem login só dá para registrar com a chave
   assert has_function_privilege('anon', 'public.cerveja_pelo_atalho(text)', 'execute'), 'anon não executa cerveja_pelo_atalho';
   assert not has_function_privilege('anon', 'public.cervejas_atalho_gerar()', 'execute'), 'anon executa cervejas_atalho_gerar';
   assert not has_function_privilege('anon', 'public.cervejas_atalho_revogar()', 'execute'), 'anon executa cervejas_atalho_revogar';
