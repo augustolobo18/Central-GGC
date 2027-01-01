@@ -365,6 +365,7 @@
           ? await sb.rpc(cfg.rpc.adicionarPara, { p_conta: para.conta_id, p_quantidade: qtd })
           : await sb.rpc(cfg.rpc.registrar, { p_delta: qtd });
         if (error) throw error;
+        pedido += 1;   // carga pedida antes do Confirmar já está velha: não pode passar por cima desta
         estado.painel = data;
         estado.qtd = 0;
         estado.para = null;   // a próxima volta a ser da própria pessoa
