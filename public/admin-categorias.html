@@ -19,34 +19,15 @@
 <script src="js/topo.js?v=4"></script>
 <script src="js/aviso.js?v=4"></script>
 <script src="js/modal.js?v=3"></script>
-<link rel="stylesheet" href="css/admin.css?v=6">
+<script src="js/cadastro.js?v=1"></script>
+<link rel="stylesheet" href="css/admin.css?v=7">
+<link rel="stylesheet" href="css/cadastro.css?v=1">
 <style>
-  /* card da lista */
-  .busca-box{flex:1 1 280px;max-width:420px;position:relative;display:flex}
-  .busca-box .campo{height:44px;padding-left:40px}
-
-  .cabecalho{display:flex;align-items:center;gap:14px;padding:10px 20px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
-
-  .linha{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line2);transition:background .15s}
-  .num{flex:0 0 auto;min-width:52px;height:40px;padding:0 8px;border-radius:8px;background:var(--btn-escuro);color:var(--btn-escuro-texto);display:inline-flex;align-items:center;justify-content:center;
-    font:700 22px Arial,sans-serif;letter-spacing:.04em}
-
-  /* prévia */
-  .previa-titulo{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-
-
-  /* categorias */
-  .info[hidden]{display:none}
-  .num{min-width:44px;height:34px;font-size:18px}
   .selo-principal{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:#FFC21A;color:#0B2A4A;font-size:12px;font-weight:800;letter-spacing:.03em;vertical-align:middle}
   .previa-urna{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:2px solid var(--moldura);border-radius:6px;background:var(--tela);color:#111;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif}
   .previa-urna .seu{font-size:13px;font-weight:700}
   .previa-urna .tit{font-size:22px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
   .previa-urna .desc{font-size:13px;color:#3E423A;overflow-wrap:anywhere}
-
-  @media (max-width:560px){
-    .linha{gap:10px;padding:10px 12px}
-  }
 </style>
 <link rel="stylesheet" href="css/componentes.css?v=1">
 </head>
@@ -170,288 +151,84 @@
    O botão "Sugestões" leva para admin-sugestoes.html (ideias de categoria mandadas pelos membros).
    ===================================================================== */
 
-const COLUNAS = 'id, ordem, titulo, descricao, principal';
-
-const api = {
-  async status() {
-    const { data, error } = await sb.from('eleicao').select('status').eq('id', 1).single();
-    if (error) throw error;
-    return data.status;
-  },
-  async qtdSugestoes() {
-    const { count, error } = await sb.from('sugestoes_categorias').select('id', { count: 'exact', head: true });
-    if (error) throw error;
-    return count || 0;
-  },
-  async limparTudo() {
-    const { error } = await sb.rpc('limpar_categorias');
-    if (error) throw error;
-  },
-  async listar() {
-    const { data, error } = await sb.from('categorias').select(COLUNAS).order('ordem').order('titulo');
-    if (error) throw error;
-    return data;
-  },
-  async criar(reg) {
-    const { error } = await sb.from('categorias').insert(reg);
-    if (error) throw error;
-  },
-  async atualizar(id, reg) {
-    const { data, error } = await sb.from('categorias').update(reg).eq('id', id).select('id');
-    if (error) throw error;
-    if (!data || !data.length) throw new Error('Sem permissão para alterar esta categoria.');
-  },
-  async remover(id) {
-    const { data, error } = await sb.from('categorias').delete().eq('id', id).select('id');
-    if (error) throw error;
-    if (!data || !data.length) throw new Error('Sem permissão para excluir esta categoria.');
-  },
-};
-
-const estado = {
-  status: 'fechada',
-  categorias: [],
-  busca: '',
-  form: null,        // { modo: 'novo'|'editar', id, titulo, descricao, principal }
-  excluindo: null,
-  ocupado: false,
-};
-
 const $ = (id) => document.getElementById(id);
-const esc = GGC.esc;
-const aberta = () => estado.status === 'aberta';
+let status = 'fechada';
+const aberta = () => status === 'aberta';
 
-async function recarregar() {
-  estado.categorias = await api.listar();
-}
-
-/* ---------------- lista ---------------- */
-function renderLista() {
-  const termo = estado.busca.trim().toLowerCase();
-  const todas = estado.categorias;
-  const lista = todas
-    .map((c, i) => ({ ...c, pos: i + 1 }))
-    .filter((c) => !termo || c.titulo.toLowerCase().includes(termo) || (c.descricao || '').toLowerCase().includes(termo));
-
-  const principal = todas.find((c) => c.principal);
-  $('resumo').textContent = `${todas.length} ${todas.length === 1 ? 'categoria' : 'categorias'} · ${principal ? `principal: ${principal.titulo}` : 'sem categoria principal'}`;
-  $('aviso-aberta').hidden = !aberta();
-  $('btn-novo').disabled = aberta();
-  $('btn-limpar-tudo').disabled = aberta() || !todas.length;
-
-  if (!lista.length) {
-    $('lista').innerHTML = todas.length
-      ? `<div class="vazio"><b>Nada encontrado</b>Tente outro termo.</div>`
-      : `<div class="vazio"><b>Nenhuma categoria ainda</b>Use “Nova categoria” para criar a primeira.</div>`;
-    return;
-  }
-
-  const travaTxt = 'Com a votação aberta as categorias ficam travadas.';
-  $('lista').innerHTML = lista.map((c) => {
-    const pode = !aberta() && !termo;   // reordenar só com a lista completa
-    const sobe = !pode || c.pos === 1;
-    const desce = !pode || c.pos === todas.length;
-    return `
-    <div class="linha">
-      <span class="num" title="Posição na urna">${c.pos}</span>
-      <span class="col-nome nome-txt">
-        <b>${esc(c.titulo)} ${c.principal ? '<span class="selo-principal">GGC Of The Year</span>' : ''}</b>
-        <span>${esc(c.descricao || 'Sem descrição')}</span>
-      </span>
-      <span class="col-acoes">
-        <button class="icone" type="button" data-sobe="${esc(c.id)}" ${sobe ? 'disabled' : ''} aria-label="Subir ${esc(c.titulo)}" title="${esc(aberta() ? travaTxt : 'Subir')}">
-          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
-        </button>
-        <button class="icone" type="button" data-desce="${esc(c.id)}" ${desce ? 'disabled' : ''} aria-label="Descer ${esc(c.titulo)}" title="${esc(aberta() ? travaTxt : 'Descer')}">
-          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
-        </button>
-        <button class="icone" type="button" data-editar="${esc(c.id)}" ${aberta() ? 'disabled' : ''} aria-label="Editar ${esc(c.titulo)}" title="${esc(aberta() ? travaTxt : 'Editar')}">
-          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
-        </button>
-        <button class="icone perigo" type="button" data-excluir="${esc(c.id)}" ${aberta() ? 'disabled' : ''} aria-label="Excluir ${esc(c.titulo)}" title="${esc(aberta() ? travaTxt : 'Excluir')}">
-          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>
-        </button>
-      </span>
-    </div>`;
-  }).join('');
-}
-
-/* ---------------- reordenar ---------------- */
-async function mover(id, delta) {
-  if (estado.ocupado || aberta()) return;
-  const arr = estado.categorias.slice();
-  const i = arr.findIndex((c) => c.id === id);
-  const j = i + delta;
-  if (i < 0 || j < 0 || j >= arr.length) return;
-  [arr[i], arr[j]] = [arr[j], arr[i]];
-  estado.ocupado = true;
-  try {
-    // renumera 1..n e grava só o que mudou
-    await Promise.all(arr.map((c, k) => c.ordem === k + 1 ? null : api.atualizar(c.id, { ordem: k + 1 })).filter(Boolean));
-  } catch (e) {
-    console.error(e);
-    GGC.avisar(GGC.msgErro(e, 'Não deu para reordenar. Tente de novo.'), true);
-  } finally {
-    try { await recarregar(); } catch (e) { console.error(e); }
-    estado.ocupado = false;
-    renderLista();
-  }
-}
-
-/* ---------------- modal do formulário ---------------- */
-// Cancelar, X, clique no fundo e Esc já fecham (js/modal.js); limparModais roda sempre que um modal fecha
-function abrirModal(id, foco) {
-  GGC.modal.abrir(id, { foco, aoFechar: limparModais });
-}
-function fecharModais(foco) {
-  GGC.modal.fechar('modal-form', { foco });
-  GGC.modal.fechar('modal-excluir', { foco });
-}
-function limparModais() {
-  estado.form = null;
-  estado.excluindo = null;
-}
-
-function abrirForm(c) {
-  estado.form = c
-    ? { modo: 'editar', id: c.id, titulo: c.titulo, descricao: c.descricao || '', principal: c.principal }
-    : { modo: 'novo', id: null, titulo: '', descricao: '', principal: false };
-  const f = estado.form;
-  $('titulo-form').textContent = c ? 'Editar categoria' : 'Nova categoria';
-  $('btn-salvar').textContent = c ? 'Salvar alterações' : 'Criar categoria';
-  $('campo-titulo').value = f.titulo;
-  $('campo-descricao').value = f.descricao;
-  $('campo-principal').checked = f.principal;
-  setErroTitulo('');
-  renderForm();
-  abrirModal('modal-form', $('campo-titulo'));
-}
-
-function setErroTitulo(msg) {
-  $('campo-titulo').classList.toggle('invalido', !!msg);
-  $('erro-titulo').hidden = !msg;
-  $('erro-titulo').textContent = msg;
-}
-
-function renderForm() {
-  const f = estado.form;
-  if (!f) return;
-  const atual = estado.categorias.find((c) => c.principal && c.id !== f.id);
-  $('ajuda-principal').textContent = f.principal && atual
-    ? `“${atual.titulo}” deixa de ser a principal.`
-    : 'O grande prêmio: aparece em destaque na apuração e vem por último na urna.';
-  $('previa-titulo-cat').textContent = (f.titulo.trim() || 'Título da categoria').toUpperCase();
-  $('previa-desc-cat').textContent = f.descricao.trim() || 'Descrição da categoria';
-}
-
-function validar(f) {
-  const t = f.titulo.trim();
-  if (!t) { setErroTitulo('Coloque o título.'); return false; }
-  const igual = estado.categorias.find((c) => c.id !== f.id && c.titulo.trim().toLowerCase() === t.toLowerCase());
-  if (igual) { setErroTitulo('Já existe uma categoria com esse título.'); return false; }
-  return true;
-}
-
-async function salvar() {
-  const f = estado.form;
-  if (!f || estado.ocupado || !validar(f)) return;
-  estado.ocupado = true;
-  $('btn-salvar').disabled = true;
-  try {
-    const reg = { titulo: f.titulo.trim(), descricao: f.descricao.trim() || null, principal: f.principal };
-    if (f.modo === 'novo') {
-      const maior = estado.categorias.reduce((m, c) => Math.max(m, c.ordem), 0);
-      await api.criar({ ...reg, ordem: maior + 1 });
-      GGC.avisar(`${reg.titulo} foi criada.`);
-    } else {
-      await api.atualizar(f.id, reg);
-      GGC.avisar('Alterações salvas.');
-    }
-    await recarregar();   // a principal anterior pode ter sido desmarcada pelo banco
-    fecharModais();
-    renderLista();
-  } catch (e) {
-    console.error(e);
-    GGC.avisar(GGC.msgErro(e, 'Não deu para salvar. Tente de novo.'), true);
-  } finally {
-    estado.ocupado = false;
-    $('btn-salvar').disabled = false;
-  }
-}
-
-/* ---------------- exclusão ---------------- */
-function pedirExclusao(c) {
-  estado.excluindo = c;
-  $('titulo-excluir').textContent = 'Excluir categoria?';
-  $('btn-confirmar-exclusao').textContent = 'Excluir';
-  $('texto-excluir').innerHTML = `<strong>${esc(c.titulo)}</strong> sai da lista e da urna. Não dá para desfazer.`;
-  abrirModal('modal-excluir', $('btn-confirmar-exclusao'));
-}
+const cad = GGC.cadastro({
+  tabela: 'categorias',
+  colunas: 'id, ordem, titulo, descricao, principal',
+  campo: 'titulo',
+  marca: 'principal',
+  marcaPadrao: false,
+  textos: {
+    novo: 'Nova categoria',
+    editar: 'Editar categoria',
+    criar: 'Criar categoria',
+    excluir: 'Excluir categoria?',
+    posicao: 'Posição na urna',
+    vazio: ['Nenhuma categoria ainda', 'Use “Nova categoria” para criar a primeira.'],
+    semNome: 'Coloque o título.',
+    repetido: 'Já existe uma categoria com esse título.',
+    travada: 'Com a votação aberta as categorias ficam travadas.',
+    falha: 'Não deu para carregar as categorias.',
+  },
+  travada: aberta,
+  selo: (c) => c.principal ? '<span class="selo-principal">GGC Of The Year</span>' : '',
+  resumo(todas) {
+    const principal = todas.find((c) => c.principal);
+    return `${todas.length} ${todas.length === 1 ? 'categoria' : 'categorias'} · ${principal ? `principal: ${principal.titulo}` : 'sem categoria principal'}`;
+  },
+  aoMostrar(todas) {
+    $('aviso-aberta').hidden = !aberta();
+    $('btn-limpar-tudo').disabled = aberta() || !todas.length;
+  },
+  aoEditar(f, todas) {
+    const atual = todas.find((c) => c.principal && c.id !== f.id);
+    $('ajuda-principal').textContent = f.marca && atual
+      ? `“${atual.titulo}” deixa de ser a principal.`
+      : 'O grande prêmio: aparece em destaque na apuração e vem por último na urna.';
+    $('previa-titulo-cat').textContent = (f.nome.trim() || 'Título da categoria').toUpperCase();
+    $('previa-desc-cat').textContent = f.descricao.trim() || 'Descrição da categoria';
+  },
+  textoExcluir: (c) => `<strong>${c.nomeHtml}</strong> sai da lista e da urna. Não dá para desfazer.`,
+});
 
 // Limpar o painel: apaga todas as categorias (inclusive a principal) para montar do zero.
 // O resultado de anos anteriores não muda: está congelado no histórico.
-function pedirLimpeza() {
-  if (aberta() || !estado.categorias.length) return;
-  estado.excluindo = { todas: true };
-  $('titulo-excluir').textContent = 'Limpar todas as categorias?';
-  $('btn-confirmar-exclusao').textContent = 'Limpar tudo';
-  $('texto-excluir').innerHTML = `As <strong>${estado.categorias.length}</strong> categorias saem da lista e da urna, inclusive o GGC Of The Year. ` +
-    'Você monta tudo do zero (lembre de marcar uma como principal). Os resultados de anos anteriores não mudam. Não dá para desfazer.';
-  abrirModal('modal-excluir', $('btn-confirmar-exclusao'));
-}
-
-async function confirmarExclusao() {
-  const alvo = estado.excluindo;
-  if (!alvo || estado.ocupado) return;
-  estado.ocupado = true;
-  try {
-    if (alvo.todas) await api.limparTudo(); else await api.remover(alvo.id);
-    await recarregar();
-    fecharModais($('btn-novo'));
-    renderLista();
-    GGC.avisar(alvo.todas ? 'Categorias limpas. Monte as novas do zero.' : `${alvo.titulo} foi excluída.`);
-  } catch (e) {
-    console.error(e);
-    GGC.avisar(GGC.msgErro(e, 'Não deu para excluir. Tente de novo.'), true);
-  } finally {
-    estado.ocupado = false;
-  }
-}
-
-/* ---------------- eventos ---------------- */
-$('btn-novo').addEventListener('click', () => { if (!aberta()) abrirForm(null); });
-$('btn-limpar-tudo').addEventListener('click', pedirLimpeza);
-$('busca').addEventListener('input', (e) => { estado.busca = e.target.value; renderLista(); });
-
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (b && !b.disabled) {
-    if (b.dataset.sobe) { mover(b.dataset.sobe, -1); return; }
-    if (b.dataset.desce) { mover(b.dataset.desce, 1); return; }
-    if (b.dataset.editar) { abrirForm(estado.categorias.find((c) => c.id === b.dataset.editar)); return; }
-    if (b.dataset.excluir) { pedirExclusao(estado.categorias.find((c) => c.id === b.dataset.excluir)); return; }
-  }
+$('btn-limpar-tudo').addEventListener('click', () => {
+  const qtd = cad.itens().length;
+  if (aberta() || !qtd) return;
+  cad.confirmar({
+    titulo: 'Limpar todas as categorias?',
+    botao: 'Limpar tudo',
+    html: `As <strong>${qtd}</strong> categorias saem da lista e da urna, inclusive o GGC Of The Year. ` +
+      'Você monta tudo do zero (lembre de marcar uma como principal). Os resultados de anos anteriores não mudam. Não dá para desfazer.',
+    async executar() {
+      const { error } = await sb.rpc('limpar_categorias');
+      if (error) throw error;
+    },
+    aviso: 'Categorias limpas. Monte as novas do zero.',
+  });
 });
 
-$('campo-titulo').addEventListener('input', (e) => { estado.form.titulo = e.target.value; setErroTitulo(''); renderForm(); });
-$('campo-descricao').addEventListener('input', (e) => { estado.form.descricao = e.target.value; renderForm(); });
-$('campo-principal').addEventListener('change', (e) => { estado.form.principal = e.target.checked; renderForm(); });
-$('form').addEventListener('submit', (e) => { e.preventDefault(); salvar(); });
-$('btn-confirmar-exclusao').addEventListener('click', confirmarExclusao);
+async function buscarStatus() {
+  const { data, error } = await sb.from('eleicao').select('status').eq('id', 1).single();
+  if (error) throw error;
+  status = data.status;
+}
 
-/* ---------------- início ---------------- */
+// contagem do botão "Sugestões": se falhar, o botão funciona sem o número
+async function contarSugestoes() {
+  const { count, error } = await sb.from('sugestoes_categorias').select('id', { count: 'exact', head: true });
+  if (error) { console.error(error); return; }
+  $('qtd-sugestoes').textContent = count || '';
+}
+
 (async function iniciar() {
   await GGC.exigirSessao({ roles: ['admin', 'dev'] });
-  // contagem do botão "Sugestões": se falhar, o botão funciona sem o número
-  api.qtdSugestoes().then((n) => { $('qtd-sugestoes').textContent = n || ''; }).catch((e) => console.error(e));
-  try {
-    const [status] = await Promise.all([api.status(), recarregar()]);
-    estado.status = status;
-  } catch (e) {
-    console.error(e);
-    GGC.avisar('Não deu para carregar as categorias.', true);
-  }
-  renderLista();
+  contarSugestoes();
+  await cad.iniciar(buscarStatus);
 })();
 </script>
 </body>

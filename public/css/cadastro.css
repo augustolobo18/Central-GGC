@@ -1,0 +1,11 @@
+/* Cadastro em lista com ordem (Categorias e Competições); a lógica fica em js/cadastro.js. Carregar depois do admin.css. */
+.cabecalho{display:flex;align-items:center;gap:14px;padding:10px 20px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.linha{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line2);transition:background .15s}
+.num{flex:0 0 auto;min-width:44px;height:34px;padding:0 8px;border-radius:8px;background:var(--btn-escuro);color:var(--btn-escuro-texto);display:inline-flex;align-items:center;justify-content:center;
+  font:700 18px Arial,sans-serif;letter-spacing:.04em}
+.previa-titulo{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.info[hidden]{display:none}
+
+@media (max-width:560px){
+  .linha{gap:10px;padding:10px 12px}
+}

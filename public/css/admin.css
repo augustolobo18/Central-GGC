@@ -19,7 +19,6 @@ button,input,textarea{font-family:inherit}
 .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
 .topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
 .sobre{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.topo .sobre{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 h1{margin:4px 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;line-height:1.1}
 .card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px var(--sombra-card);overflow:hidden}
 
@@ -48,6 +47,7 @@ a.btn{text-decoration:none}
 .icone.perigo:hover{background:var(--perigo-fundo);color:var(--perigo-texto-hover)}
 
 /* ---------- Campos, filtros e formulários ---------- */
+.busca-box{flex:1 1 280px;max-width:420px;position:relative;display:flex}
 .busca-box svg{position:absolute;left:14px;top:13px}
 .campo.invalido{border-color:var(--perigo)}
 .ordem{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--muted2)}
@@ -80,6 +80,7 @@ img.foto-grande{border:2px solid var(--line)}
 .filtro{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--muted2)}
 .seg .qtd{font-size:12px;font-weight:700;color:var(--muted)}
 .campo{height:46px;width:100%;padding:0 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:15px;color:var(--ink);background:var(--campo)}
+.busca-box .campo{height:44px;padding-left:40px}
 .campo:focus{outline:none;border-color:var(--foco);box-shadow:0 0 0 3px rgba(31,95,191,.18)}
 .segmentos{display:inline-flex;padding:4px;border-radius:12px;background:var(--line2);gap:4px}
 .seg{min-height:36px;padding:0 14px;border:0;border-radius:9px;font-size:14px;font-weight:600;background:transparent;color:var(--muted);cursor:pointer}
@@ -90,7 +91,7 @@ img.foto-grande{border:2px solid var(--line)}
 .barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
 .col-nome{flex:1;min-width:0}
 .col-num{width:52px;flex:0 0 auto;text-align:center}
-.col-acoes{width:100px;flex:0 0 auto;text-align:right;display:inline-flex;justify-content:flex-end;gap:4px}
+.col-acoes{flex:0 0 auto;text-align:right;display:inline-flex;justify-content:flex-end;gap:4px}
 .linha:hover{background:var(--card-hover)}
 .nome-txt{display:flex;flex-direction:column;gap:2px}
 .nome-txt b,.nome-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -101,7 +102,6 @@ img.foto-grande{border:2px solid var(--line)}
 .info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--st-rascunho-fundo);border:1.5px solid var(--st-aviso-borda);font-size:14px;line-height:1.5;color:var(--muted2)}
 .info svg{flex:0 0 auto;margin-top:1px}
 .info strong{color:var(--ink)}
-.col-acoes{width:auto;flex:0 0 auto}
 
 /* ---------- Modais ---------- */
 /* <dialog class="fundo-modal"> aberto por js/modal.js: ocupa a tela toda e o véu é o próprio fundo dele */
@@ -124,5 +124,4 @@ img.foto-grande{border:2px solid var(--line)}
 @media (max-width:560px){
   .pagina{padding:24px 16px 48px}
   h1{font-size:30px}
-  .col-acoes{width:auto}
 }
