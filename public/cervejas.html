@@ -99,8 +99,9 @@
   .btn-confirmar{width:100%;min-height:58px;border-radius:18px;font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.02em;cursor:pointer;transition:transform .1s ease,box-shadow .1s ease,filter .15s ease}
   .btn-confirmar:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--marinho)}
   .btn-confirmar:disabled{opacity:.5;cursor:not-allowed}
-  .btn-sair-ranking{align-self:center;min-height:44px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
+  .btn-zerar,.btn-sair-ranking{align-self:center;min-height:44px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
     text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .btn-zerar.oculto{visibility:hidden}
 
   .aviso-ano{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 20px;border-radius:24px;
     background:rgba(255,255,255,.12);border:1.5px dashed rgba(255,255,255,.55);font-size:15px;font-weight:700;line-height:1.4}
@@ -289,6 +290,7 @@
         </div>
         <p class="meu-linha" id="meu-linha"></p>
         <button type="button" class="btn-confirmar btn-amarelo" id="btn-confirmar" disabled>Confirmar</button>
+        <button type="button" class="btn-zerar oculto" id="btn-zerar">Zerar</button>
       </section>
       <div class="aviso-ano" id="aviso-ano" hidden>
         <p id="aviso-ano-texto"></p>
@@ -418,6 +420,7 @@ function render() {
   $('btn-menos').title = para ? 'Para outra pessoa só dá para somar' : q <= minimo && meu <= 0 ? `Você não tem cerveja em ${p.ano} para tirar` : '';
   $('btn-confirmar').disabled = estado.enviando || q === 0;
   $('btn-confirmar').textContent = estado.enviando ? 'Enviando…' : q ? `Confirmar ${comSinal(q)}` : 'Confirmar';
+  $('btn-zerar').classList.toggle('oculto', q === 0 || estado.enviando);
 
   $('aviso-ano').hidden = anoAtual;
   $('aviso-ano-texto').textContent = `O + e o - valem só para ${p.ano_atual}.`;
@@ -645,6 +648,7 @@ async function enviar() {
 /* ---------------- eventos ---------------- */
 $('btn-mais').addEventListener('click', () => { estado.qtd += 1; render(); });
 $('btn-menos').addEventListener('click', () => { estado.qtd -= 1; render(); });
+$('btn-zerar').addEventListener('click', () => { estado.qtd = 0; render(); });
 
 // quantidade negativa (tirar) passa pelo popup antes de ir para o banco
 $('btn-confirmar').addEventListener('click', () => {
