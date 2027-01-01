@@ -135,7 +135,6 @@
     display:inline-flex;align-items:center;gap:6px;cursor:pointer}
   .btn-anos svg{width:18px;height:18px;flex-shrink:0;transition:transform .2s ease}
   .btn-anos[aria-expanded="true"] svg{transform:rotate(180deg)}
-  .btn-anos:disabled{opacity:.6;cursor:progress}
   .anos{min-width:0;overflow:hidden;border-radius:24px;background:var(--prateleira-fundo);border:1.5px solid rgba(255,255,255,.35)}
   .anos-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 18px 0}
   .anos-topo h3{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:20px;line-height:1}
@@ -359,7 +358,8 @@
      cada pessoa; é esta tela que esconde quem saiu, e esconde o ranking inteiro de quem está fora.
    - Ano que começou fora do site (2026, no grupo do WhatsApp) mostra só o total.
    - "Outros anos" (no ranking) abre as canecas com o total de cada ano; tocar numa troca o ano da tela.
-     Os totais vêm da rpc cervejas_por_ano(), chamada só com as canecas abertas (ela soma o log inteiro).
+     Os totais vêm da rpc cervejas_por_ano(), buscada em segundo plano depois do painel: assim o toque
+     não espera a rede. Cada abertura confere de novo por trás, e sem resposta ainda a caneca mostra "–".
    - Quando alguém registra, o total e o ranking atualizam sozinhos (realtime em cervejas_log
      e em cervejas_fora_ranking).
    ===================================================================== */
@@ -382,7 +382,8 @@ const estado = {
   qtd: 0,             // quantidade montada com + e -, ainda não enviada
   enviando: false,
   para: null,         // membro que vai receber as cervejas; null = a própria pessoa
-  porAno: null,       // [{ ano, total }] das canecas; null = fechadas
+  anosAbertos: false,
+  porAno: null,       // [{ ano, total }] das canecas; null = ainda não chegou
 };
 
 /* ---------------- tela ---------------- */
@@ -432,15 +433,15 @@ function render() {
 
 /* Canecas "Ano a ano": a do recorde fica cheia e as outras enchem na proporção dela */
 function renderAnos(p) {
-  const aberto = !!estado.porAno;
+  const aberto = estado.anosAbertos;
   $('btn-anos').hidden = p.anos.length < 2;
   $('btn-anos').setAttribute('aria-expanded', String(aberto));
   $('btn-anos-texto').textContent = aberto ? 'Fechar' : 'Outros anos';
   $('anos').hidden = !aberto;
-  if (!aberto) return;
 
   // o painel é sempre a resposta mais nova para o ano dele
-  const anos = estado.porAno.map((a) => (a.ano === p.ano ? { ano: a.ano, total: p.total } : a));
+  const lista = estado.porAno || p.anos.map((ano) => ({ ano, total: null })).reverse();
+  const anos = lista.map((a) => (a.ano === p.ano ? { ano: a.ano, total: p.total } : a));
   const recorde = Math.max(...anos.map((a) => a.total));
   const box = $('canecas');
   // só monta de novo se a lista de anos mudou: assim o foco fica na caneca tocada e o nível anima
@@ -456,12 +457,13 @@ function renderAnos(p) {
   }
   anos.forEach((a, i) => {
     const b = box.children[i];
-    const ehRecorde = a.total > 0 && a.total === recorde;
+    const ehRecorde = !!estado.porAno && a.total > 0 && a.total === recorde;
     const cerveja = b.querySelector('.mini-cerveja');
     b.classList.toggle('recorde', ehRecorde);
     b.setAttribute('aria-pressed', String(a.ano === p.ano));
-    b.setAttribute('aria-label', `${a.ano}: ${fmt(a.total)} ${plural(a.total, 'cerveja', 'cervejas')}${ehRecorde ? ', recorde' : ''}`);
-    b.querySelector('.mini-total').textContent = fmt(a.total);
+    b.setAttribute('aria-label', a.total === null ? `${a.ano}: carregando`
+      : `${a.ano}: ${fmt(a.total)} ${plural(a.total, 'cerveja', 'cervejas')}${ehRecorde ? ', recorde' : ''}`);
+    b.querySelector('.mini-total').textContent = a.total === null ? '–' : fmt(a.total);
     // mínimo de 18% para a espuma e um dedo de cerveja aparecerem
     cerveja.style.height = a.total > 0 ? `${Math.max(18, Math.round((a.total / recorde) * 94))}%` : '0';
     cerveja.classList.toggle('tem', a.total > 0);
@@ -548,7 +550,8 @@ async function carregar(ano) {
 async function buscarPorAno() {
   const { data, error } = await sb.rpc('cervejas_por_ano');
   if (error) throw error;
-  return data;
+  estado.porAno = data;
+  renderAnos(estado.painel);
 }
 
 // troca o ano da tela (canecas e "Ver ano atual"); descarta a quantidade montada
@@ -671,21 +674,17 @@ $('btn-para').addEventListener('click', abrirPessoas);
 $('btn-sair-ranking').addEventListener('click', () => participar(false));
 $('btn-entrar-ranking').addEventListener('click', () => participar(true));
 
-$('btn-anos').addEventListener('click', async () => {
-  if (estado.porAno) { estado.porAno = null; render(); return; }
-  $('btn-anos').disabled = true;
-  try {
-    estado.porAno = await buscarPorAno();
-    render();
-    // muitos anos: começa com o escolhido à vista
-    const b = $('canecas').querySelector('[aria-pressed="true"]');
-    if (b) $('prateleira').scrollLeft = b.offsetLeft + b.offsetWidth / 2 - $('prateleira').clientWidth / 2;
-  } catch (e) {
+$('btn-anos').addEventListener('click', () => {
+  estado.anosAbertos = !estado.anosAbertos;
+  renderAnos(estado.painel);   // só as canecas: remontar o ranking no meio do slide engasga
+  if (!estado.anosAbertos) return;
+  // muitos anos: começa com o escolhido à vista
+  const b = $('canecas').querySelector('[aria-pressed="true"]');
+  if (b) $('prateleira').scrollLeft = b.offsetLeft + b.offsetWidth / 2 - $('prateleira').clientWidth / 2;
+  buscarPorAno().catch((e) => {
     console.error(e);
-    GGC.avisar('Não deu para carregar os outros anos.', { erro: true });
-  } finally {
-    $('btn-anos').disabled = false;
-  }
+    if (!estado.porAno) GGC.avisar('Não deu para carregar os outros anos.', { erro: true });
+  });
 });
 $('canecas').addEventListener('click', (e) => {
   const b = e.target.closest('.mini');
@@ -706,6 +705,9 @@ $('ir-ano-atual').addEventListener('click', () => verAno(estado.painel.ano_atual
     return;
   }
 
+  // deixa as canecas prontas para o "Outros anos" abrir na hora; se falhar, o toque tenta de novo
+  if (estado.painel.anos.length > 1) buscarPorAno().catch(console.error);
+
   // alguém registrou, entrou ou saiu do ranking: atualiza total e ranking (a quantidade montada aqui continua como está;
   // durante o envio não recarrega, porque a resposta do Confirmar já traz o painel novo)
   let timer;
@@ -715,7 +717,7 @@ $('ir-ano-atual').addEventListener('click', () => verAno(estado.painel.ano_atual
       if (estado.enviando) return;
       carregar(estado.painel && estado.painel.ano).catch(console.error);
       // canecas abertas: o total do ano atual muda mesmo com outro ano na tela
-      if (estado.porAno) buscarPorAno().then((t) => { if (estado.porAno) { estado.porAno = t; render(); } }).catch(console.error);
+      if (estado.anosAbertos) buscarPorAno().catch(console.error);
     }, 400);
   };
   sb.channel('cervejas')
