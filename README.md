@@ -86,7 +86,7 @@ Nada é carregado de outro site: o `supabase-js` fica em `public/js/vendor/supab
 - Cada membro registra as próprias cervejas: o **+** e o **−** só montam a quantidade na tela, e o botão **Confirmar** manda para o banco. Quantidade negativa (tirar) pede confirmação num popup.
 - Cada confirmação vira **uma** linha em `cervejas_log` com a quantidade (de −50 a 50, nunca 0), a conta e o **nome de quem registrou**, sempre no ano atual pelo horário de Brasília. Diferente dos votos do Awards, que são anônimos, aqui quem registrou é explícito.
 - O log não é editado nem apagado: cerveja registrada a mais se corrige confirmando uma quantidade negativa. Ninguém fica com contagem negativa.
-- A tela mostra o total do ano e o ranking por membro; atualiza sozinha quando alguém registra. Ao lado do título do ranking, **Outros anos** abre, deslizando, uma caneca por ano com o total de cada um (`cervejas_por_ano()`, buscada logo depois do painel para o toque não esperar a rede); tocar numa caneca troca o ano da tela. O botão só aparece quando existe mais de um ano.
+- A tela mostra o total do ano e o ranking por membro; atualiza sozinha quando alguém registra. Logo acima do registrar, **Outros anos** abre, deslizando, uma caneca por ano com o total de cada um (`cervejas_por_ano()`, buscada logo depois do painel para o toque não esperar a rede); tocar numa caneca troca o ano da tela. O botão só aparece quando existe mais de um ano.
 - **Cerveja para outra pessoa**: o botão **Outra pessoa** abre a lista de membros e o Confirmar grava na contagem de quem foi escolhido, com o nome dele, como se ele tivesse registrado (`cervejas_adicionar_para()`). Só soma: tirar é só da própria conta.
 - **Ranking opcional**: **Sair do ranking** esconde a pessoa do ranking de todo mundo e o ranking dela; **Entrar no ranking** desfaz. Vale para todos os anos. Quem saiu fica em `cervejas_fora_ranking`; a contagem não muda e `cervejas_painel()` continua devolvendo o ranking completo, com `participa` em cada pessoa. Quem esconde é a tela.
 - **Atalho do iPhone**: embaixo do ranking, só no iPhone, o botão **Registrar pelo iPhone** (`js/atalho.js`) gera uma chave pessoal para o app Atalhos registrar 1 cerveja por toque, sem abrir o site e sem senha. O atalho faz `POST` em `/rest/v1/rpc/cerveja_pelo_atalho` do Supabase, com o cabeçalho `apikey` (a publishable key) e o corpo `{"p_chave": "..."}`, e mostra o campo `mensagem` da resposta (vêm também `registrada`, `apelido` e `total`).
@@ -135,16 +135,22 @@ Hospedado na **Vercel** (plano Hobby, gratuito, sem cartão). Site estático, se
 3. **Build and Output Settings**: deixe os três toggles desligados. Não há build nem install: a Vercel publica a pasta `public/` como está.
 4. **Deploy**. Cada push na `main` publica de novo automaticamente.
 
-O `public/vercel.json` só define o cache: `js/`, `css/` e `assets/` ficam 1 ano no navegador, e as páginas HTML são conferidas a cada visita. Ele fica dentro de `public/` porque a Vercel lê a configuração do Root Directory; na raiz do repositório seria ignorado. Por isso cada arquivo de `js/` e `css/` é carregado com `?v=N`: mudou o arquivo, suba o número em todas as páginas que o carregam.
+O `public/vercel.json` define os cabeçalhos de segurança (o site não abre dentro de outro) e o cache: `js/`, `css/` e `assets/` ficam 1 ano no navegador, e as páginas HTML são conferidas a cada visita. Ele fica dentro de `public/` porque a Vercel lê a configuração do Root Directory; na raiz do repositório seria ignorado. Por isso cada arquivo de `js/` e `css/` é carregado com `?v=N`: mudou o arquivo, suba o número em todas as páginas que o carregam.
 
 Depois do primeiro deploy, ajuste **Site URL** e **Redirect URLs** no Supabase (passo 3 acima) com o domínio da Vercel.
 
 ## Estrutura
 
 ```text
-public/    site estático (páginas + js/config.js, supabase.js, auth.js, topo.js, util.js, aviso.js, modal.js, fundo.js,
-           css/componentes.css e css/admin.css)
-           js/vendor/ (supabase-js) e assets/fontes/ (fontes, via css/fontes.css): nada vem de outro site
-           e vercel.json (cache dos arquivos, lido pela Vercel porque o Root Directory é public)
+public/    site estático: uma página .html por tela
+  js/      base: config, supabase, auth, util, topo, tema, parado, aviso, modal, fundo
+           de telas: acesso (login e nova senha), contador (Cervejômetro e Cagômetro), atalho (iPhone),
+           descarga (menu -> Cagômetro), texto (boas-vindas)
+           vendor/ (supabase-js)
+  css/     base: tema (cores), fontes, componentes (topo, menu da conta, aviso), membro (telas azuis), admin
+           de telas: acesso, contador, atalho
+  assets/  imagens e fontes: nada vem de outro site
+  vercel.json  cabeçalhos de segurança e cache (fica aqui porque o Root Directory é public)
+serve-local.js  servidor local, só para desenvolver
 supabase/  SQL numerado + 99_checks.sql; atual/ com o retrato do banco por domínio (só leitura)
 ```
