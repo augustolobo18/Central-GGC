@@ -93,7 +93,7 @@
   .btn-confirmar{width:100%;min-height:58px;border-radius:18px;font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.02em;cursor:pointer;transition:transform .1s ease,box-shadow .1s ease,filter .15s ease}
   .btn-confirmar:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--marinho)}
   .btn-confirmar:disabled{opacity:.5;cursor:not-allowed}
-  .btn-zerar{align-self:center;min-height:40px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
+  .btn-zerar,.btn-sair-ranking{align-self:center;min-height:44px;padding:0 10px;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;
     text-decoration:underline;text-underline-offset:4px;cursor:pointer}
   .btn-zerar.oculto{visibility:hidden}
 
@@ -121,6 +121,8 @@
   .qtd{font-family:'Lilita One',Nunito,sans-serif;font-size:26px;line-height:1}
   .vazio{margin:0;padding:16px 20px;border-radius:20px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);
     font-size:15px;font-weight:700;line-height:1.5}
+  .fora{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+  .fora p{margin:0}
 
   /* ---------- Ano a ano: as canecas pequenas, abertas pelo "Outros anos" do ranking ---------- */
   .btn-anos{min-height:44px;padding:0;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;white-space:nowrap;
@@ -294,6 +296,12 @@
         </div>
         <ol class="lista" id="lista"></ol>
         <p class="vazio" id="ranking-vazio" hidden></p>
+        <button type="button" class="btn-sair-ranking" id="btn-sair-ranking" hidden>Sair do ranking</button>
+        <!-- no lugar da lista, para quem saiu -->
+        <div class="vazio fora" id="fora" hidden>
+          <p>Você está fora do ranking: ninguém vê você nele e ele não aparece para você. Suas cervejas continuam contando no total.</p>
+          <button type="button" class="btn-vidro" id="btn-entrar-ranking">Entrar no ranking</button>
+        </div>
       </section>
     </div>
   </main>
@@ -319,10 +327,13 @@
    - O + e o - só montam a quantidade na tela; nada vai para o banco até apertar Confirmar.
    - Confirmar grava UMA linha com a quantidade (ex.: +3), sempre no ano atual (o banco decide o ano).
    - Quantidade negativa (tirar) pede confirmação no popup; o banco recusa se a contagem ficaria negativa.
+   - Ranking é opcional (rpc cervejas_participar). O banco manda o ranking completo, com "participa" em
+     cada pessoa; é esta tela que esconde quem saiu, e esconde o ranking inteiro de quem está fora.
    - Ano que começou fora do site (2026, no grupo do WhatsApp) mostra só o total.
    - "Outros anos" (no ranking) abre as canecas com o total de cada ano; tocar numa troca o ano da tela.
      Os totais vêm da rpc cervejas_por_ano(), chamada só com as canecas abertas (ela soma o log inteiro).
-   - Quando alguém registra, o total e o ranking atualizam sozinhos (realtime em cervejas_log).
+   - Quando alguém registra, o total e o ranking atualizam sozinhos (realtime em cervejas_log
+     e em cervejas_fora_ranking).
    ===================================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -423,28 +434,34 @@ function renderAnos(p) {
 }
 
 function renderRanking(p) {
-  $('ranking-titulo').textContent = `Ranking ${p.ano}`;
   const lista = $('lista');
   lista.textContent = '';
   const vazio = $('ranking-vazio');
+  $('ranking-titulo').textContent = p.participo ? `Ranking ${p.ano}` : 'Ranking';
+  $('fora').hidden = p.participo;
+  $('btn-sair-ranking').hidden = !p.participo || !p.tem_ranking;
+  if (!p.participo) { vazio.hidden = true; return; }
   if (!p.tem_ranking) {
     vazio.textContent = `Em ${p.ano} parte da contagem foi feita fora do site, então não tem ranking por membro.`;
     vazio.hidden = false;
     return;
   }
-  if (!p.ranking.length) {
-    vazio.textContent = `Ninguém registrou cerveja em ${p.ano} ainda.`;
+  const ranking = p.ranking.filter((r) => r.participa);
+  if (!ranking.length) {
+    vazio.textContent = `Ninguém no ranking de ${p.ano} ainda.`;
     vazio.hidden = false;
     return;
   }
   vazio.hidden = true;
-  for (const r of p.ranking) {
+  for (const r of ranking) {
+    // posição só entre quem participa; empate divide a posição (a lista já vem em ordem)
+    const posicao = ranking.findIndex((o) => o.total === r.total) + 1;
     const li = document.createElement('li');
-    li.className = 'linha' + (r.eu ? ' eu' : '') + (r.posicao <= 3 ? ' podio' : '') + (r.posicao === 1 ? ' primeiro' : '');
+    li.className = 'linha' + (r.eu ? ' eu' : '') + (posicao <= 3 ? ' podio' : '') + (posicao === 1 ? ' primeiro' : '');
 
     const pos = document.createElement('span');
     pos.className = 'pos';
-    pos.textContent = `${r.posicao}º`;
+    pos.textContent = `${posicao}º`;
 
     const av = document.createElement('span');
     av.className = 'av';
@@ -505,6 +522,23 @@ function verAno(ano) {
   return carregar(ano).catch((e) => { console.error(e); GGC.avisar('Não deu para carregar esse ano.', { erro: true }); });
 }
 
+/* ---------------- entrar e sair do ranking ---------------- */
+async function participar(participa) {
+  const botoes = [$('btn-sair-ranking'), $('btn-entrar-ranking')];
+  botoes.forEach((b) => { b.disabled = true; });
+  try {
+    const { error } = await sb.rpc('cervejas_participar', { p_participa: participa });
+    if (error) throw error;
+    await carregar(estado.painel.ano);
+    GGC.avisar(participa ? 'Você entrou no ranking.' : 'Você saiu do ranking.');
+  } catch (e) {
+    console.error(e);
+    GGC.avisar(GGC.msgErro(e, 'Não deu para mudar. Confira a internet e tente de novo.'), { erro: true });
+  } finally {
+    botoes.forEach((b) => { b.disabled = false; });
+  }
+}
+
 // Confirmar: manda a quantidade montada (uma linha no log). Se der erro, a quantidade fica para tentar de novo.
 async function enviar() {
   const qtd = estado.qtd;
@@ -551,6 +585,9 @@ $('popup-menos').addEventListener('close', () => {
   if ($('popup-menos').returnValue === 'confirmar') enviar();
 });
 
+$('btn-sair-ranking').addEventListener('click', () => participar(false));
+$('btn-entrar-ranking').addEventListener('click', () => participar(true));
+
 $('btn-anos').addEventListener('click', async () => {
   if (estado.porAno) { estado.porAno = null; render(); return; }
   $('btn-anos').disabled = true;
@@ -586,19 +623,21 @@ $('ir-ano-atual').addEventListener('click', () => verAno(estado.painel.ano_atual
     return;
   }
 
-  // alguém registrou: atualiza total e ranking (a quantidade montada aqui continua como está;
+  // alguém registrou, entrou ou saiu do ranking: atualiza total e ranking (a quantidade montada aqui continua como está;
   // durante o envio não recarrega, porque a resposta do Confirmar já traz o painel novo)
   let timer;
+  const atualizar = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (estado.enviando) return;
+      carregar(estado.painel && estado.painel.ano).catch(console.error);
+      // canecas abertas: o total do ano atual muda mesmo com outro ano na tela
+      if (estado.porAno) buscarPorAno().then((t) => { if (estado.porAno) { estado.porAno = t; render(); } }).catch(console.error);
+    }, 400);
+  };
   sb.channel('cervejas')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'cervejas_log' }, () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (estado.enviando) return;
-        carregar(estado.painel && estado.painel.ano).catch(console.error);
-        // canecas abertas: o total do ano atual muda mesmo com outro ano na tela
-        if (estado.porAno) buscarPorAno().then((t) => { if (estado.porAno) { estado.porAno = t; render(); } }).catch(console.error);
-      }, 400);
-    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'cervejas_log' }, atualizar)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cervejas_fora_ranking' }, atualizar)
     .subscribe();
 })();
 </script>
