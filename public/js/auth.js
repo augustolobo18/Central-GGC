@@ -144,14 +144,23 @@
   // Avatar do usuário no topo: foto se tiver, senão a inicial (se a foto falhar, volta pra inicial).
   // Com foto, o círculo passa a ter fundo --avatar-fundo (padrão branco), pra parte transparente
   // de foto sem fundo não aparecer escura.
+  const fotoPedida = new WeakMap();   // avatar -> última foto pedida para ele
   function preencherAvatar(el, conta, letra) {
     const inicial = (letra || '?').toUpperCase();
     el.textContent = inicial;
+    el.style.background = '';   // o mesmo avatar pode ter mostrado a foto de outra pessoa
+    fotoPedida.delete(el);
     if (!conta || !conta.foto_url) return;
     const img = new Image();
+    fotoPedida.set(el, img);
     img.alt = '';
     img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;display:block';
-    img.onload = () => { el.textContent = ''; el.style.background = 'var(--avatar-fundo, #fff)'; el.appendChild(img); };
+    img.onload = () => {
+      if (fotoPedida.get(el) !== img) return;   // trocou de pessoa enquanto a foto carregava
+      el.textContent = '';
+      el.style.background = 'var(--avatar-fundo, #fff)';
+      el.appendChild(img);
+    };
     img.src = conta.foto_url;
   }
 
