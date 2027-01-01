@@ -133,8 +133,15 @@
   /* ---------- Ano a ano: as canecas pequenas, abertas pelo "Outros anos" do ranking ---------- */
   .btn-anos{min-height:44px;padding:0;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;white-space:nowrap;
     display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-  .btn-anos svg{width:18px;height:18px;flex-shrink:0;transition:transform .2s ease}
+  .btn-anos svg{width:18px;height:18px;flex-shrink:0;transition:transform .6s cubic-bezier(.4,0,.2,1)}
   .btn-anos[aria-expanded="true"] svg{transform:rotate(180deg)}
+  /* abre e fecha deslizando: a linha da grade vai de 0 à altura das canecas e empurra o ranking.
+     Fechada, a margem negativa come o espaço do gap e o visibility tira as canecas do Tab. */
+  .anos-dobra{min-width:0;display:grid;grid-template:0fr/minmax(0,1fr);margin-top:-14px;opacity:0;visibility:hidden;
+    transition:grid-template-rows .6s cubic-bezier(.4,0,.2,1),margin-top .6s cubic-bezier(.4,0,.2,1),opacity .45s ease,visibility 0s .6s}
+  .anos-dobra.aberta{grid-template-rows:1fr;margin-top:0;opacity:1;visibility:visible;transition-delay:0s}
+  .anos-dobra>div{min-width:0;min-height:0;overflow:hidden}
+  .anos-dobra:not(.aberta) .mini-cerveja{height:0 !important}   /* as canecas enchem enquanto abre */
   .anos{min-width:0;overflow:hidden;border-radius:24px;background:var(--prateleira-fundo);border:1.5px solid rgba(255,255,255,.35)}
   .anos-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 18px 0}
   .anos-topo h3{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:20px;line-height:1}
@@ -156,7 +163,7 @@
     box-shadow:0 0 0 2px var(--marinho),inset 0 0 0 2px var(--marinho)}
   .mini-copo{position:absolute;box-sizing:border-box;inset:0;overflow:hidden;border:3px solid var(--marinho);border-radius:8px 8px 12px 12px;background:var(--mini-vidro)}
   .mini-copo::after{content:"";position:absolute;left:6px;top:12px;bottom:10px;width:5px;border-radius:999px;background:rgba(255,255,255,.4)}
-  .mini-cerveja{position:absolute;box-sizing:border-box;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,var(--mini-cerveja-1),var(--mini-cerveja-2));transition:height .5s ease}
+  .mini-cerveja{position:absolute;box-sizing:border-box;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,var(--mini-cerveja-1),var(--mini-cerveja-2));transition:height .8s cubic-bezier(.4,0,.2,1)}
   .mini-cerveja.tem{border-top:9px solid var(--mini-espuma)}
   .mini-ano{margin-top:20px;height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;font-size:16px;font-weight:900}
   .mini[aria-pressed="true"] .mini-copo{box-shadow:0 0 0 3px var(--amarelo)}
@@ -234,7 +241,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .pulsa{animation:none}
-    .btn-menos,.btn-mais,.btn-confirmar,.btn-anos svg,.mini-cerveja{transition:none}
+    .btn-menos,.btn-mais,.btn-confirmar,.btn-anos svg,.anos-dobra,.mini-cerveja{transition:none}
   }
 </style>
 <link rel="stylesheet" href="css/componentes.css?v=1">
@@ -307,10 +314,10 @@
           </button>
         </div>
         <!-- total de cada ano em canecas: tocar numa troca o ano da tela -->
-        <div class="anos" id="anos" hidden>
+        <div class="anos-dobra" id="anos"><div><div class="anos">
           <div class="anos-topo"><h3>Ano a ano</h3><span>Toque numa caneca para ver o ano</span></div>
           <div class="prateleira" id="prateleira"><div class="canecas" id="canecas"></div></div>
-        </div>
+        </div></div></div>
         <ol class="lista" id="lista"></ol>
         <p class="vazio" id="ranking-vazio" hidden></p>
         <button type="button" class="btn-sair-ranking" id="btn-sair-ranking" hidden>Sair do ranking</button>
@@ -437,7 +444,7 @@ function renderAnos(p) {
   $('btn-anos').hidden = p.anos.length < 2;
   $('btn-anos').setAttribute('aria-expanded', String(aberto));
   $('btn-anos-texto').textContent = aberto ? 'Fechar' : 'Outros anos';
-  $('anos').hidden = !aberto;
+  $('anos').classList.toggle('aberta', aberto);
 
   // o painel é sempre a resposta mais nova para o ano dele
   const lista = estado.porAno || p.anos.map((ano) => ({ ano, total: null })).reverse();
