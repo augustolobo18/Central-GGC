@@ -22,6 +22,14 @@
   `<link rel="stylesheet" href="css/tema.css?v=N">` e `<script src="js/tema.js?v=N"></script>`.
   O meta e o `only light` impedem o Samsung Internet de escurecer o site por conta própria; o escuro de verdade vem só do `tema.css`.
 
+## A página não se mexe ao tocar
+
+- Tocar em algo (trocar o ano, um filtro, salvar) nunca pode mover a página: tudo fica no mesmo lugar para quem está olhando. Só se mexe o que é de propósito, como abrir "Outros anos" ou o "Ver outros" do Bolão, que sobe até o palpite.
+- Bloco que troca de conteúdo no meio da página guarda o próprio espaço no CSS: `min-height` com a altura do maior texto, `visibility:hidden` no lugar de `display:none`, ou dois blocos na mesma célula da grade (ex.: registrar e "Ver 2027" em `css/contador.css`). Card centralizado na tela começa em altura fixa e só cresce para baixo (`css/acesso.css`).
+- Item escolhido muda de cor, não de largura nem de peso da fonte.
+- `js/parado.js` é a rede de proteção para o resto (lista que encurta, resposta do banco que chega depois do toque). Toda página com conteúdo que muda ao toque carrega no `<head>`, depois do `js/util.js`. Rolagem de propósito logo depois de um toque: chame `GGC.parado.soltar()` antes.
+- `focus()` chamado pelo código depois de um toque leva `{ preventScroll: true }`.
+
 ## Topo das páginas
 
 - O cabeçalho (Voltar · ações · avatar · Sair) é um componente único: `public/js/topo.js` (o visual fica em `css/componentes.css`). Toda página com usuário logado usa `<header class="ggc-topo" data-voltar="..." data-voltar-texto="...">` em vez de montar o próprio. Telas azuis usam também a classe `ggc-topo-largo`; telas de admin usam `data-ambiente="admin"`.
