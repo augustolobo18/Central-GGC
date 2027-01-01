@@ -1,5 +1,5 @@
 /* Telas de acesso (login e nova senha). Carregar depois do membro.css:
-     <link rel="stylesheet" href="css/acesso.css?v=2">
+     <link rel="stylesheet" href="css/acesso.css?v=3">
    A página só traz no <style> o que é dela. */
 a{color:#FFD23F}a:hover{color:#FFE689}
 /* o card começa sempre na mesma altura (no meio da tela, com --meio-card = metade dele) e só cresce para baixo:
@@ -22,8 +22,6 @@ form{display:flex;flex-direction:column;gap:16px}
 .olho[aria-pressed="true"] .ico-aberto{display:none}
 .olho[aria-pressed="true"] .ico-fechado{display:block}
 .extras{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:700}
-.lembrar{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
-.lembrar input{width:18px;height:18px;accent-color:var(--amarelo);margin:0}
 .extras a{font-weight:800}
 .erro{margin:0;padding:12px 14px;border-radius:14px;background:var(--m-erro-fundo);color:var(--erro);font-size:14px;font-weight:800;
   display:flex;gap:8px;align-items:center}
@@ -35,12 +33,5 @@ form{display:flex;flex-direction:column;gap:16px}
 .btn-entrar:focus-visible,.olho:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .spinner{animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
-.sucesso{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:8px 0}
-.sucesso[hidden]{display:none}
-.selo{width:72px;height:72px;border-radius:50%;background:var(--amarelo);border:3px solid var(--marinho);color:var(--marinho);
-  display:inline-flex;align-items:center;justify-content:center}
-.sucesso p{margin:0}
-.sucesso .grande{font-size:20px;font-weight:900}
-.sucesso .peq{font-size:15px;font-weight:600}
 .rodape{margin:0;text-align:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.92)}
 @media (max-width:420px){ .vidro{padding:32px 22px 26px;border-radius:26px} h1{font-size:48px} }
