@@ -15,7 +15,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* ---------- Card de vidro ---------- */
 .conteudo{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:8px 24px 64px}
-.vidro{max-width:640px;padding:44px 48px 48px;gap:28px}
+.vidro{max-width:640px;padding:44px 48px 48px;gap:28px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
 .cabeca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
 .titulo{margin:0 0 5px;font-size:56px}
 
@@ -25,10 +25,15 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .total-rotulo{margin:10px 0 0;font-size:18px;font-weight:800;color:var(--total-texto)}
 .total-nota{margin:0;font-size:14px;font-weight:700;color:var(--total-texto)}
 .litros{margin:6px 0 2px;padding:5px 14px;border-radius:999px;background:var(--litros-fundo);color:var(--litros-texto);font-size:16px;font-weight:800;letter-spacing:.01em}
+.litros[hidden]{display:block !important;visibility:hidden}   /* guarda o lugar: ano sem nada não encolhe o card */
 
 /* ---------- Registrar: + e − montam a quantidade na tela, Confirmar grava no banco ---------- */
 .contador{display:flex;flex-direction:column;gap:14px;padding:18px 20px 16px;border-radius:24px;
   background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35)}
+/* trocar de ano não mexe na tela: o registrar e o aviso "Ver 2027" dividem o mesmo lugar (linha 3 do card, depois
+   do título e do total), e o registrar guarda o espaço dele quando está escondido */
+.contador,.aviso-ano{grid-area:3/1}
+.contador[hidden]{display:flex !important;visibility:hidden}
 /* para quem vai: você ou outra pessoa escolhida na lista */
 .para{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .para-quem{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700}
@@ -48,7 +53,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .btn-menos:active:not(:disabled),.btn-mais:active:not(:disabled){transform:scale(.94)}
 .btn-menos svg,.btn-mais svg{width:28px;height:28px}
 .btn-menos:disabled,.btn-mais:disabled{opacity:.4;cursor:not-allowed}
-.meu-linha{margin:0;text-align:center;font-size:15px;font-weight:700;line-height:1.4}
+.meu-linha{margin:0;min-height:2.8em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;line-height:1.4}   /* 2 linhas: "→ vai ficar com N" não empurra o Confirmar */
 .btn-confirmar{width:100%;min-height:58px;border-radius:18px;font-family:'Lilita One',Nunito,sans-serif;font-size:22px;letter-spacing:.02em;cursor:pointer;transition:transform .1s ease,box-shadow .1s ease,filter .15s ease}
 .btn-confirmar:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--marinho)}
 .btn-confirmar:disabled{opacity:.5;cursor:not-allowed}
@@ -56,7 +61,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .btn-zerar.oculto{visibility:hidden}
 
-.aviso-ano{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 20px;border-radius:24px;
+.aviso-ano{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;border-radius:24px;
   background:rgba(255,255,255,.12);border:1.5px dashed rgba(255,255,255,.55);font-size:15px;font-weight:700;line-height:1.4}
 .aviso-ano p{margin:0}
 
@@ -172,6 +177,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 }
 /* "Ranking 2027" e "Outros anos" na mesma linha */
 @media (max-width:389px){.ranking h2{font-size:24px}}
+@media (max-width:340px){.ranking h2{font-size:18px;white-space:nowrap}}
 @media (max-width:360px){
   .vidro{padding:24px 30px 28px}
   .titulo{font-size:40px}
