@@ -664,8 +664,11 @@ function renderBarraSalvar() {
 }
 
 /* ---------------- dados ---------------- */
+let pedido = 0;   // só vale a resposta do último pedido (trocas rápidas de ano)
 async function carregar(ano) {
+  const meu = ++pedido;
   const { data, error } = await sb.rpc('futebol_painel', ano ? { p_ano: ano } : {});
+  if (meu !== pedido) return;
   if (error) throw error;
   estado.painel = data;
   render();
@@ -675,11 +678,12 @@ async function carregar(ano) {
 async function salvar(itens, msgOk) {
   if (estado.enviando || !itens.length) return false;
   estado.enviando = true;
+  const meu = ++pedido;
   render();
   try {
     const { data, error } = await sb.rpc('futebol_salvar_palpites', { p_palpites: itens });
     if (error) throw error;
-    estado.painel = data;
+    if (meu === pedido) estado.painel = data;   // trocou de ano enquanto salvava: fica o ano escolhido
     itens.forEach((i) => { delete estado.rascunho[i.competicao_id]; });
     GGC.avisar(msgOk);
     return true;
@@ -764,7 +768,11 @@ $('btn-desfazer').addEventListener('click', () => { estado.rascunho = {}; render
 
 $('ano').addEventListener('change', () => {
   estado.editando = false;
-  carregar(Number($('ano').value)).catch((e) => { console.error(e); GGC.avisar('Não deu para carregar esse ano.', { erro: true }); });
+  carregar(Number($('ano').value)).catch((e) => {
+    console.error(e);
+    if (estado.painel) render();   // o seletor volta para o ano que continua na tela
+    GGC.avisar('Não deu para carregar esse ano.', { erro: true });
+  });
 });
 
 // palpite digitado e não salvo: avisa antes de sair da página

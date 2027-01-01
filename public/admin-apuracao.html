@@ -330,7 +330,7 @@ const REGRAS = {
   sem: (c) => !c.temVotos,
 };
 
-const estado = { admin: false, dados: null, anos: [], anoAtual: null, statusAtual: null, anoSel: 'atual', busca: '', filtro: 'todas', carregando: false, pendente: false };
+const estado = { admin: false, dados: null, anos: [], anoAtual: null, statusAtual: null, anoSel: 'atual', anoNaTela: 'atual', busca: '', filtro: 'todas', carregando: false, pendente: false };
 
 const $ = (id) => document.getElementById(id);
 const esc = GGC.esc;
@@ -565,14 +565,20 @@ async function recarregar() {
     estado.anos = p.anos;
     // o banco pode trocar o ano pedido (ano fora da lista, ou votante sem o atual liberado)
     estado.anoSel = p.ano_sel == null ? 'atual' : String(p.ano_sel);
+    estado.anoNaTela = estado.anoSel;
     estado.dados = dadosDoPainel(p);
     renderAnos();
     render();
     legenda(estado.dados);
   } catch (e) {
     console.error(e);
-    $('atualizado').textContent = podeAtualizar()
-      ? 'Não deu para atualizar. Tentando de novo em breve.'
+    if (estado.pendente) return;   // já tem outra carga na fila: o finally chama
+    // o seletor volta para o ano que continua na tela
+    const trocava = estado.anoSel !== estado.anoNaTela;
+    estado.anoSel = estado.anoNaTela;
+    if (estado.dados) $('ano').value = estado.anoSel;
+    $('atualizado').textContent = trocava ? 'Não deu para carregar esse ano. Tente de novo.'
+      : podeAtualizar() ? 'Não deu para atualizar. Tentando de novo em breve.'
       : 'Não deu para atualizar. Recarregue a página.';
   } finally {
     estado.carregando = false;
