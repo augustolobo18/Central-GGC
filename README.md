@@ -24,10 +24,10 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `26_cervejas_para_outro.sql`, na ordem dos números
+1. `01_schema.sql` a `27_cagometro.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
-Para ler como o banco está hoje, sem somar as migrações, abra `supabase/atual/` (um arquivo por domínio: contas, awards, cervejas, bolão). É só leitura: gerado do banco por `supabase/atual/gerar.sql`, de novo a cada migração.
+Para ler como o banco está hoje, sem somar as migrações, abra `supabase/atual/` (um arquivo por domínio: contas, awards, cervejas, cagometro, bolão). É só leitura: gerado do banco por `supabase/atual/gerar.sql`, de novo a cada migração.
 
 Todos são idempotentes. O `04_seed.sql` cria a conta `dev` com o e-mail placeholder `SEU_EMAIL_AQUI`. Troque pelo seu e-mail real **só no banco** (nunca em arquivo versionado):
 
@@ -94,6 +94,12 @@ Nada é carregado de outro site: o `supabase-js` fica em `public/js/vendor/supab
 ```sql
 update public.cervejas_anos set total_externo = 123 where ano = 2026;
 ```
+
+## Cagômetro
+
+- Contador secreto (`cagometro.html`): não tem botão no menu. Entra quem toca 3 vezes no título **Central GGC**; o menu desce pela descarga em 1,6 s (`js/descarga.js`) enquanto o painel já é buscado.
+- Mesma lógica do Cervejômetro (`js/contador.js`), menos lançar para outra pessoa e total contado fora do site. Cada descarga conta 6 litros.
+- No banco: `cagadas_log`, `cagadas_fora_ranking`, `registrar_cagada()`, `cagadas_painel()`, `cagadas_por_ano()` e `cagadas_participar()` (`supabase/27_cagometro.sql`). Sair de um ranking não mexe no outro.
 
 ## Bolão de futebol
 
