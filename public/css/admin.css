@@ -88,7 +88,6 @@ img.foto-grande{border:2px solid var(--line)}
 
 /* ---------- Listas ---------- */
 .barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
-.col-foto{width:48px;flex:0 0 auto}
 .col-nome{flex:1;min-width:0}
 .col-num{width:52px;flex:0 0 auto;text-align:center}
 .col-acoes{width:100px;flex:0 0 auto;text-align:right;display:inline-flex;justify-content:flex-end;gap:4px}
