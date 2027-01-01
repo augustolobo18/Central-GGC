@@ -4,7 +4,6 @@
 [hidden]{display:none !important}
 body{min-height:100vh}
 a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .pagina{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 
