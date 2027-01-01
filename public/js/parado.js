@@ -8,7 +8,7 @@
    pessoa rola para cima. Vale até ela rolar ou tocar em outra coisa.
 
    Isto é a rede de proteção. Bloco que troca de conteúdo no meio da página deve, antes, guardar o próprio
-   espaço no CSS (ex.: a tela da urna e o registrar do Cervejômetro).
+   espaço no CSS (ex.: a tela da urna).
 
    GGC.parado.soltar() -> antes de rolar a página de propósito logo depois de um toque. */
 (function () {

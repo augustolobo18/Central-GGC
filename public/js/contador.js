@@ -11,7 +11,7 @@
      });
 
    A página tem o card .vidro com o título e o desenho do total (#total, #total-rotulo e #litros); o resto entra
-   embaixo: registrar, ranking, ano a ano e popups.
+   embaixo: outros anos, registrar, ranking e popups.
    - O + e o - só montam a quantidade na tela; nada vai para o banco até apertar Confirmar.
    - Confirmar grava UMA linha com a quantidade (ex.: +3), sempre no ano atual (o banco decide o ano).
    - Quantidade negativa (tirar) pede confirmação no popup; o banco recusa se a contagem ficaria negativa.
@@ -28,8 +28,22 @@
 
   function htmlCard({ cfg, varios }) {
     return `
-<!-- registrar (só no ano atual): + e - montam a quantidade aqui; só o Confirmar vai para o banco -->
-<section class="contador" id="contador" aria-label="Registrar ${varios}" hidden>
+<!-- outros anos: fica acima de tudo o que muda com o ano, para a caneca tocada não sair do lugar.
+     Só aparece quando existe mais de um ano -->
+<section class="outros-anos espera" id="outros-anos" aria-label="Outros anos">
+  <button type="button" class="btn-vidro btn-anos" id="btn-anos" aria-expanded="false" aria-controls="anos">
+    <span id="btn-anos-texto">Outros anos</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <!-- total de cada ano em canecas: tocar numa troca o ano da tela -->
+  <div class="anos-dobra" id="anos"><div><div class="anos">
+    <div class="anos-topo"><h3>Ano a ano</h3><span>${cfg.dicaAnos}</span></div>
+    <div class="prateleira" id="prateleira"><div class="canecas" id="canecas"></div></div>
+  </div></div></div>
+</section>
+
+<!-- registrar (some nos anos anteriores): + e - montam a quantidade aqui; só o Confirmar vai para o banco -->
+<section class="contador espera" id="contador" aria-label="Registrar ${varios}">
   <div class="para" ${cfg.rpc.adicionarPara ? '' : 'hidden'}>
     <div class="para-quem"><span>Para</span><span class="av" id="para-av" aria-hidden="true" hidden></span><b id="para-nome">você</b></div>
     <button type="button" class="btn-vidro" id="btn-para" aria-haspopup="dialog">Outra pessoa</button>
@@ -50,26 +64,10 @@
   <button type="button" class="btn-confirmar btn-amarelo" id="btn-confirmar" disabled>Confirmar</button>
   <button type="button" class="btn-zerar oculto" id="btn-zerar">Zerar</button>
 </section>
-<div class="aviso-ano" id="aviso-ano" hidden>
-  <p id="aviso-ano-texto"></p>
-  <button type="button" class="btn-vidro" id="ir-ano-atual"></button>
-</div>
 
 <!-- ranking por membro -->
 <section class="ranking" aria-labelledby="ranking-titulo">
-  <div class="ranking-topo">
-    <h2 id="ranking-titulo">Ranking</h2>
-    <!-- só aparece quando existe mais de um ano -->
-    <button type="button" class="btn-anos" id="btn-anos" aria-expanded="false" aria-controls="anos" hidden>
-      <span id="btn-anos-texto">Outros anos</span>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-    </button>
-  </div>
-  <!-- total de cada ano em canecas: tocar numa troca o ano da tela -->
-  <div class="anos-dobra" id="anos"><div><div class="anos">
-    <div class="anos-topo"><h3>Ano a ano</h3><span>${cfg.dicaAnos}</span></div>
-    <div class="prateleira" id="prateleira"><div class="canecas" id="canecas"></div></div>
-  </div></div></div>
+  <h2 id="ranking-titulo">Ranking</h2>
   <ol class="lista" id="lista"></ol>
   <p class="vazio" id="ranking-vazio" hidden></p>
   <button type="button" class="btn-sair-ranking" id="btn-sair-ranking" hidden>Sair do ranking</button>
@@ -131,7 +129,6 @@
     function render() {
       const p = estado.painel;
       if (!p) return;
-      const anoAtual = p.ano === p.ano_atual;
       const meu = p.meu_total;
 
       $('total').textContent = fmt(p.total);
@@ -146,7 +143,8 @@
       estado.qtd = Math.max(minimo, Math.min(LIMITE, estado.qtd));
       const q = estado.qtd;
 
-      $('contador').hidden = !anoAtual;
+      $('contador').hidden = p.ano !== p.ano_atual;
+      $('contador').classList.remove('espera');
       $('qtd').textContent = comSinal(q);
       $('qtd').classList.toggle('zero', q === 0);
       $('qtd-rotulo').textContent = q > 0 ? 'para somar' : q < 0 ? 'para tirar' : 'use + e −';
@@ -163,10 +161,6 @@
       $('btn-confirmar').textContent = estado.enviando ? 'Enviando…' : q ? `Confirmar ${comSinal(q)}` : 'Confirmar';
       $('btn-zerar').classList.toggle('oculto', q === 0 || estado.enviando);
 
-      $('aviso-ano').hidden = anoAtual;
-      $('aviso-ano-texto').textContent = `O + e o - valem só para ${p.ano_atual}.`;
-      $('ir-ano-atual').textContent = `Ver ${p.ano_atual}`;
-
       renderRanking(p);
       renderAnos(p);
     }
@@ -174,7 +168,8 @@
     /* Canecas "Ano a ano": a do recorde fica cheia e as outras enchem na proporção dela */
     function renderAnos(p) {
       const aberto = estado.anosAbertos;
-      $('btn-anos').hidden = p.anos.length < 2;
+      $('outros-anos').hidden = p.anos.length < 2;
+      $('outros-anos').classList.remove('espera');
       $('btn-anos').setAttribute('aria-expanded', String(aberto));
       $('btn-anos-texto').textContent = aberto ? 'Fechar' : 'Outros anos';
       $('anos').classList.toggle('aberta', aberto);
@@ -292,7 +287,7 @@
       renderAnos(estado.painel);
     }
 
-    // troca o ano da tela (canecas e "Ver ano atual"); descarta a quantidade montada
+    // troca o ano da tela (canecas); descarta a quantidade montada
     function verAno(ano) {
       estado.qtd = 0;
       escolherPessoa(null);
@@ -428,7 +423,6 @@
       const b = e.target.closest('.mini');
       if (b && Number(b.dataset.ano) !== estado.painel.ano) verAno(Number(b.dataset.ano));
     });
-    $('ir-ano-atual').addEventListener('click', () => verAno(estado.painel.ano_atual));
 
     /* ---------------- início ---------------- */
     (async function iniciar() {
