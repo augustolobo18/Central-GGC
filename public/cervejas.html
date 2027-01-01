@@ -76,6 +76,12 @@
   /* ---------- Registrar: + e − montam a quantidade na tela, Confirmar grava no banco ---------- */
   .contador{display:flex;flex-direction:column;gap:14px;padding:18px 20px 16px;border-radius:24px;
     background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35)}
+  /* para quem vai a cerveja: você ou outra pessoa escolhida na lista */
+  .para{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+  .para-quem{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700}
+  .para-quem b{min-width:0;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .para-quem .av{width:32px;height:32px;font-size:13px}
+  .para .btn-vidro{flex-shrink:0;padding:0 14px}
   .contador-linha{display:flex;align-items:center;justify-content:space-between;gap:16px}
   .qtd-box{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
   .qtd-num{font-family:'Lilita One',Nunito,sans-serif;font-size:48px;line-height:1;color:var(--amarelo);
@@ -171,6 +177,14 @@
   .btn-pri{border:3px solid var(--marinho);background:var(--amarelo);color:var(--marinho);box-shadow:0 3px 0 var(--marinho);
     font-family:'Lilita One',Nunito,sans-serif;font-size:19px;font-weight:400;letter-spacing:.02em}
   .btn-pri:active{transform:translateY(2px);box-shadow:0 1px 0 var(--marinho)}
+  /* lista de membros: o título e o Cancelar ficam parados, só a lista rola */
+  .popup-pessoas{padding:24px 16px 20px}
+  .popup-pessoas h2{padding:0 8px}
+  .pessoas{margin:0 0 16px;padding:3px;list-style:none;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain}
+  .pessoa{width:100%;min-height:56px;padding:6px 8px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;
+    display:flex;align-items:center;gap:12px;cursor:pointer}
+  .pessoa:hover,.pessoa[aria-pressed="true"]{background:var(--m-sup-hover)}
+  .pessoa[aria-pressed="true"]{box-shadow:0 0 0 2px var(--amarelo)}
   .popup button:focus-visible{outline:3px solid var(--m-acento);outline-offset:3px}
 
 
@@ -258,6 +272,10 @@
 
       <!-- registrar (só no ano atual): + e - montam a quantidade aqui; só o Confirmar vai para o banco -->
       <section class="contador" id="contador" aria-label="Registrar cervejas" hidden>
+        <div class="para">
+          <div class="para-quem"><span>Para</span><span class="av" id="para-av" aria-hidden="true" hidden></span><b id="para-nome">você</b></div>
+          <button type="button" class="btn-vidro" id="btn-para" aria-haspopup="dialog">Outra pessoa</button>
+        </div>
         <div class="contador-linha">
           <button type="button" class="btn-menos" id="btn-menos" aria-label="Diminuir a quantidade">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>
@@ -319,6 +337,14 @@
   </form>
 </dialog>
 
+<dialog class="popup popup-pessoas" id="popup-pessoas" aria-labelledby="pessoas-titulo">
+  <form method="dialog">
+    <h2 id="pessoas-titulo">Cerveja para quem?</h2>
+    <ul class="pessoas" id="pessoas"></ul>
+    <div class="popup-acoes"><button class="btn btn-sec" value="">Cancelar</button></div>
+  </form>
+</dialog>
+
 <script>
 /* =====================================================================
    CERVEJAS — contador do grupo.
@@ -327,6 +353,8 @@
    - O + e o - só montam a quantidade na tela; nada vai para o banco até apertar Confirmar.
    - Confirmar grava UMA linha com a quantidade (ex.: +3), sempre no ano atual (o banco decide o ano).
    - Quantidade negativa (tirar) pede confirmação no popup; o banco recusa se a contagem ficaria negativa.
+   - "Outra pessoa" escolhe um membro (rpc cervejas_membros) e o Confirmar grava na contagem dele
+     (rpc cervejas_adicionar_para), como se ele tivesse registrado. Para os outros só dá para somar.
    - Ranking é opcional (rpc cervejas_participar). O banco manda o ranking completo, com "participa" em
      cada pessoa; é esta tela que esconde quem saiu, e esconde o ranking inteiro de quem está fora.
    - Ano que começou fora do site (2026, no grupo do WhatsApp) mostra só o total.
@@ -353,6 +381,7 @@ const estado = {
   painel: null,       // último painel que veio do banco
   qtd: 0,             // quantidade montada com + e -, ainda não enviada
   enviando: false,
+  para: null,         // membro que vai receber as cervejas; null = a própria pessoa
   porAno: null,       // [{ ano, total }] das canecas; null = fechadas
 };
 
@@ -370,8 +399,9 @@ function render() {
   $('total-nota').hidden = !(p.total_externo > 0);
   $('total-nota').textContent = `Inclui ${fmt(p.total_externo)} contadas fora do site.`;
 
-  // quantidade montada: no máximo +50, e não dá para tirar mais do que a pessoa tem
-  const minimo = -Math.min(LIMITE, Math.max(meu, 0));
+  // quantidade montada: no máximo +50; não dá para tirar mais do que a pessoa tem, nem tirar dos outros
+  const para = estado.para;
+  const minimo = para ? 0 : -Math.min(LIMITE, Math.max(meu, 0));
   estado.qtd = Math.max(minimo, Math.min(LIMITE, estado.qtd));
   const q = estado.qtd;
 
@@ -379,10 +409,15 @@ function render() {
   $('qtd').textContent = comSinal(q);
   $('qtd').classList.toggle('zero', q === 0);
   $('qtd-rotulo').textContent = q > 0 ? 'para somar' : q < 0 ? 'para tirar' : 'use + e −';
-  $('meu-linha').textContent = `Você tem ${fmt(meu)} ${plural(meu, 'cerveja', 'cervejas')} em ${p.ano}` + (q ? ` → vai ficar com ${fmt(meu + q)}` : '');
+  $('para-nome').textContent = para ? nomeCurto(para) : 'você';
+  $('para-av').hidden = !para;
+  $('btn-para').textContent = para ? 'Trocar' : 'Outra pessoa';
+  $('btn-para').setAttribute('aria-label', para ? 'Trocar a pessoa' : 'Adicionar cervejas para outra pessoa');
+  $('btn-para').disabled = estado.enviando;
+  $('meu-linha').textContent = para ? `Vai contar para ${nomeCurto(para)}, não para você.` : `Você tem ${fmt(meu)} ${plural(meu, 'cerveja', 'cervejas')} em ${p.ano}` + (q ? ` → vai ficar com ${fmt(meu + q)}` : '');
   $('btn-mais').disabled = estado.enviando || q >= LIMITE;
   $('btn-menos').disabled = estado.enviando || q <= minimo;
-  $('btn-menos').title = q <= minimo && meu <= 0 ? `Você não tem cerveja em ${p.ano} para tirar` : '';
+  $('btn-menos').title = para ? 'Para outra pessoa só dá para somar' : q <= minimo && meu <= 0 ? `Você não tem cerveja em ${p.ano} para tirar` : '';
   $('btn-confirmar').disabled = estado.enviando || q === 0;
   $('btn-confirmar').textContent = estado.enviando ? 'Enviando…' : q ? `Confirmar ${comSinal(q)}` : 'Confirmar';
   $('btn-zerar').classList.toggle('oculto', q === 0 || estado.enviando);
@@ -519,7 +554,50 @@ async function buscarPorAno() {
 // troca o ano da tela (canecas e "Ver ano atual"); descarta a quantidade montada
 function verAno(ano) {
   estado.qtd = 0;
+  escolherPessoa(null);
   return carregar(ano).catch((e) => { console.error(e); GGC.avisar('Não deu para carregar esse ano.', { erro: true }); });
+}
+
+/* ---------------- cerveja para outra pessoa ---------------- */
+// membro = null volta para a própria pessoa
+function escolherPessoa(membro) {
+  estado.para = membro;
+  if (membro) GGC.preencherAvatar($('para-av'), membro, nomeCurto(membro)[0]);
+  render();
+}
+
+async function abrirPessoas() {
+  $('btn-para').disabled = true;
+  try {
+    const { data, error } = await sb.rpc('cervejas_membros');
+    if (error) throw error;
+    const ul = $('pessoas');
+    ul.textContent = '';
+    // "Você" primeiro, para voltar; os outros em ordem alfabética (já vem do banco)
+    for (const m of [...data].sort((a, b) => b.eu - a.eu)) {
+      const nome = nomeCurto(m);
+      const li = document.createElement('li');
+      li.innerHTML = '<button type="button" class="pessoa"><span class="av" aria-hidden="true"></span><span class="nome"></span></button>';
+      const b = li.firstChild;
+      b.setAttribute('aria-pressed', String(m.eu ? !estado.para : !!estado.para && estado.para.conta_id === m.conta_id));
+      GGC.preencherAvatar(b.querySelector('.av'), m, nome[0]);
+      b.querySelector('.nome').textContent = m.eu ? 'Você' : nome;
+      if (!m.eu && m.nome !== nome) {
+        const s = document.createElement('small');
+        s.textContent = ` ${m.nome}`;
+        b.querySelector('.nome').appendChild(s);
+      }
+      b.addEventListener('click', () => { $('popup-pessoas').close(); escolherPessoa(m.eu ? null : m); });
+      ul.appendChild(li);
+    }
+    $('popup-pessoas').showModal();
+    ul.scrollTop = 0;
+  } catch (e) {
+    console.error(e);
+    GGC.avisar('Não deu para abrir a lista. Confira a internet e tente de novo.', { erro: true });
+  } finally {
+    $('btn-para').disabled = false;
+  }
 }
 
 /* ---------------- entrar e sair do ranking ---------------- */
@@ -542,17 +620,21 @@ async function participar(participa) {
 // Confirmar: manda a quantidade montada (uma linha no log). Se der erro, a quantidade fica para tentar de novo.
 async function enviar() {
   const qtd = estado.qtd;
+  const para = estado.para;
   if (!qtd || estado.enviando) return;
   estado.enviando = true;
   render();
   try {
-    const { data, error } = await sb.rpc('registrar_cerveja', { p_delta: qtd });
+    const { data, error } = para
+      ? await sb.rpc('cervejas_adicionar_para', { p_conta: para.conta_id, p_quantidade: qtd })
+      : await sb.rpc('registrar_cerveja', { p_delta: qtd });
     if (error) throw error;
     estado.painel = data;
     estado.qtd = 0;
+    estado.para = null;   // a próxima volta a ser da própria pessoa
     pulsar();
     GGC.avisar(qtd > 0
-      ? `Registrado: ${comSinal(qtd)} ${plural(qtd, 'cerveja', 'cervejas')}.`
+      ? `Registrado: ${comSinal(qtd)} ${plural(qtd, 'cerveja', 'cervejas')}${para ? ` para ${nomeCurto(para)}` : ''}.`
       : `Tirado: ${fmt(-qtd)} ${plural(qtd, 'cerveja', 'cervejas')}.`);
   } catch (e) {
     console.error(e);
@@ -585,6 +667,7 @@ $('popup-menos').addEventListener('close', () => {
   if ($('popup-menos').returnValue === 'confirmar') enviar();
 });
 
+$('btn-para').addEventListener('click', abrirPessoas);
 $('btn-sair-ranking').addEventListener('click', () => participar(false));
 $('btn-entrar-ranking').addEventListener('click', () => participar(true));
 
