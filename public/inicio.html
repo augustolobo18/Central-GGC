@@ -212,6 +212,14 @@ const ESTADOS = {
     dica: 'Os anos anteriores também ficam lá, no seletor de ano.',
     infos: false,
   },
+  // não veio nada do banco: não dá para dizer se a votação está aberta ou não
+  erro: {
+    selo: '',
+    mensagem: '',
+    rotulo: 'Não deu para carregar',
+    dica: 'Confira a internet e recarregue a página.',
+    infos: false,
+  },
 };
 
 const estado = { status: 'fechada', votou: false, ano: null, boasVindas: false };
@@ -263,7 +271,7 @@ async function atualizarEstado() {
     await atualizarEstado();
   } catch (err) {
     console.error(err);
-    $('dica').textContent = 'Não deu para carregar. Recarregue a página.';
+    estado.status = 'erro';
   }
   render();
   api.observar(async () => {
