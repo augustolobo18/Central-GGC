@@ -64,6 +64,7 @@
   /* ---------- Urna ---------- */
   --urna:#D8D3C6; --tela:#EEF0E8; --moldura:#2B2D29; --tecla:#121311; --painel:#2A2B28;
   --corrige:#E8762C; --confirma:#35A55A; --urna-texto:#3A3D35;
+  --urna-check:#2E8A4C; --urna-btn:#121311; --urna-btn-texto:#fff;
 
 }
 
@@ -114,5 +115,6 @@ html[data-tema="escuro"]{
 
   /* Urna: corpo escuro, tela continua clara (só menos brilhante) */
   --urna:#3A3832; --tela:#D3D6CB; --moldura:#1A1B18; --urna-texto:#C9C4B6;
+  --urna-check:#6FD995; --urna-btn:#E7EAE2; --urna-btn-texto:#111310;
 
 }

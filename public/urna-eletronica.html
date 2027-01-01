@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
-<link rel="stylesheet" href="css/tema.css?v=4">
+<link rel="stylesheet" href="css/tema.css?v=5">
 <script src="js/tema.js?v=2"></script>
 <title>Urna — GGC Awards</title>
 <link rel="stylesheet" href="css/fontes.css?v=1">
@@ -190,7 +190,7 @@
   .bloqueio .acoes-bloqueio{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
   .bloqueio .btn-b{min-height:48px;padding:0 22px;border-radius:12px;font:700 15px Inter,sans-serif;cursor:pointer;
     display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-  .bloqueio .btn-b.forte{background:var(--tecla);color:#fff;border:0}
+  .bloqueio .btn-b.forte{background:var(--urna-btn);color:var(--urna-btn-texto);border:0}
   .bloqueio .btn-b.leve{background:transparent;color:var(--muted);border:1.5px solid var(--passo-borda)}
   .bloqueio .btn-b:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
   .bloqueio[hidden],.colunas[hidden],.topo p[hidden]{display:none}
@@ -500,8 +500,8 @@ function voltarAoInicio() {
 }
 
 /* Tela de urna fora do ar: mesma para todos; admin/dev ganham "Voltar ao menu". */
-const ICONE_CADEADO = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15180F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
-const ICONE_CHECK = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2E8A4C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const ICONE_CADEADO = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" style="stroke:var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+const ICONE_CHECK = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" style="stroke:var(--urna-check)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const BLOQUEIOS = {
   fechada:   { icone: ICONE_CADEADO, titulo: 'A votação ainda não abriu', texto: 'A urna libera assim que a votação for aberta. Esta tela atualiza sozinha.' },
   encerrada: { icone: ICONE_CADEADO, titulo: 'A votação foi encerrada',   texto: 'A urna está fechada. Agora é esperar o resultado.' },

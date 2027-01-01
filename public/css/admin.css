@@ -54,7 +54,7 @@ a.btn{text-decoration:none}
 .grupo{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600}
 .opcional{font-weight:400;color:var(--muted)}
 .ajuda{font-size:13px;font-weight:400;color:var(--muted)}
-.ajuda.erro{color:var(--perigo);font-weight:500}
+.ajuda.erro{color:var(--perigo-texto);font-weight:500}
 .numero-linha{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .caixas{position:relative;display:inline-flex;gap:6px}
 .caixa{width:48px;height:60px;border:2px solid var(--borda);display:inline-flex;align-items:center;justify-content:center;font:700 36px Arial,sans-serif;background:var(--caixa)}
