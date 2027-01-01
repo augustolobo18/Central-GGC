@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-24; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-25; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -371,6 +371,21 @@ begin
     assert (v_p->'ranking'->1->>'eu')::boolean and not (v_p->'ranking'->0->>'eu')::boolean, 'eu deveria marcar só o B';
     assert v_p->'anos' @> to_jsonb(v_ano), 'ano atual deveria estar na lista de anos';
 
+    -- sair do ranking (25): B marca participa = false, mas a contagem e o ranking do banco ficam iguais
+    assert (v_p->>'participo')::boolean and not jsonb_path_exists(v_p, '$.ranking[*] ? (@.participa == false)'), 'todo mundo deveria começar no ranking';
+    perform public.cervejas_participar(false);
+    perform public.cervejas_participar(false);   -- repetir não dá erro
+    v_p := public.cervejas_painel(v_ano);
+    assert not (v_p->>'participo')::boolean, 'B deveria estar fora do ranking';
+    assert (v_p->>'meu_total')::int = 1 and (v_p->>'total')::int = 3 and jsonb_array_length(v_p->'ranking') = 2,
+      format('sair do ranking não deveria mudar a contagem: %s', v_p);
+    assert (v_p->'ranking'->0->>'participa')::boolean and not (v_p->'ranking'->1->>'participa')::boolean, 'só B deveria estar fora';
+    v_ok := false;
+    begin delete from public.cervejas_fora_ranking; exception when others then v_ok := true; end;
+    assert v_ok, 'authenticated mexeu direto em cervejas_fora_ranking';
+    perform public.cervejas_participar(true);
+    assert (public.cervejas_painel(v_ano)->>'participo')::boolean, 'B deveria ter voltado ao ranking';
+
     -- ano que começou fora do site: soma o total de fora e esconde o ranking
     reset role;
     perform set_config('request.jwt.claims', '', true);
@@ -417,6 +432,8 @@ begin
   assert not has_function_privilege('anon', 'public.registrar_cerveja(int)', 'execute'), 'anon executa registrar_cerveja';
   assert not has_function_privilege('anon', 'public.cervejas_painel(int)', 'execute'), 'anon executa cervejas_painel';
   assert not has_function_privilege('anon', 'public.cervejas_por_ano()', 'execute'), 'anon executa cervejas_por_ano';
+  assert not has_function_privilege('anon', 'public.cervejas_participar(boolean)', 'execute'), 'anon executa cervejas_participar';
+  assert not has_table_privilege('anon', 'public.cervejas_fora_ranking', 'select'), 'anon le cervejas_fora_ranking';
   assert not has_function_privilege('authenticated', 'public.ano_brasilia()', 'execute'), 'authenticated executa ano_brasilia';
   assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';
 end $$;
