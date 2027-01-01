@@ -1,4 +1,4 @@
-/* Botão e popup "Registrar pelo iPhone/Android" (js/atalho.js). Carregar depois do contador.css, de onde vêm o .popup e os botões. */
+/* Botão e popup "Registrar pelo iPhone" (js/atalho.js). Carregar depois do contador.css, de onde vêm o .popup e os botões. */
 .btn-atalho{justify-self:center}
 /* o título e o Fechar ficam parados, só o meio rola */
 .popup-atalho{width:min(calc(100% - 32px),460px)}

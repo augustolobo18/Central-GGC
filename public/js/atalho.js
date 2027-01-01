@@ -1,18 +1,16 @@
-/* Registrar cerveja por um atalho na tela inicial do celular, sem abrir o site: o botão embaixo do ranking e o
-   popup com a chave e as instruções. Só o Cervejômetro usa. O visual fica em css/atalho.css.
+/* Registrar cerveja pelo app Atalhos do iPhone, sem abrir o site: o botão embaixo do ranking e o popup com a
+   chave e o passo a passo. Só o Cervejômetro usa. O visual fica em css/atalho.css.
 
      const atalho = GGC.atalho();   // depois do GGC.contador(): monta o botão no fim do card e o popup
      atalho.mostrar();              // quando o painel chega: antes disso o botão desceria com o ranking
 
-   - Cada aparelho vê só o seu: iPhone (app Atalhos), Android (app HTTP Shortcuts) ou nada (computador e o resto).
+   - Só aparece no iPhone: nos outros aparelhos o botão nem entra na página.
    - O atalho chama cerveja_pelo_atalho() direto no Supabase, com a chave da pessoa. A chave só soma uma
-     cerveja por vez para o dono dela; não lê nem muda mais nada. É a mesma nos dois sistemas.
+     cerveja por vez para o dono dela; não lê nem muda mais nada.
    - O banco guarda só o hash: a chave aparece inteira uma vez, logo depois de gerada.
    - Com chave ativa, gerar outra e desativar pedem um segundo toque, porque param o atalho que já existe.
-   - iPhone: com LINK_ATALHO (link do iCloud de um atalho pronto, que pergunta a chave ao instalar), o popup
-     mostra o botão de instalar no lugar do passo a passo.
-   - Android: atalho-android.json é o atalho pronto, igual para todo mundo; o app importa pelo link e pede a
-     chave no primeiro toque. O endereço e a apikey ficam repetidos lá: mudou o config.js, mude os dois.
+   - LINK_ATALHO: link do iCloud de um atalho pronto, que pergunta a chave ao instalar. Com ele preenchido,
+     o popup mostra o botão de instalar no lugar do passo a passo.
    - Carregar antes: config.js, supabase.js, util.js, auth.js e aviso.js. */
 (function () {
   const LINK_ATALHO = '';
@@ -20,7 +18,7 @@
   const { SUPABASE_URL, SUPABASE_ANON_KEY } = window.GGC_CONFIG;
   const copiavel = (rotulo, valor) => `<span class="atalho-copiar"><code>${GGC.esc(valor)}</code><button type="button" class="btn btn-sec" data-copiar="${GGC.esc(valor)}" aria-label="Copiar ${rotulo}">Copiar</button></span>`;
 
-  const PASSOS_IPHONE = `
+  const PASSOS = `
     <h3>Como montar o atalho</h3>
     <ol>
       <li>No app <b>Atalhos</b>, toque em <b>+</b> e adicione a ação <b>Obter Conteúdo do URL</b>. No URL, cole:
@@ -32,35 +30,13 @@
       <li>Adicione <b>Obter Valor do Dicionário</b> e peça a chave <b>mensagem</b>.</li>
       <li>Adicione <b>Mostrar Notificação</b> com esse valor. Depois é só pôr o atalho na Tela de Início.</li>
     </ol>`;
-  const INSTALAR_IPHONE = `
+  const INSTALAR = `
     <p>Gere e copie a sua chave, toque em instalar e cole a chave quando o app Atalhos pedir.</p>
     <a class="btn btn-pri atalho-link" href="${GGC.esc(LINK_ATALHO)}" target="_blank" rel="noopener">Instalar atalho</a>`;
 
-  // intent: abre o app já na importação; sem o app instalado, o navegador vai para a Play Store
-  const APP_ANDROID = 'ch.rmy.android.http_shortcuts';
-  const LOJA = `https://play.google.com/store/apps/details?id=${APP_ANDROID}`;
-  const IMPORTAR = `intent://import?url=${encodeURIComponent(new URL('atalho-android.json', location.href))}#Intent;scheme=http-shortcuts;package=${APP_ANDROID};S.browser_fallback_url=${encodeURIComponent(LOJA)};end`;
-  const PASSOS_ANDROID = `
-    <h3>Como pôr o atalho no celular</h3>
-    <ol>
-      <li>Gere e copie a sua chave aqui em cima.</li>
-      <li>Instale o <b>HTTP Shortcuts</b>, app gratuito que cria o atalho.
-        <a class="btn btn-sec atalho-link" href="${GGC.esc(LOJA)}" target="_blank" rel="noopener">Instalar o app</a></li>
-      <li>Traga o atalho <b>Cerveja</b> para o app e confirme a importação.
-        <a class="btn btn-sec atalho-link" href="${GGC.esc(IMPORTAR)}">Adicionar o atalho</a></li>
-      <li>No app, segure o dedo em <b>Cerveja</b> e escolha <b>Adicionar na tela inicial</b>.</li>
-      <li>No primeiro toque, cole a sua chave. O atalho guarda para os próximos.</li>
-    </ol>`;
-
-  // aparelho de quem está vendo; null = sem atalho, e o botão nem entra na página
-  const ua = navigator.userAgent;
-  const aparelho = /Android/.test(ua) ? { nome: 'Android', instrucoes: PASSOS_ANDROID }
-    : /iPhone/.test(ua) ? { nome: 'iPhone', instrucoes: LINK_ATALHO ? INSTALAR_IPHONE : PASSOS_IPHONE }
-    : null;
-
-  const html = ({ nome, instrucoes }) => `
+  const HTML = `
 <dialog class="popup popup-atalho" id="popup-atalho" aria-labelledby="atalho-titulo">
-  <h2 id="atalho-titulo">Registrar pelo ${nome}</h2>
+  <h2 id="atalho-titulo">Registrar pelo iPhone</h2>
   <div class="atalho-rola">
     <p>Um toque no atalho registra 1 cerveja para você, sem abrir o site.</p>
     <div class="atalho-chave">
@@ -71,16 +47,16 @@
         <button type="button" class="btn btn-pri" id="atalho-gerar">Gerar chave</button>
       </div>
     </div>
-    ${instrucoes}
+    ${LINK_ATALHO ? INSTALAR : PASSOS}
   </div>
   <form method="dialog" class="popup-acoes"><button class="btn btn-sec">Fechar</button></form>
 </dialog>`;
 
   function atalho() {
-    if (!aparelho) return { mostrar() {} };
+    if (!/iPhone/.test(navigator.userAgent)) return { mostrar() {} };
     document.querySelector('.vidro').insertAdjacentHTML('beforeend',
-      `<button type="button" class="btn-vidro btn-atalho espera" id="btn-atalho" aria-haspopup="dialog">Registrar pelo ${aparelho.nome}</button>`);
-    document.body.insertAdjacentHTML('beforeend', html(aparelho));
+      '<button type="button" class="btn-vidro btn-atalho espera" id="btn-atalho" aria-haspopup="dialog">Registrar pelo iPhone</button>');
+    document.body.insertAdjacentHTML('beforeend', HTML);
     const $ = (id) => document.getElementById(id);
     const popup = $('popup-atalho');
 
