@@ -44,8 +44,8 @@
   .cabeca{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .marca{display:flex;align-items:center;gap:8px}
   .marca svg{width:34px;height:34px;flex-shrink:0}
-  .titulo{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:42px;line-height:1;color:var(--amarelo);
-    -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
+  /* título menor que o das outras telas: contorno e sombra mais finos */
+  .titulo{margin:0;font-size:42px;line-height:1;letter-spacing:0;-webkit-text-stroke-width:2px;text-shadow:0 3px 0 var(--marinho)}
   .seletor{position:relative;display:inline-flex;align-items:center}
   .seletor select{-webkit-appearance:none;appearance:none;height:44px;padding:0 38px 0 16px;border:0;border-radius:999px;background:var(--m-sup);
     color:var(--m-sup-texto);font:900 15px Nunito,system-ui,sans-serif;cursor:pointer}
@@ -104,9 +104,7 @@
   .btn{min-height:48px;padding:0 20px;border-radius:14px;font:900 16px Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
   .btn-sec{border:2px solid var(--marinho);background:var(--m-sup);color:var(--m-sup-texto)}
   .btn-sec:hover{background:var(--m-sup-hover)}
-  .btn-pri{border:3px solid var(--marinho);background:var(--amarelo);color:var(--marinho);box-shadow:0 3px 0 var(--marinho);
-    font-family:'Lilita One',Nunito,sans-serif;font-size:19px;font-weight:400}
-  .btn-pri:hover:not(:disabled){filter:brightness(1.05)}
+  .btn-pri{box-shadow:0 3px 0 var(--marinho);font-family:'Lilita One',Nunito,sans-serif;font-size:19px;font-weight:400}
   .btn-pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--marinho)}
   .btn:disabled{opacity:.55;cursor:not-allowed}
   .cartao .btn:focus-visible,.item .btn:focus-visible{outline:3px solid var(--m-acento);outline-offset:3px}
@@ -202,7 +200,7 @@
   <div class="cabeca">
     <div class="marca">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7l4 2.9-1.5 4.6h-5L8 9.9z" fill="#0B2A4A"/><path d="M12 2v5M16 9.9l4.6-1.6M14.5 14.5l2.9 4M9.5 14.5l-2.9 4M8 9.9L3.4 8.3" fill="none"/></svg>
-      <h1 class="titulo">Bolão</h1>
+      <h1 class="titulo titulo-marca">Bolão</h1>
     </div>
     <label class="seletor">
       <span class="sr">Ano</span>
@@ -237,13 +235,13 @@
       <p class="cartao-desc" id="c-desc" hidden></p>
       <p class="palpite-grande" id="c-palpite" aria-live="polite"></p>
       <span class="cartao-pilula" id="c-pilula" hidden></span>
-      <button type="button" class="btn btn-pri" id="c-editar" style="margin-top:10px"></button>
+      <button type="button" class="btn btn-pri btn-amarelo" id="c-editar" style="margin-top:10px"></button>
       <form class="edita" id="c-form" hidden>
         <label class="sr" for="c-campo">Seu palpite de campeão</label>
         <input class="campo" id="c-campo" type="text" maxlength="40" autocomplete="off" placeholder="Quem vai ser campeão?">
         <div class="edita-linha">
           <button type="button" class="btn btn-sec" id="c-cancelar">Cancelar</button>
-          <button type="submit" class="btn btn-pri" id="c-salvar">Salvar</button>
+          <button type="submit" class="btn btn-pri btn-amarelo" id="c-salvar">Salvar</button>
         </div>
       </form>
     </div>
@@ -271,7 +269,7 @@
     <p class="vazio" id="vazio-meus" hidden></p>
     <p class="nota" id="nota-meus" hidden>Os outros palpites ficam em segredo até o apito final, em fevereiro.</p>
     <div class="barra-salvar" id="barra-salvar" hidden>
-      <button type="button" class="btn btn-pri" id="btn-salvar-meus"></button>
+      <button type="button" class="btn btn-pri btn-amarelo" id="btn-salvar-meus"></button>
       <button type="button" class="desfazer" id="btn-desfazer">Desfazer mudanças</button>
     </div>
   </section>
