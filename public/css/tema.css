@@ -1,6 +1,6 @@
 /* Cores da Central GGC, num lugar só: o tema claro (padrão) e o escuro.
      <link rel="stylesheet" href="css/tema.css?v=4">   (no <head>, antes do <style> da página)
-     <script src="js/tema.js?v=1"></script>             (logo depois: aplica o tema escolhido antes de pintar)
+     <script src="js/tema.js?v=2"></script>             (logo depois: aplica o tema escolhido antes de pintar)
 
    As páginas não escrevem cor fixa para nada que muda no escuro: usam estas variáveis.
    O claro é exatamente o visual de sempre. O escuro só troca os valores, em html[data-tema="escuro"].

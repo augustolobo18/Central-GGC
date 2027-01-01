@@ -1,11 +1,10 @@
 /* Tema claro ou escuro. Carregar no <head>, logo depois de css/tema.css, para aplicar antes de pintar:
-     <script src="js/tema.js?v=1"></script>
+     <script src="js/tema.js?v=2"></script>
 
    A escolha fica no aparelho (localStorage 'ggc-tema'): 'claro' (padrão), 'escuro' ou 'sistema' (igual ao celular).
    O tema aplicado vai em <html data-tema="claro|escuro">; as cores estão em css/tema.css.
 
    GGC.tema.escolha()        -> 'claro' | 'escuro' | 'sistema'
-   GGC.tema.atual()          -> 'claro' | 'escuro' (o que está na tela)
    GGC.tema.escolher(valor)  -> grava e aplica na hora */
 (function () {
   const CHAVE = 'ggc-tema';
@@ -40,6 +39,5 @@
   // outra aba trocou o tema
   window.addEventListener('storage', (e) => { if (e.key === CHAVE) aplicar(); });
 
-  const atual = () => document.documentElement.dataset.tema;
-  window.GGC = Object.assign(window.GGC || {}, { tema: { escolha, atual, escolher } });
+  window.GGC = Object.assign(window.GGC || {}, { tema: { escolha, escolher } });
 })();
