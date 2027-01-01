@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-25; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-26; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -312,6 +312,8 @@ declare
   v_ano int  := public.ano_brasilia();
   v_p   jsonb;
   v_ok  boolean;
+  v_a_conta uuid;
+  v_n   int;
 begin
   begin
     insert into public.contas (email, nome, apelido, role) values
@@ -386,6 +388,21 @@ begin
     perform public.cervejas_participar(true);
     assert (public.cervejas_painel(v_ano)->>'participo')::boolean, 'B deveria ter voltado ao ranking';
 
+    -- cerveja para outra pessoa (26): B põe 2 para A, no nome de A, e só dá para somar
+    v_a_conta := (select (m->>'conta_id')::uuid from jsonb_array_elements(public.cervejas_membros()) m where m->>'nome' = 'Teste A');
+    v_p := public.cervejas_adicionar_para(v_a_conta, 2);
+    assert (v_p->>'meu_total')::int = 1 and (v_p->>'total')::int = 5, format('as 2 deveriam ir para A: %s', v_p);
+    assert (v_p->'ranking'->0->>'total')::int = 4, 'A deveria ter 4';
+    assert (select nome from public.cervejas_log where ano = v_ano order by id desc limit 1) = 'Teste A', 'log deveria estar no nome do A';
+    foreach v_n in array array[-1, 0, 51] loop
+      v_ok := false;
+      begin perform public.cervejas_adicionar_para(v_a_conta, v_n); exception when others then v_ok := true; end;
+      assert v_ok, format('cervejas_adicionar_para aceitou %s', v_n);
+    end loop;
+    v_ok := false;
+    begin perform public.cervejas_adicionar_para(gen_random_uuid(), 1); exception when others then v_ok := true; end;
+    assert v_ok, 'cervejas_adicionar_para aceitou conta que não existe';
+
     -- ano que começou fora do site: soma o total de fora e esconde o ranking
     reset role;
     perform set_config('request.jwt.claims', '', true);
@@ -395,13 +412,13 @@ begin
     perform set_config('request.jwt.claim.sub', v_b::text, true);
     set local role authenticated;
     v_p := public.cervejas_painel(v_ano);
-    assert (v_p->>'total')::int = 103, format('total deveria somar o de fora (103): %s', v_p);
+    assert (v_p->>'total')::int = 105, format('total deveria somar o de fora (105): %s', v_p);
     assert not (v_p->>'tem_ranking')::boolean and jsonb_array_length(v_p->'ranking') = 0, 'ano de fora nao deveria ter ranking';
 
     -- canecas "Ano a ano" (24): um item por ano, em ordem, com o mesmo total do painel
     v_p := public.cervejas_por_ano();
-    assert (select e->>'total' from jsonb_array_elements(v_p) e where (e->>'ano')::int = v_ano) = '103',
-      format('cervejas_por_ano: o ano atual deveria somar o de fora (103): %s', v_p);
+    assert (select e->>'total' from jsonb_array_elements(v_p) e where (e->>'ano')::int = v_ano) = '105',
+      format('cervejas_por_ano: o ano atual deveria somar o de fora (105): %s', v_p);
     assert not exists (select 1 from jsonb_array_elements(v_p) e
                         where e->'total' is distinct from public.cervejas_painel((e->>'ano')::int)->'total'),
       format('cervejas_por_ano: total diferente do cervejas_painel: %s', v_p);
@@ -433,6 +450,8 @@ begin
   assert not has_function_privilege('anon', 'public.cervejas_painel(int)', 'execute'), 'anon executa cervejas_painel';
   assert not has_function_privilege('anon', 'public.cervejas_por_ano()', 'execute'), 'anon executa cervejas_por_ano';
   assert not has_function_privilege('anon', 'public.cervejas_participar(boolean)', 'execute'), 'anon executa cervejas_participar';
+  assert not has_function_privilege('anon', 'public.cervejas_membros()', 'execute'), 'anon executa cervejas_membros';
+  assert not has_function_privilege('anon', 'public.cervejas_adicionar_para(uuid, int)', 'execute'), 'anon executa cervejas_adicionar_para';
   assert not has_table_privilege('anon', 'public.cervejas_fora_ranking', 'select'), 'anon le cervejas_fora_ranking';
   assert not has_function_privilege('authenticated', 'public.ano_brasilia()', 'execute'), 'authenticated executa ano_brasilia';
   assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';

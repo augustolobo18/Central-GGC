@@ -50,6 +50,54 @@ alter publication supabase_realtime add table public.cervejas_fora_ranking;
 
 -- =============================== funções ================================
 
+CREATE OR REPLACE FUNCTION public.cervejas_adicionar_para(p_conta uuid, p_quantidade integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_nome text;
+  v_ano  int := public.ano_brasilia();
+begin
+  if public.minha_conta() is null then
+    raise exception 'Sem conta no GGC' using errcode = '42501';
+  end if;
+  if p_quantidade is null or p_quantidade not between 1 and 50 then
+    raise exception 'Para outra pessoa, a quantidade precisa ser de 1 a 50.';
+  end if;
+  select c.nome into v_nome from public.contas c where c.id = p_conta;
+  if not found then
+    raise exception 'Essa pessoa não está mais no GGC.';
+  end if;
+
+  insert into public.cervejas_log (conta_id, nome, ano, delta) values (p_conta, v_nome, v_ano, p_quantidade);
+  return public.cervejas_painel(v_ano);
+end;
+$function$;
+grant execute on function public.cervejas_adicionar_para(p_conta uuid, p_quantidade integer) to authenticated;
+
+CREATE OR REPLACE FUNCTION public.cervejas_membros()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_conta uuid := public.minha_conta();
+begin
+  if v_conta is null then
+    raise exception 'Sem conta no GGC' using errcode = '42501';
+  end if;
+  return (
+    select jsonb_agg(jsonb_build_object(
+             'conta_id', c.id, 'nome', c.nome, 'apelido', c.apelido, 'foto_url', c.foto_url, 'eu', c.id = v_conta)
+             order by lower(coalesce(c.apelido, c.nome)))
+      from public.contas c);
+end;
+$function$;
+grant execute on function public.cervejas_membros() to authenticated;
+
 CREATE OR REPLACE FUNCTION public.cervejas_painel(p_ano integer DEFAULT NULL::integer)
  RETURNS jsonb
  LANGUAGE plpgsql
