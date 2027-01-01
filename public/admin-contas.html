@@ -677,7 +677,9 @@ function validar(f) {
 
 async function salvar() {
   const f = estado.form;
-  if (!f || estado.ocupado || f.reduzindo || !validar(f)) return;
+  if (!f || estado.ocupado) return;
+  if (f.reduzindo) { GGC.avisar('A foto ainda está sendo preparada. Salve de novo em instantes.'); return; }
+  if (!validar(f)) return;
   estado.ocupado = true;
   $('btn-salvar').disabled = true;
   let enviada = null;
