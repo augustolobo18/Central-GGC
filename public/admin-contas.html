@@ -29,7 +29,6 @@
   .busca-box{flex:1 1 280px;max-width:420px;position:relative;display:flex}
   .campo{width:100%;padding:0 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:15px;color:var(--ink);background:var(--campo)}
   .busca-box .campo{height:44px;padding-left:40px}
-  textarea.campo{padding:12px 14px;line-height:1.5;resize:vertical}
 
   /* segmentado (filtros, papéis) */
   .segmentos{display:inline-flex;flex-wrap:wrap;padding:4px;border-radius:12px;background:var(--line2);gap:4px}
@@ -48,7 +47,6 @@
   .pessoa-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
   .pessoa-nome{display:flex;align-items:center;gap:8px;min-width:0}
   .pessoa-nome b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pessoa-nome b.sem{color:var(--muted)}
   .voce{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:var(--line2);font-size:12px;font-weight:700;color:var(--muted2)}
   .email{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .status{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--sel);color:var(--sel-texto)}
@@ -60,12 +58,6 @@
   /* modais */
   .modal.pequeno{max-width:440px;padding:24px;gap:16px}
   .previa-titulo{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid}
-  .chip small{font-size:12px;font-weight:700}
-  .chip.novo{background:var(--sel);color:var(--sel-texto);border-color:var(--sel-borda-suave)}
-  .chip.existe,.chip.repetido{background:var(--line2);color:var(--muted);border-color:var(--borda-suave)}
-  .chip.invalido{background:var(--perigo-fundo);color:var(--erro);border-color:var(--perigo-borda-suave)}
 
   /* aviso */
 
@@ -83,7 +75,6 @@
   .avatar-previa{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;object-fit:cover}
   .nome-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   #grupo-papel[hidden]{display:none}
-  #bloco-foto-ajuda{margin:0}
 
   /* modal de participante: formulário à esquerda, prévia da urna à direita */
   .modal.largo{max-width:1040px}
