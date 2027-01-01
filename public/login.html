@@ -16,7 +16,7 @@
 <script src="js/fundo.js?v=3"></script>
 <script src="js/config.js?v=1"></script>
 <script src="js/supabase.js?v=2"></script>
-<script src="js/auth.js?v=8"></script>
+<script src="js/auth.js?v=9"></script>
 <style>
   #texto-intro{min-height:2.9em}   /* cabe o texto de criar conta: trocar de modo não empurra os campos */
   .rotulo[hidden]{display:none}
@@ -117,7 +117,7 @@ $('alternar').addEventListener('click', (e) => {
 $('esqueci').addEventListener('click', async (e) => {
   e.preventDefault();
   const email = $('email').value.trim().toLowerCase();
-  if (!emailValido(email)) { mostrarErro('Digite seu e-mail acima para receber o link.'); $('email').focus(); return; }
+  if (!emailValido(email)) { mostrarErro('Digite seu e-mail acima para receber o link.'); $('email').focus({ preventScroll: true }); return; }
   mostrarErro('');
   try {
     const redirectTo = new URL('nova-senha.html', location.href).href;
@@ -158,11 +158,11 @@ $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('email').value.trim().toLowerCase();
   const senha = $('senha').value;
-  if (!emailValido(email)) { mostrarErro('Digite um e-mail válido.'); $('email').focus(); return; }
-  if (!senha) { mostrarErro('Faltou a senha.'); $('senha').focus(); return; }
+  if (!emailValido(email)) { mostrarErro('Digite um e-mail válido.'); $('email').focus({ preventScroll: true }); return; }
+  if (!senha) { mostrarErro('Faltou a senha.'); $('senha').focus({ preventScroll: true }); return; }
   if (modo === 'criar') {
-    if (senha.length < SENHA_MIN) { mostrarErro(`A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`); $('senha').focus(); return; }
-    if (senha !== $('confirmar').value) { mostrarErro('As senhas não são iguais.'); $('confirmar').focus(); return; }
+    if (senha.length < SENHA_MIN) { mostrarErro(`A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`); $('senha').focus({ preventScroll: true }); return; }
+    if (senha !== $('confirmar').value) { mostrarErro('As senhas não são iguais.'); $('confirmar').focus({ preventScroll: true }); return; }
   }
 
   mostrarErro('');

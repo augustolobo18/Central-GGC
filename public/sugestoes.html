@@ -17,7 +17,7 @@
 <script src="js/supabase.js?v=2"></script>
 <script src="js/util.js?v=2"></script>
 <script src="js/parado.js?v=1"></script>
-<script src="js/auth.js?v=8"></script>
+<script src="js/auth.js?v=9"></script>
 <script src="js/topo.js?v=4"></script>
 <style>
   :root{
@@ -155,8 +155,8 @@ function atualizarContador() {
 async function enviar() {
   if (estado.ocupado) return;
   const texto = normalizar($('campo').value);
-  if (!texto) { setErro('Escreva a sugestão antes de enviar.'); $('campo').focus(); return; }
-  if (texto.length > MAX) { setErro(`A sugestão pode ter até ${MAX} caracteres.`); $('campo').focus(); return; }
+  if (!texto) { setErro('Escreva a sugestão antes de enviar.'); $('campo').focus({ preventScroll: true }); return; }
+  if (texto.length > MAX) { setErro(`A sugestão pode ter até ${MAX} caracteres.`); $('campo').focus({ preventScroll: true }); return; }
 
   estado.ocupado = true;
   $('btn-enviar').disabled = true;

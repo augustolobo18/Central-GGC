@@ -211,7 +211,7 @@
       if (!pop) return;
       fundo.remove(); pop.remove(); fundo = pop = null;
       document.removeEventListener('keydown', teclaEsc);
-      gatilho.focus();
+      gatilho.focus({ preventScroll: true });
     }
     function teclaEsc(e) { if (e.key === 'Escape') fechar(); }
     function escolherVisao(paraVotante) {
@@ -270,7 +270,7 @@
       pop.style.top = top + 'px';
       document.addEventListener('keydown', teclaEsc);
       const foco = pop.querySelector('.ggc-tv-tema[aria-checked="true"], .ggc-tv-op[aria-checked="false"]');
-      if (foco) foco.focus();
+      if (foco) foco.focus({ preventScroll: true });
     }
     [gatilho, ...extras].forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); abrir(); }));
     gatilho.addEventListener('keydown', (e) => {

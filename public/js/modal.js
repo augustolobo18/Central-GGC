@@ -50,7 +50,7 @@
     } else {
       abertos.get(el).aoFechar = aoFechar;
     }
-    if (foco) foco.focus();
+    if (foco) foco.focus({ preventScroll: true });
   }
 
   function fechar(alvo, { foco = null } = {}) {
