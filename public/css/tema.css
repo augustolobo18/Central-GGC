@@ -59,7 +59,7 @@
   --st-rascunho-fundo:#FFF4D6; --st-rascunho-texto:#6E4A00; --st-rascunho-ponto:#C98A00; --st-aviso-borda:#E8C766;
   --st-publicada-fundo:#E3EEFB; --st-publicada-texto:#1F4E8C;
   --ed-aviso-texto:#5A3D00; --ed-ok-texto:#1E4D2E;
-  --erro:#A3201B;
+  --erro:#A3201B; --erro-suave:#FFB4AB;   /* suave: sobre as telas azuis, igual nos dois temas */
 
   /* ---------- Urna ---------- */
   --urna:#D8D3C6; --tela:#EEF0E8; --moldura:#2B2D29; --tecla:#121311; --painel:#2A2B28;
@@ -111,7 +111,7 @@ html[data-tema="escuro"]{
   --st-rascunho-fundo:#3A2E0E; --st-rascunho-texto:#F5C451; --st-rascunho-ponto:#F5C451; --st-aviso-borda:#6B5418;
   --st-publicada-fundo:#14284A; --st-publicada-texto:#9EC2FF;
   --ed-aviso-texto:#F5C451; --ed-ok-texto:#8BE0A8;
-  --erro:#FF8A80;
+  --erro:#FF8A80; --erro-suave:#FFB4AB;
 
   /* Urna: corpo escuro, tela continua clara (só menos brilhante) */
   --urna:#3A3832; --tela:#D3D6CB; --moldura:#1A1B18; --urna-texto:#C9C4B6;
