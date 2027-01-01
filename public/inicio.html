@@ -173,7 +173,6 @@ const api = {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'eleicao' }, () => aoMudar())
       .subscribe();
   },
-  async sair() { await GGC.sair(); },
 };
 
 const ESTADOS = {

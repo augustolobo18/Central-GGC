@@ -205,8 +205,6 @@ const $ = (id) => document.getElementById(id);
 const esc = GGC.esc;
 const limpar = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
-/* ---------------- aviso ---------------- */
-
 async function recarregar() {
   estado.competicoes = await api.listar();
 }

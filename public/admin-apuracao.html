@@ -403,10 +403,9 @@ function renderPrincipal(p) {
       <div class="principal-titulo">${trofeu}<h2 id="titulo-principal">${esc(p.titulo)}</h2></div>
       <span class="pilula-clara">${votosTexto(p.total)}</span>
     </div>`;
-  const rodape = '';
 
   if (!p.temVotos) {
-    $('principal').innerHTML = topo + `<p class="sem-votos-principal">Ainda não tem votos para o ${esc(p.titulo)}.</p>` + rodape;
+    $('principal').innerHTML = topo + `<p class="sem-votos-principal">Ainda não tem votos para o ${esc(p.titulo)}.</p>`;
     return;
   }
 
@@ -445,7 +444,7 @@ function renderPrincipal(p) {
         <span class="rotulo-claro">Ranking</span>
         <ol>${ranking}</ol>
       </div>
-    </div>` + rodape;
+    </div>`;
 }
 
 function cardCategoria(c) {

@@ -221,8 +221,6 @@ const $ = (id) => document.getElementById(id);
 const esc = GGC.esc;
 const aberta = () => estado.status === 'aberta';
 
-/* ---------------- aviso ---------------- */
-
 async function recarregar() {
   estado.categorias = await api.listar();
 }
