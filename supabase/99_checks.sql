@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-23; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-24; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -383,6 +383,18 @@ begin
     assert (v_p->>'total')::int = 103, format('total deveria somar o de fora (103): %s', v_p);
     assert not (v_p->>'tem_ranking')::boolean and jsonb_array_length(v_p->'ranking') = 0, 'ano de fora nao deveria ter ranking';
 
+    -- canecas "Ano a ano" (24): um item por ano, em ordem, com o mesmo total do painel
+    v_p := public.cervejas_por_ano();
+    assert (select e->>'total' from jsonb_array_elements(v_p) e where (e->>'ano')::int = v_ano) = '103',
+      format('cervejas_por_ano: o ano atual deveria somar o de fora (103): %s', v_p);
+    assert not exists (select 1 from jsonb_array_elements(v_p) e
+                        where e->'total' is distinct from public.cervejas_painel((e->>'ano')::int)->'total'),
+      format('cervejas_por_ano: total diferente do cervejas_painel: %s', v_p);
+    assert (select jsonb_agg(e->'ano' order by (e->>'ano')::int desc) from jsonb_array_elements(v_p) e) = public.cervejas_painel(v_ano)->'anos'
+       and (select array_agg((e->>'ano')::int order by o) = array_agg((e->>'ano')::int order by (e->>'ano')::int)
+              from jsonb_array_elements(v_p) with ordinality x(e, o)),
+      format('cervejas_por_ano: anos errados ou fora de ordem: %s', v_p);
+
     -- ano sem nada
     v_p := public.cervejas_painel(2090);
     assert (v_p->>'total')::int = 0 and (v_p->>'meu_total')::int = 0 and (v_p->>'tem_ranking')::boolean, 'ano vazio deveria zerar';
@@ -404,6 +416,7 @@ do $$
 begin
   assert not has_function_privilege('anon', 'public.registrar_cerveja(int)', 'execute'), 'anon executa registrar_cerveja';
   assert not has_function_privilege('anon', 'public.cervejas_painel(int)', 'execute'), 'anon executa cervejas_painel';
+  assert not has_function_privilege('anon', 'public.cervejas_por_ano()', 'execute'), 'anon executa cervejas_por_ano';
   assert not has_function_privilege('authenticated', 'public.ano_brasilia()', 'execute'), 'authenticated executa ano_brasilia';
   assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';
 end $$;

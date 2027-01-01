@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
-<link rel="stylesheet" href="css/tema.css?v=1">
+<link rel="stylesheet" href="css/tema.css?v=2">
 <link rel="stylesheet" href="css/membro.css?v=1">
 <script src="js/tema.js?v=1"></script>
 <title>Cervejômetro — Central GGC</title>
@@ -22,7 +22,7 @@
 <style>
   [hidden]{display:none !important}
   body{min-height:100vh}
-  a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
   /* ---------- Fundo de água (o mesmo do inicio.html), preso na tela ---------- */
@@ -40,10 +40,6 @@
   .vidro{max-width:640px;padding:44px 48px 48px;gap:28px}
   .cabeca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
   .titulo{margin:0 0 5px;font-size:56px}
-  .seletor{position:relative;display:inline-flex;align-items:center}
-  .seletor select{-webkit-appearance:none;appearance:none;height:44px;padding:0 42px 0 18px;border:0;border-radius:999px;background:var(--m-sup-92);
-    color:var(--m-sup-texto);font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
-  .seletor svg{position:absolute;right:14px;width:18px;height:18px;color:var(--m-sup-texto);pointer-events:none}
 
   /* ---------- Caneca com o total do ano (camadas, de trás pra frente; igual ao card do menu) ---------- */
   .caneca{position:relative;display:flex;margin-top:22px}
@@ -106,10 +102,12 @@
   .aviso-ano p{margin:0}
 
   /* ---------- Ranking ---------- */
-  .ranking{display:flex;flex-direction:column;gap:14px}
+  .ranking{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .ranking-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
   .ranking h2{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:32px;line-height:1;letter-spacing:.01em;color:#fff;
     -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 3px 0 var(--marinho)}
   .lista{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .lista:empty{display:none}
   .linha{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 18px 8px 10px;border-radius:18px;background:var(--m-sup-92);color:var(--m-sup-texto)}
   .linha.eu{box-shadow:0 0 0 3px var(--amarelo)}
   .pos{width:40px;height:40px;flex-shrink:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
@@ -123,6 +121,39 @@
   .qtd{font-family:'Lilita One',Nunito,sans-serif;font-size:26px;line-height:1}
   .vazio{margin:0;padding:16px 20px;border-radius:20px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);
     font-size:15px;font-weight:700;line-height:1.5}
+
+  /* ---------- Ano a ano: as canecas pequenas, abertas pelo "Outros anos" do ranking ---------- */
+  .btn-anos{min-height:44px;padding:0;border:0;background:none;color:#fff;font:800 14px Nunito,system-ui,sans-serif;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .btn-anos svg{width:18px;height:18px;flex-shrink:0;transition:transform .2s ease}
+  .btn-anos[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .btn-anos:disabled{opacity:.6;cursor:progress}
+  .anos{min-width:0;overflow:hidden;border-radius:24px;background:var(--prateleira-fundo);border:1.5px solid rgba(255,255,255,.35)}
+  .anos-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 18px 0}
+  .anos-topo h3{margin:0;font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:20px;line-height:1}
+  .anos-topo span{font-size:14px;font-weight:700}
+  .prateleira{overflow-x:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent}
+  /* justify "safe": com poucos anos fica no centro; quando não cabe, rola para o lado sem cortar o primeiro */
+  .canecas{position:relative;box-sizing:border-box;width:max-content;min-width:100%;padding:14px 12px 12px;display:flex;justify-content:safe center;gap:14px}
+  .canecas::before{content:"";position:absolute;left:0;right:0;bottom:52px;height:12px;box-sizing:border-box;
+    background:var(--prateleira-tabua);border-top:2px solid var(--marinho);border-bottom:4px solid var(--marinho)}
+  .mini{position:relative;flex-shrink:0;width:88px;padding:0;border:0;background:none;color:#fff;font-family:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center}
+  .mini:focus-visible{outline-offset:-3px;border-radius:14px}
+  .mini-selo{height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;background:var(--amarelo);color:var(--sobre-amarelo);font-size:12px;font-weight:900}
+  .mini:not(.recorde) .mini-selo{visibility:hidden}
+  .mini-total{margin:6px 0 8px;font-family:'Lilita One',Nunito,sans-serif;font-size:24px;line-height:1;
+    -webkit-text-stroke:2px var(--marinho);paint-order:stroke fill;text-shadow:0 2px 0 var(--marinho)}
+  .mini-caneca{position:relative;display:block;width:58px;height:78px;margin-right:12px}
+  .mini-alca{position:absolute;box-sizing:border-box;right:-16px;top:20px;width:22px;height:38px;border:5px solid rgba(255,255,255,.8);border-radius:0 14px 14px 0;
+    box-shadow:0 0 0 2px var(--marinho),inset 0 0 0 2px var(--marinho)}
+  .mini-copo{position:absolute;box-sizing:border-box;inset:0;overflow:hidden;border:3px solid var(--marinho);border-radius:8px 8px 12px 12px;background:var(--mini-vidro)}
+  .mini-copo::after{content:"";position:absolute;left:6px;top:12px;bottom:10px;width:5px;border-radius:999px;background:rgba(255,255,255,.4)}
+  .mini-cerveja{position:absolute;box-sizing:border-box;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,var(--mini-cerveja-1),var(--mini-cerveja-2));transition:height .5s ease}
+  .mini-cerveja.tem{border-top:9px solid var(--mini-espuma)}
+  .mini-ano{margin-top:20px;height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;font-size:16px;font-weight:900}
+  .mini[aria-pressed="true"] .mini-copo{box-shadow:0 0 0 3px var(--amarelo)}
+  .mini[aria-pressed="true"] .mini-ano{background:var(--amarelo);color:var(--sobre-amarelo)}
 
   /* ---------- Popup de confirmação do "-" ---------- */
   .popup{width:min(calc(100% - 32px),400px);margin:auto;padding:28px 24px 24px;border:3px solid var(--marinho);border-radius:24px;
@@ -152,8 +183,6 @@
     .vidro{padding:28px 34px 32px;border-radius:26px;gap:22px}
     .cabeca{gap:10px 12px}
     .titulo{font-size:42px}
-    .seletor select{padding:0 36px 0 14px}
-    .seletor svg{right:12px}
 
     .caneca{margin-top:19px}
     .caneca-alca{right:-24px;top:34%;width:48px;height:38%;border-width:10px;border-radius:0 32px 32px 0}
@@ -180,6 +209,8 @@
     .pos,.av{width:36px;height:36px}
     .qtd{font-size:24px}
   }
+  /* "Ranking 2027" e "Outros anos" na mesma linha */
+  @media (max-width:389px){.ranking h2{font-size:24px}}
   @media (max-width:360px){
     .vidro{padding:24px 30px 28px}
     .titulo{font-size:40px}
@@ -188,7 +219,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .pulsa{animation:none}
-    .btn-menos,.btn-mais,.btn-confirmar{transition:none}
+    .btn-menos,.btn-mais,.btn-confirmar,.btn-anos svg,.mini-cerveja{transition:none}
   }
 </style>
 <link rel="stylesheet" href="css/componentes.css?v=1">
@@ -202,11 +233,6 @@
     <div class="vidro">
       <div class="cabeca">
         <h1 class="titulo titulo-marca">Cervejômetro</h1>
-        <label class="seletor">
-          <span class="sr">Ano</span>
-          <select id="ano"></select>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </label>
       </div>
 
       <!-- total do ano -->
@@ -253,7 +279,19 @@
 
       <!-- ranking por membro -->
       <section class="ranking" aria-labelledby="ranking-titulo">
-        <h2 id="ranking-titulo">Ranking</h2>
+        <div class="ranking-topo">
+          <h2 id="ranking-titulo">Ranking</h2>
+          <!-- só aparece quando existe mais de um ano -->
+          <button type="button" class="btn-anos" id="btn-anos" aria-expanded="false" aria-controls="anos" hidden>
+            <span id="btn-anos-texto">Outros anos</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <!-- total de cada ano em canecas: tocar numa troca o ano da tela -->
+        <div class="anos" id="anos" hidden>
+          <div class="anos-topo"><h3>Ano a ano</h3><span>Toque numa caneca para ver o ano</span></div>
+          <div class="prateleira" id="prateleira"><div class="canecas" id="canecas"></div></div>
+        </div>
         <ol class="lista" id="lista"></ol>
         <p class="vazio" id="ranking-vazio" hidden></p>
       </section>
@@ -282,6 +320,8 @@
    - Confirmar grava UMA linha com a quantidade (ex.: +3), sempre no ano atual (o banco decide o ano).
    - Quantidade negativa (tirar) pede confirmação no popup; o banco recusa se a contagem ficaria negativa.
    - Ano que começou fora do site (2026, no grupo do WhatsApp) mostra só o total.
+   - "Outros anos" (no ranking) abre as canecas com o total de cada ano; tocar numa troca o ano da tela.
+     Os totais vêm da rpc cervejas_por_ano(), chamada só com as canecas abertas (ela soma o log inteiro).
    - Quando alguém registra, o total e o ranking atualizam sozinhos (realtime em cervejas_log).
    ===================================================================== */
 
@@ -302,6 +342,7 @@ const estado = {
   painel: null,       // último painel que veio do banco
   qtd: 0,             // quantidade montada com + e -, ainda não enviada
   enviando: false,
+  porAno: null,       // [{ ano, total }] das canecas; null = fechadas
 };
 
 /* ---------------- tela ---------------- */
@@ -310,14 +351,6 @@ function render() {
   if (!p) return;
   const anoAtual = p.ano === p.ano_atual;
   const meu = p.meu_total;
-
-  const sel = $('ano');
-  const opcoes = p.anos.map(String).join(',');
-  if (sel.dataset.opcoes !== opcoes) {
-    sel.innerHTML = p.anos.map((a) => `<option value="${Number(a)}">${Number(a)}</option>`).join('');
-    sel.dataset.opcoes = opcoes;
-  }
-  sel.value = String(p.ano);
 
   $('total').textContent = fmt(p.total);
   $('total-rotulo').textContent = `cervejas do GGC em ${p.ano}`;
@@ -348,6 +381,45 @@ function render() {
   $('ir-ano-atual').textContent = `Ver ${p.ano_atual}`;
 
   renderRanking(p);
+  renderAnos(p);
+}
+
+/* Canecas "Ano a ano": a do recorde fica cheia e as outras enchem na proporção dela */
+function renderAnos(p) {
+  const aberto = !!estado.porAno;
+  $('btn-anos').hidden = p.anos.length < 2;
+  $('btn-anos').setAttribute('aria-expanded', String(aberto));
+  $('btn-anos-texto').textContent = aberto ? 'Fechar' : 'Outros anos';
+  $('anos').hidden = !aberto;
+  if (!aberto) return;
+
+  // o painel é sempre a resposta mais nova para o ano dele
+  const anos = estado.porAno.map((a) => (a.ano === p.ano ? { ano: a.ano, total: p.total } : a));
+  const recorde = Math.max(...anos.map((a) => a.total));
+  const box = $('canecas');
+  // só monta de novo se a lista de anos mudou: assim o foco fica na caneca tocada e o nível anima
+  const chave = anos.map((a) => a.ano).join(',');
+  if (box.dataset.anos !== chave) {
+    box.dataset.anos = chave;
+    box.innerHTML = anos.map((a) => `<button type="button" class="mini" data-ano="${Number(a.ano)}">
+      <span class="mini-selo">Recorde</span>
+      <span class="mini-total"></span>
+      <span class="mini-caneca" aria-hidden="true"><span class="mini-alca"></span><span class="mini-copo"><span class="mini-cerveja"></span></span></span>
+      <span class="mini-ano">${Number(a.ano)}</span>
+    </button>`).join('');
+  }
+  anos.forEach((a, i) => {
+    const b = box.children[i];
+    const ehRecorde = a.total > 0 && a.total === recorde;
+    const cerveja = b.querySelector('.mini-cerveja');
+    b.classList.toggle('recorde', ehRecorde);
+    b.setAttribute('aria-pressed', String(a.ano === p.ano));
+    b.setAttribute('aria-label', `${a.ano}: ${fmt(a.total)} ${plural(a.total, 'cerveja', 'cervejas')}${ehRecorde ? ', recorde' : ''}`);
+    b.querySelector('.mini-total').textContent = fmt(a.total);
+    // mínimo de 18% para a espuma e um dedo de cerveja aparecerem
+    cerveja.style.height = a.total > 0 ? `${Math.max(18, Math.round((a.total / recorde) * 94))}%` : '0';
+    cerveja.classList.toggle('tem', a.total > 0);
+  });
 }
 
 function renderRanking(p) {
@@ -411,11 +483,26 @@ function pulsar() {
 
 
 /* ---------------- dados ---------------- */
+let pedido = 0;   // tocando em várias canecas seguidas, só a última resposta vale
 async function carregar(ano) {
+  const meu = ++pedido;
   const { data, error } = await sb.rpc('cervejas_painel', ano ? { p_ano: ano } : {});
+  if (meu !== pedido) return;
   if (error) throw error;
   estado.painel = data;
   render();
+}
+
+async function buscarPorAno() {
+  const { data, error } = await sb.rpc('cervejas_por_ano');
+  if (error) throw error;
+  return data;
+}
+
+// troca o ano da tela (canecas e "Ver ano atual"); descarta a quantidade montada
+function verAno(ano) {
+  estado.qtd = 0;
+  return carregar(ano).catch((e) => { console.error(e); GGC.avisar('Não deu para carregar esse ano.', { erro: true }); });
 }
 
 // Confirmar: manda a quantidade montada (uma linha no log). Se der erro, a quantidade fica para tentar de novo.
@@ -464,13 +551,27 @@ $('popup-menos').addEventListener('close', () => {
   if ($('popup-menos').returnValue === 'confirmar') enviar();
 });
 
-$('ano').addEventListener('change', () => {
-  estado.qtd = 0;   // trocar de ano descarta a quantidade montada
-  carregar(Number($('ano').value)).catch((e) => { console.error(e); GGC.avisar('Não deu para carregar esse ano.', { erro: true }); });
+$('btn-anos').addEventListener('click', async () => {
+  if (estado.porAno) { estado.porAno = null; render(); return; }
+  $('btn-anos').disabled = true;
+  try {
+    estado.porAno = await buscarPorAno();
+    render();
+    // muitos anos: começa com o escolhido à vista
+    const b = $('canecas').querySelector('[aria-pressed="true"]');
+    if (b) $('prateleira').scrollLeft = b.offsetLeft + b.offsetWidth / 2 - $('prateleira').clientWidth / 2;
+  } catch (e) {
+    console.error(e);
+    GGC.avisar('Não deu para carregar os outros anos.', { erro: true });
+  } finally {
+    $('btn-anos').disabled = false;
+  }
 });
-$('ir-ano-atual').addEventListener('click', () => {
-  carregar(estado.painel.ano_atual).catch((e) => { console.error(e); GGC.avisar('Não deu para carregar o ano atual.', { erro: true }); });
+$('canecas').addEventListener('click', (e) => {
+  const b = e.target.closest('.mini');
+  if (b && Number(b.dataset.ano) !== estado.painel.ano) verAno(Number(b.dataset.ano));
 });
+$('ir-ano-atual').addEventListener('click', () => verAno(estado.painel.ano_atual));
 
 /* ---------------- início ---------------- */
 (async function iniciar() {
@@ -494,6 +595,8 @@ $('ir-ano-atual').addEventListener('click', () => {
       timer = setTimeout(() => {
         if (estado.enviando) return;
         carregar(estado.painel && estado.painel.ano).catch(console.error);
+        // canecas abertas: o total do ano atual muda mesmo com outro ano na tela
+        if (estado.porAno) buscarPorAno().then((t) => { if (estado.porAno) { estado.porAno = t; render(); } }).catch(console.error);
       }, 400);
     })
     .subscribe();

@@ -1,4 +1,4 @@
--- Central GGC — retrato do banco: cervejas (gerado em 2026-12-15 por supabase/atual/gerar.sql)
+-- Central GGC — retrato do banco: cervejas (gerado em 2026-12-31 por supabase/atual/gerar.sql)
 -- NÃO RODE ESTE ARQUIVO. É só para ler como o banco está agora. Mudança no banco é migração
 -- numerada em supabase/ (NN_nome.sql); depois de aplicar, gere este retrato de novo.
 
@@ -108,6 +108,29 @@ begin
 end;
 $function$;
 grant execute on function public.cervejas_painel(p_ano integer) to authenticated;
+
+CREATE OR REPLACE FUNCTION public.cervejas_por_ano()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if public.minha_conta() is null then
+    raise exception 'Sem conta no GGC' using errcode = '42501';
+  end if;
+
+  return (
+    select jsonb_agg(jsonb_build_object('ano', t.ano, 'total', t.total) order by t.ano)
+      from (select u.ano, sum(u.n)::int as total
+              from (select a.ano, a.total_externo as n from public.cervejas_anos a
+                    union all
+                    select l.ano, l.delta from public.cervejas_log l
+                    union all
+                    select public.ano_brasilia(), 0) u
+             group by u.ano) t);
+end $function$;
+grant execute on function public.cervejas_por_ano() to authenticated;
 
 CREATE OR REPLACE FUNCTION public.registrar_cerveja(p_delta integer)
  RETURNS jsonb

@@ -24,7 +24,7 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `23_sem_tipo.sql`, na ordem dos números
+1. `01_schema.sql` a `24_cervejas_por_ano.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
 Para ler como o banco está hoje, sem somar as migrações, abra `supabase/atual/` (um arquivo por domínio: contas, awards, cervejas, bolão). É só leitura: gerado do banco por `supabase/atual/gerar.sql`, de novo a cada migração.
@@ -86,7 +86,7 @@ Nada é carregado de outro site: o `supabase-js` fica em `public/js/vendor/supab
 - Cada membro registra as próprias cervejas: o **+** e o **−** só montam a quantidade na tela, e o botão **Confirmar** manda para o banco. Quantidade negativa (tirar) pede confirmação num popup.
 - Cada confirmação vira **uma** linha em `cervejas_log` com a quantidade (de −50 a 50, nunca 0), a conta e o **nome de quem registrou**, sempre no ano atual pelo horário de Brasília. Diferente dos votos do Awards, que são anônimos, aqui quem registrou é explícito.
 - O log não é editado nem apagado: cerveja registrada a mais se corrige confirmando uma quantidade negativa. Ninguém fica com contagem negativa.
-- A tela mostra o total do ano (com seletor de ano) e o ranking por membro; atualiza sozinha quando alguém registra.
+- A tela mostra o total do ano e o ranking por membro; atualiza sozinha quando alguém registra. Ao lado do título do ranking, **Outros anos** abre uma caneca por ano com o total de cada um (`cervejas_por_ano()`); tocar numa caneca troca o ano da tela. O botão só aparece quando existe mais de um ano.
 - Anos que começaram fora do site ficam em `cervejas_anos`, com o total contado por fora. Eles mostram o total (fora + site), mas não têm ranking. É o caso de 2026, contado na descrição do grupo do WhatsApp até dezembro. O total de fora é gravado via SQL:
 
 ```sql

@@ -1,5 +1,5 @@
 /* Cores da Central GGC, num lugar só: o tema claro (padrão) e o escuro.
-     <link rel="stylesheet" href="css/tema.css?v=1">   (no <head>, antes do <style> da página)
+     <link rel="stylesheet" href="css/tema.css?v=2">   (no <head>, antes do <style> da página)
      <script src="js/tema.js?v=1"></script>             (logo depois: aplica o tema escolhido antes de pintar)
 
    As páginas não escrevem cor fixa para nada que muda no escuro: usam estas variáveis.
@@ -34,6 +34,9 @@
   --cerveja-luz:rgba(255,200,80,.55); --cerveja-borda:rgba(190,110,0,.3); --cerveja-brilho:rgba(240,130,20,.5);
   --cerveja-texto:#0B2A4A;               /* texto sobre a cerveja */
   --litros-fundo:#0B2A4A; --litros-texto:#fff;
+  /* canecas pequenas do "Ano a ano" */
+  --mini-vidro:#5F93BF; --mini-cerveja-1:#ec7804; --mini-cerveja-2:#f59a10; --mini-espuma:#FFF6E0;
+  --prateleira-fundo:rgba(8,44,88,.45); --prateleira-tabua:#fff; --sobre-amarelo:#0B2A4A;
   /* gramado do Bolão */
   --gramado-1:#1E8C3A; --gramado-2:#23A044;
   /* prévia da tela do votante dentro do admin */
@@ -85,6 +88,8 @@ html[data-tema="escuro"]{
   --cerveja-luz:rgba(150,40,18,.55); --cerveja-borda:rgba(90,30,10,.35); --cerveja-brilho:rgba(200,110,50,.35);
   --cerveja-texto:#F6EBD3;
   --litros-fundo:#F6EBD3; --litros-texto:#2A170C;
+  --mini-vidro:#2A4C6C; --mini-cerveja-1:#5A3218; --mini-cerveja-2:#3B2112; --mini-espuma:#F6EBD3;
+  --prateleira-fundo:rgba(2,12,26,.55); --prateleira-tabua:#8FA9C2; --sobre-amarelo:#020A14;
   --gramado-1:#145E28; --gramado-2:#18702F;
   --previa-luz-1:rgba(30,127,176,.35); --previa-luz-2:rgba(255,194,26,.12); --previa-vidro:rgba(2,12,26,.55);
 

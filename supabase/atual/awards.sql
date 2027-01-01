@@ -1,4 +1,4 @@
--- Central GGC — retrato do banco: GGC Awards (inclui sugestões) (gerado em 2026-12-15 por supabase/atual/gerar.sql)
+-- Central GGC — retrato do banco: GGC Awards (inclui sugestões) (gerado em 2026-12-31 por supabase/atual/gerar.sql)
 -- NÃO RODE ESTE ARQUIVO. É só para ler como o banco está agora. Mudança no banco é migração
 -- numerada em supabase/ (NN_nome.sql); depois de aplicar, gere este retrato de novo.
 
