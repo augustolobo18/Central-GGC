@@ -24,7 +24,7 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `27_cagometro.sql`, na ordem dos números
+1. `01_schema.sql` a `28_cervejas_atalho.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
 Para ler como o banco está hoje, sem somar as migrações, abra `supabase/atual/` (um arquivo por domínio: contas, awards, cervejas, cagometro, bolão). É só leitura: gerado do banco por `supabase/atual/gerar.sql`, de novo a cada migração.
@@ -89,6 +89,11 @@ Nada é carregado de outro site: o `supabase-js` fica em `public/js/vendor/supab
 - A tela mostra o total do ano e o ranking por membro; atualiza sozinha quando alguém registra. Ao lado do título do ranking, **Outros anos** abre, deslizando, uma caneca por ano com o total de cada um (`cervejas_por_ano()`, buscada logo depois do painel para o toque não esperar a rede); tocar numa caneca troca o ano da tela. O botão só aparece quando existe mais de um ano.
 - **Cerveja para outra pessoa**: o botão **Outra pessoa** abre a lista de membros e o Confirmar grava na contagem de quem foi escolhido, com o nome dele, como se ele tivesse registrado (`cervejas_adicionar_para()`). Só soma: tirar é só da própria conta.
 - **Ranking opcional**: **Sair do ranking** esconde a pessoa do ranking de todo mundo e o ranking dela; **Entrar no ranking** desfaz. Vale para todos os anos. Quem saiu fica em `cervejas_fora_ranking`; a contagem não muda e `cervejas_painel()` continua devolvendo o ranking completo, com `participa` em cada pessoa. Quem esconde é a tela.
+- **Atalho no celular**: embaixo do ranking, o iPhone vê **Registrar pelo iPhone**, o Android vê **Registrar pelo Android** e o computador não vê nada (`js/atalho.js`). O popup gera uma chave pessoal para registrar 1 cerveja por toque na tela inicial, sem abrir o site e sem senha. O atalho faz `POST` em `/rest/v1/rpc/cerveja_pelo_atalho` do Supabase, com o cabeçalho `apikey` (a publishable key) e o corpo `{"p_chave": "..."}`, e mostra o campo `mensagem` da resposta (vêm também `registrada`, `apelido` e `total`).
+  - A chave só soma uma cerveja por vez para o dono dela. Cada pessoa tem uma; gerar outra ou desativar derruba a anterior. O banco guarda só o hash, em `cervejas_atalho`.
+  - Pedido repetido em menos de 10 segundos não conta (toque duplo, rede que tenta de novo).
+  - **iPhone**: app Atalhos, montado à mão pelo passo a passo. O app só compartilha por link do iCloud: com um atalho pronto publicado, ponha o link em `LINK_ATALHO` no `js/atalho.js` e o popup troca o passo a passo pelo botão de instalar.
+  - **Android**: app [HTTP Shortcuts](https://github.com/Waboodoo/HTTP-Shortcuts) (gratuito, código aberto), que importa `public/atalho-android.json` por link. O arquivo é igual para todo mundo e não tem chave: o atalho pede a chave no primeiro toque, e de novo se ela for trocada. Ele repete o endereço e a publishable key do `js/config.js`.
 - Anos que começaram fora do site ficam em `cervejas_anos`, com o total contado por fora. Eles mostram o total (fora + site), mas não têm ranking. É o caso de 2026, contado na descrição do grupo do WhatsApp até dezembro. O total de fora é gravado via SQL:
 
 ```sql

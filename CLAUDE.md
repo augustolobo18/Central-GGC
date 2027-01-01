@@ -53,6 +53,7 @@ Antes de copiar CSS ou JS de outra página, use a peça pronta:
 - `css/membro.css`: base das telas azuis (body; card de vidro `class="vidro"`, mais `vidro-forte` e/ou `vidro-flutua`; título amarelo `titulo-marca`; botão amarelo `btn-amarelo`). Carregar logo depois do `tema.css`; a página só define tamanhos, margens e espaçamentos.
 - `css/acesso.css` e `js/acesso.js`: o que login e nova senha têm em comum (formulário, olho da senha, aviso de erro com `GGC.acesso.erro(msg, ok)`).
 - `css/contador.css` e `js/contador.js`: o Cervejômetro e o Cagômetro são o mesmo contador (registrar, ranking opcional, ano a ano, popups). A página só traz o desenho do total e chama `GGC.contador({...})` com os textos e as funções do banco. Mudança na lógica vale para os dois.
+- `css/atalho.css` e `js/atalho.js`: botão e popup "Registrar pelo iPhone" ou "Registrar pelo Android", só no Cervejômetro (cada aparelho vê o seu; no computador não aparece). `atalho-android.json` é o atalho pronto do Android e repete o endereço e a chave pública do `js/config.js`.
 - `js/fundo.js`: fundo de água azul das telas azuis (só carregar no `<head>`, não precisa de HTML).
 - `css/componentes.css`: o visual do topo, do menu da conta e do aviso (os scripts só montam o HTML). Toda página que carrega `js/auth.js` põe no fim do `<head>`, depois do `<style>` dela.
 - `js/aviso.js`: aviso flutuante (toast). `GGC.avisar('Salvo.')`, `GGC.avisar('Erro…', { erro: true })` ou com `{ desfazer: fn }`.

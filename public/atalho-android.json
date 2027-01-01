@@ -1,0 +1,48 @@
+{
+  "version": 90,
+  "compatibilityVersion": 90,
+  "categories": [
+    {
+      "id": "c2a1de0b-35f7-4b0e-a6c8-7d0e54b1f901",
+      "name": "Central GGC",
+      "shortcuts": [
+        {
+          "id": "8e47a3b2-1c9d-4f26-8a53-60d1b7e2c402",
+          "name": "Cerveja",
+          "description": "Registra 1 cerveja no Cervejômetro",
+          "iconName": "bitsies_cup",
+          "method": "POST",
+          "url": "https://cftzrevmsucsvkgnqpct.supabase.co/rest/v1/rpc/cerveja_pelo_atalho",
+          "headers": [
+            {
+              "key": "apikey",
+              "value": "sb_publishable_Zahac2bvRgKTaCDZhcyojA_rt-DZbRX"
+            }
+          ],
+          "requestBodyType": "custom_text",
+          "contentType": "application/json",
+          "bodyContent": "{\"p_chave\":\"{{5b0f6c1e-8d0a-4c55-9b61-2f7f0c9a4e10}}\"}",
+          "responseHandling": {
+            "uiType": "toast",
+            "successOutput": "none",
+            "failureOutput": "none"
+          },
+          "codeOnPrepare": "if (!getVariable('chave_ggc')) {\n  const chave = prompt('Cole a sua chave do Cervejômetro (começa com ggc_)');\n  if (chave && chave.trim()) {\n    setVariable('chave_ggc', chave.trim());\n  } else {\n    abort();\n  }\n}",
+          "codeOnSuccess": "const r = JSON.parse(response.body);\nif (r.registrada) {\n  showToast(r.mensagem);\n} else {\n  alert(r.mensagem);\n}",
+          "codeOnFailure": "if (response && response.body.includes('\"registrada\"')) {\n  setVariable('chave_ggc', '');\n  alert('Chave inválida ou desativada. Gere outra no Cervejômetro e toque no atalho de novo para colar.');\n} else {\n  alert('Não deu para registrar. Confira a internet e tente de novo.');\n}"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "5b0f6c1e-8d0a-4c55-9b61-2f7f0c9a4e10",
+      "key": "chave_ggc",
+      "type": "constant",
+      "value": "",
+      "jsonEncode": true,
+      "isExcludeValueFromExport": true,
+      "isSecret": true
+    }
+  ]
+}

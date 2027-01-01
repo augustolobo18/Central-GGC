@@ -1,4 +1,4 @@
--- GGC Awards — 99: checks (rode DEPOIS de 01-26; nada persiste)
+-- GGC Awards — 99: checks (rode DEPOIS de 01-28; nada persiste)
 -- Cada bloco falha com ASSERT se algo estiver errado.
 
 -- ------------------------------------------------------------ 1. estaticos
@@ -314,6 +314,9 @@ declare
   v_ok  boolean;
   v_a_conta uuid;
   v_n   int;
+  v_chave text;
+  v_velha text;
+  v_teste text;
 begin
   begin
     insert into public.contas (email, nome, apelido, role) values
@@ -403,6 +406,43 @@ begin
     begin perform public.cervejas_adicionar_para(gen_random_uuid(), 1); exception when others then v_ok := true; end;
     assert v_ok, 'cervejas_adicionar_para aceitou conta que não existe';
 
+    -- atalho do celular (28): a chave do B soma uma por vez, só para ele, sem login
+    assert not (public.cervejas_atalho_situacao()->>'ativa')::boolean, 'B ainda não deveria ter chave';
+    v_velha := public.cervejas_atalho_gerar();
+    v_chave := public.cervejas_atalho_gerar();
+    assert (public.cervejas_atalho_situacao()->>'ativa')::boolean, 'B deveria ter chave';
+    v_ok := false;
+    begin perform 1 from public.cervejas_atalho; exception when insufficient_privilege then v_ok := true; end;
+    assert v_ok, 'authenticated leu cervejas_atalho';
+    reset role;
+    perform set_config('request.jwt.claims', '', true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    set local role anon;
+    foreach v_teste in array array[v_velha, 'ggc_errada', '', null] loop
+      v_p := public.cerveja_pelo_atalho(v_teste);
+      assert not (v_p->>'registrada')::boolean and not v_p ? 'total', format('chave que não vale passou: %s', v_p);
+    end loop;
+    v_p := public.cerveja_pelo_atalho(v_chave);
+    assert (v_p->>'registrada')::boolean and (v_p->>'total')::int = 2 and v_p->>'apelido' = 'B', format('o atalho deveria somar 1 para B: %s', v_p);
+    v_p := public.cerveja_pelo_atalho(v_chave);
+    assert not (v_p->>'registrada')::boolean and (v_p->>'total')::int = 2, format('repetição em menos de 10 s contou: %s', v_p);
+    reset role;
+    assert (select array_agg(nome || delta order by id desc) from (select * from public.cervejas_log where ano = v_ano order by id desc limit 1) l)
+      = array['Teste B1'], 'log deveria ter +1 no nome do B';
+    update public.cervejas_atalho set usado_em = usado_em - interval '10 seconds';
+    set local role anon;
+    v_p := public.cerveja_pelo_atalho(v_chave);
+    assert (v_p->>'registrada')::boolean and (v_p->>'total')::int = 3, format('depois de 10 s deveria contar: %s', v_p);
+    reset role;
+    perform set_config('request.jwt.claims', json_build_object('sub', v_b, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', v_b::text, true);
+    set local role authenticated;
+    perform public.cervejas_atalho_revogar();
+    perform public.registrar_cerveja(-2);   -- volta à conta de antes para os checks abaixo
+    reset role;
+    set local role anon;
+    assert not (public.cerveja_pelo_atalho(v_chave)->>'registrada')::boolean, 'chave desativada ainda registra';
+
     -- ano que começou fora do site: soma o total de fora e esconde o ranking
     reset role;
     perform set_config('request.jwt.claims', '', true);
@@ -455,6 +495,12 @@ begin
   assert not has_table_privilege('anon', 'public.cervejas_fora_ranking', 'select'), 'anon le cervejas_fora_ranking';
   assert not has_function_privilege('authenticated', 'public.ano_brasilia()', 'execute'), 'authenticated executa ano_brasilia';
   assert not has_table_privilege('anon', 'public.cervejas_log', 'select'), 'anon le cervejas_log';
+  -- atalho do celular: sem login só dá para registrar com a chave
+  assert has_function_privilege('anon', 'public.cerveja_pelo_atalho(text)', 'execute'), 'anon não executa cerveja_pelo_atalho';
+  assert not has_function_privilege('anon', 'public.cervejas_atalho_gerar()', 'execute'), 'anon executa cervejas_atalho_gerar';
+  assert not has_function_privilege('anon', 'public.cervejas_atalho_revogar()', 'execute'), 'anon executa cervejas_atalho_revogar';
+  assert not has_function_privilege('anon', 'public.cervejas_atalho_situacao()', 'execute'), 'anon executa cervejas_atalho_situacao';
+  assert not has_table_privilege('anon', 'public.cervejas_atalho', 'select'), 'anon le cervejas_atalho';
 end $$;
 
 -- ------------------------------------------------ 4b. Cagômetro (rollback)

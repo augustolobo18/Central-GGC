@@ -1,0 +1,25 @@
+/* Botão e popup "Registrar pelo iPhone/Android" (js/atalho.js). Carregar depois do contador.css, de onde vêm o .popup e os botões. */
+.btn-atalho{justify-self:center}
+/* o título e o Fechar ficam parados, só o meio rola */
+.popup-atalho{width:min(calc(100% - 32px),460px)}
+.popup-atalho[open]{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100svh - 32px)}
+.atalho-rola{min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px 16px;padding:0 6px}
+.popup-atalho code{min-width:0;font:700 14px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+
+/* altura reservada: gerar, copiar e desativar trocam o texto sem mexer no resto */
+.atalho-chave{margin:12px 0 18px;padding:14px;border-radius:16px;background:var(--m-sup-2);border:1.5px solid var(--m-sup-borda)}
+.atalho-chave>code{display:flex;align-items:center;min-height:3em;line-height:1.5}
+.atalho-chave .dica{min-height:4.35em;margin:6px 0 10px}
+.atalho-botoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.atalho-botoes .btn{padding:0 4px}
+@media (max-width:360px){.atalho-botoes .btn{height:50px;font-size:15px}}
+.atalho-botoes .oculto{visibility:hidden}
+.popup-atalho .btn:disabled{opacity:.5;cursor:not-allowed}
+
+.popup-atalho h3{margin:0 0 8px;font-size:17px;font-weight:900}
+.popup-atalho ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px;font-size:15px;font-weight:600;line-height:1.45}
+.popup-atalho li b{font-weight:900}
+.atalho-copiar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--m-sup-2);border:1.5px solid var(--m-sup-borda)}
+.atalho-copiar code{font-size:12px}
+.atalho-copiar .btn{flex-shrink:0;min-height:44px;padding:0 14px;font-size:14px}
+.atalho-link{display:flex;align-items:center;justify-content:center;margin:10px 0 6px;text-decoration:none}
