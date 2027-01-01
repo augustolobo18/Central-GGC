@@ -45,6 +45,7 @@
       form: null,         // { id (null = novo), nome, descricao, marca }
       confirmando: null,  // { executar, aviso }
       ocupado: false,
+      falhou: false,      // a primeira carga não veio: não dá para dizer que a lista está vazia
     };
     const porId = (id) => estado.itens.find((c) => String(c.id) === String(id));
 
@@ -101,8 +102,12 @@
       const tem = (t) => (t || '').toLowerCase().includes(termo);
       const lista = todos.map((c, i) => ({ ...c, pos: i + 1 })).filter((c) => !termo || tem(c[campo]) || tem(c.descricao));
 
+      $('btn-novo').disabled = travada() || estado.falhou;
+      if (estado.falhou) {
+        $('lista').innerHTML = '<div class="vazio"><b>Não deu para carregar</b>Recarregue a página.</div>';
+        return;
+      }
       $('resumo').textContent = cfg.resumo(todos);
-      $('btn-novo').disabled = travada();
       if (cfg.aoMostrar) cfg.aoMostrar(todos);
 
       if (!lista.length) {
@@ -268,6 +273,7 @@
         await Promise.all([recarregar(), buscarExtras()]);
       } catch (e) {
         console.error(e);
+        estado.falhou = true;
         GGC.avisar(textos.falha, { erro: true });
       }
       render();

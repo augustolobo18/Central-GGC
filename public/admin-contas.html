@@ -337,6 +337,7 @@ const estado = {
   form: null,     // { modo, id, ativo, email, nome, apelido, numero, role, roleOriginal, foto_url, fotoArquivo, fotoPrevia, dev, trava }
   removendo: null,
   ocupado: false,
+  falhou: false,     // a carga não veio: não dá para dizer que não há ninguém
 };
 
 const $ = (id) => document.getElementById(id);
@@ -398,6 +399,11 @@ const travaRemocao = (c) => travaDe(c) || (aberta() ? 'Com a votação aberta n�
 
 /* ---------------- lista ---------------- */
 function render() {
+  $('btn-adicionar').disabled = estado.falhou;
+  if (estado.falhou) {
+    $('lista').innerHTML = `<div class="vazio"><b>Não deu para carregar</b>Recarregue a página.</div>`;
+    return;
+  }
   const total = estado.contas.length;
   const pendentes = estado.contas.filter((c) => !ativo(c)).length;
   const admins = estado.contas.filter(ehAdmin).length;
@@ -796,9 +802,11 @@ document.addEventListener('click', (e) => {
     estado.contas = contas;
   } catch (e) {
     console.error(e);
+    estado.falhou = true;
     GGC.avisar('Não deu para carregar os participantes.', { erro: true });
   }
-  render();})();
+  render();
+})();
 </script>
 </body>
 </html>

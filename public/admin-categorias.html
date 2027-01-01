@@ -197,7 +197,7 @@ const cad = GGC.cadastro({
 // Limpar o painel: apaga todas as categorias (inclusive a principal) para montar do zero.
 // O resultado de anos anteriores não muda: está congelado no histórico.
 $('btn-limpar-tudo').addEventListener('click', () => {
-  const qtd = cad.itens().length;
+  const qtd = cad.itens().length;   // zero também quando a lista não carregou
   if (aberta() || !qtd) return;
   cad.confirmar({
     titulo: 'Limpar todas as categorias?',
