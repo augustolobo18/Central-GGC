@@ -36,7 +36,67 @@ grant maintain, select on public.cervejas_anos to authenticated;
 create policy cervejas_anos_select on public.cervejas_anos for select to authenticated
   using ((( SELECT minha_conta() AS minha_conta) IS NOT NULL));
 
+create table public.cervejas_fora_ranking (
+  conta_id uuid not null,
+  criado_em timestamp with time zone default now() not null,
+  constraint cervejas_fora_ranking_pkey PRIMARY KEY (conta_id),
+  constraint cervejas_fora_ranking_conta_id_fkey FOREIGN KEY (conta_id) REFERENCES contas(id) ON DELETE CASCADE
+);
+alter table public.cervejas_fora_ranking enable row level security;
+grant maintain, select on public.cervejas_fora_ranking to authenticated;
+create policy cervejas_fora_ranking_select on public.cervejas_fora_ranking for select to authenticated
+  using ((( SELECT minha_conta() AS minha_conta) IS NOT NULL));
+alter publication supabase_realtime add table public.cervejas_fora_ranking;
+
 -- =============================== funções ================================
+
+CREATE OR REPLACE FUNCTION public.cervejas_adicionar_para(p_conta uuid, p_quantidade integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_nome text;
+  v_ano  int := public.ano_brasilia();
+begin
+  if public.minha_conta() is null then
+    raise exception 'Sem conta no GGC' using errcode = '42501';
+  end if;
+  if p_quantidade is null or p_quantidade not between 1 and 50 then
+    raise exception 'Para outra pessoa, a quantidade precisa ser de 1 a 50.';
+  end if;
+  select c.nome into v_nome from public.contas c where c.id = p_conta;
+  if not found then
+    raise exception 'Essa pessoa não está mais no GGC.';
+  end if;
+
+  insert into public.cervejas_log (conta_id, nome, ano, delta) values (p_conta, v_nome, v_ano, p_quantidade);
+  return public.cervejas_painel(v_ano);
+end;
+$function$;
+grant execute on function public.cervejas_adicionar_para(p_conta uuid, p_quantidade integer) to authenticated;
+
+CREATE OR REPLACE FUNCTION public.cervejas_membros()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_conta uuid := public.minha_conta();
+begin
+  if v_conta is null then
+    raise exception 'Sem conta no GGC' using errcode = '42501';
+  end if;
+  return (
+    select jsonb_agg(jsonb_build_object(
+             'conta_id', c.id, 'nome', c.nome, 'apelido', c.apelido, 'foto_url', c.foto_url, 'eu', c.id = v_conta)
+             order by lower(coalesce(c.apelido, c.nome)))
+      from public.contas c);
+end;
+$function$;
+grant execute on function public.cervejas_membros() to authenticated;
 
 CREATE OR REPLACE FUNCTION public.cervejas_painel(p_ano integer DEFAULT NULL::integer)
  RETURNS jsonb
@@ -82,7 +142,8 @@ begin
   if not v_de_fora then
     select coalesce(jsonb_agg(jsonb_build_object(
              'posicao', r.posicao, 'conta_id', r.conta_id, 'nome', r.nome, 'apelido', r.apelido,
-             'foto_url', r.foto_url, 'total', r.total, 'eu', r.conta_id = v_conta)
+             'foto_url', r.foto_url, 'total', r.total, 'eu', r.conta_id = v_conta,
+             'participa', not exists (select 1 from public.cervejas_fora_ranking x where x.conta_id = r.conta_id))
              order by r.total desc, coalesce(r.apelido, r.nome)), '[]'::jsonb)
       into v_ranking
       from (select c.id as conta_id, c.nome, c.apelido, c.foto_url, s.total,
@@ -103,11 +164,36 @@ begin
     'total_externo', coalesce(v_externo, 0),
     'tem_ranking',   not v_de_fora,
     'meu_total',     v_meu,
+    'participo',     not exists (select 1 from public.cervejas_fora_ranking x where x.conta_id = v_conta),
     'ranking',       v_ranking
   );
 end;
 $function$;
 grant execute on function public.cervejas_painel(p_ano integer) to authenticated;
+
+CREATE OR REPLACE FUNCTION public.cervejas_participar(p_participa boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_conta uuid := public.minha_conta();
+begin
+  if v_conta is null then
+    raise exception 'Sem conta no GGC' using errcode = '42501';
+  end if;
+  if p_participa is null then
+    raise exception 'Diga se quer entrar ou sair do ranking.';
+  end if;
+  if p_participa then
+    delete from public.cervejas_fora_ranking where conta_id = v_conta;
+  else
+    insert into public.cervejas_fora_ranking (conta_id) values (v_conta) on conflict do nothing;
+  end if;
+end;
+$function$;
+grant execute on function public.cervejas_participar(p_participa boolean) to authenticated;
 
 CREATE OR REPLACE FUNCTION public.cervejas_por_ano()
  RETURNS jsonb

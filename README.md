@@ -24,7 +24,7 @@ Base técnica:
 
 O projeto Supabase é `cftzrevmsucsvkgnqpct`. Rode os arquivos de `supabase/` nesta ordem (SQL Editor, `supabase db push` ou via MCP com `apply_migration`):
 
-1. `01_schema.sql` a `24_cervejas_por_ano.sql`, na ordem dos números
+1. `01_schema.sql` a `26_cervejas_para_outro.sql`, na ordem dos números
 2. `99_checks.sql` (verificações; roda com rollback)
 
 Para ler como o banco está hoje, sem somar as migrações, abra `supabase/atual/` (um arquivo por domínio: contas, awards, cervejas, bolão). É só leitura: gerado do banco por `supabase/atual/gerar.sql`, de novo a cada migração.
@@ -87,6 +87,8 @@ Nada é carregado de outro site: o `supabase-js` fica em `public/js/vendor/supab
 - Cada confirmação vira **uma** linha em `cervejas_log` com a quantidade (de −50 a 50, nunca 0), a conta e o **nome de quem registrou**, sempre no ano atual pelo horário de Brasília. Diferente dos votos do Awards, que são anônimos, aqui quem registrou é explícito.
 - O log não é editado nem apagado: cerveja registrada a mais se corrige confirmando uma quantidade negativa. Ninguém fica com contagem negativa.
 - A tela mostra o total do ano e o ranking por membro; atualiza sozinha quando alguém registra. Ao lado do título do ranking, **Outros anos** abre uma caneca por ano com o total de cada um (`cervejas_por_ano()`); tocar numa caneca troca o ano da tela. O botão só aparece quando existe mais de um ano.
+- **Cerveja para outra pessoa**: o botão **Outra pessoa** abre a lista de membros e o Confirmar grava na contagem de quem foi escolhido, com o nome dele, como se ele tivesse registrado (`cervejas_adicionar_para()`). Só soma: tirar é só da própria conta.
+- **Ranking opcional**: **Sair do ranking** esconde a pessoa do ranking de todo mundo e o ranking dela; **Entrar no ranking** desfaz. Vale para todos os anos. Quem saiu fica em `cervejas_fora_ranking`; a contagem não muda e `cervejas_painel()` continua devolvendo o ranking completo, com `participa` em cada pessoa. Quem esconde é a tela.
 - Anos que começaram fora do site ficam em `cervejas_anos`, com o total contado por fora. Eles mostram o total (fora + site), mas não têm ranking. É o caso de 2026, contado na descrição do grupo do WhatsApp até dezembro. O total de fora é gravado via SQL:
 
 ```sql
