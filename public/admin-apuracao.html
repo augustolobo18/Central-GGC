@@ -571,7 +571,9 @@ async function recarregar() {
     legenda(estado.dados);
   } catch (e) {
     console.error(e);
-    $('atualizado').textContent = 'Não deu para atualizar. Tentando de novo em breve.';
+    $('atualizado').textContent = podeAtualizar()
+      ? 'Não deu para atualizar. Tentando de novo em breve.'
+      : 'Não deu para atualizar. Recarregue a página.';
   } finally {
     estado.carregando = false;
     $('btn-atualizar').classList.remove('girando');
@@ -582,8 +584,11 @@ async function recarregar() {
 // só a votação aberta do ano atual se atualiza (sozinha ou pelo botão)
 const aoVivoAgora = () => estado.admin && estado.anoSel === 'atual' && estado.statusAtual === 'aberta';
 
+// se a primeira carga falhou, também tenta de novo, em qualquer status
+const podeAtualizar = () => !estado.dados || aoVivoAgora();
+
 /* ---------------- eventos ---------------- */
-$('btn-atualizar').addEventListener('click', () => { if (aoVivoAgora()) recarregar(); });
+$('btn-atualizar').addEventListener('click', () => { if (podeAtualizar()) recarregar(); });
 $('ano').addEventListener('change', (e) => { estado.anoSel = e.target.value; recarregar(); });
 $('busca').addEventListener('input', (e) => { estado.busca = e.target.value; if (estado.dados) renderCategorias(); });
 $('filtros').addEventListener('click', (e) => {
@@ -622,7 +627,7 @@ $('btn-limpar').addEventListener('click', () => {
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'eleicao' }, () => { clearTimeout(espera); espera = setTimeout(recarregar, 400); })
     .subscribe();
 
-  setInterval(() => { if (!document.hidden && aoVivoAgora()) recarregar(); }, ATUALIZAR_A_CADA_S * 1000);
+  setInterval(() => { if (!document.hidden && podeAtualizar()) recarregar(); }, ATUALIZAR_A_CADA_S * 1000);
 })();
 </script>
 </body>
